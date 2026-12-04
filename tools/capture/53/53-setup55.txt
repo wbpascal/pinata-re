@@ -1,0 +1,11 @@
+# Scenario 55 setup, typed into the client of X53A during the capture, after scenario 53 steps 1 to 3, 5 and 6:
+#   .\gmtype.ps1 -File .\53\53-setup55.txt
+# Unsorted on purpose (two part stacks of one item apart from each other, gear between them): scenario 55 step 1.
+# Write the cell of every item into the notes before the arrange: the inventory is not empty when this runs.
+&makeitem BestLowHpPotion -l7
+&makeitem TwoHandAxe
+&makeitem LeatherBoots
+&makeitem WoodenShield
+&makeitem BestLowHpPotion -l12
+&makeitem ShortSword
+&makeitem LeatherBoots
