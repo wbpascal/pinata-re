@@ -3,7 +3,7 @@ Scenarios 53 and 55 (docs/plan/capture-scenarios.md §3 "53", "55"), one capture
 - rename this file and pass -Name to every 53-server.ps1 call if the recording day is not 2026-12-04
 - account A: "admin", character "X53A" (created in the client as Fighter; Warrior 40 / GM 100 / 1 000 cen by prep), world ______
 - account B: "testaccountB", character "X53B" (any class; level 40 / GM 100 by prep); logs in only at scenario 55 step 3
-- server DB readings: <name>-db.txt (snapshots "after prep", "after s22", "before arrange", "after arrange", "after logout")
+- server DB readings: <name>-db.txt (snapshots "after prep", "after s22", "after step 3", "before arrange", "after arrange", "after logout")
 - write the clock time (hh:mm:ss) of every step and every message text the client shows; "nothing" is an answer too
 - do not click any NPC other than the one named in the step while a shop or storage window is open (P02-B31)
 
@@ -20,7 +20,8 @@ Step 2 (time ______): &makeitem ShortSword until the inventory is full (___ time
 - dragged the storage x20 onto the inventory x40 -> message: ______________________ ; anything moved? ______
 Step 3 (time ______): dropped / sold the filler in inventory cell ___ (OK in the menu), then dragged the storage x20 onto the x40
 - result: x20 now in inventory cell ___ (expected: the emptied cell) ; x40 still 40? ______ ; message: ______
-- &cleariv is NOT used; sold the other Short Swords at Blacksmith James? ______ (or destroyed them: ______)
+- server: .\53-server.ps1 snapshot -Label "after step 3" (stands in for the cells of scenario 53 step 4's check)
+- then A typed &cleariv and &makeitem LowHpPotion -l10 (the fillers and the bound stacks are gone; step 5 needs the x10)
 Step 5 (time ______): at an item merchant (name ______) sold the HP Potion (Tier 2) x10 ; purse now ______ (must be 120 to 1 199)
 - bought the x10 back from the buy-back tab -> message: ______________________ ; purse after ______ ; entry still listed? ______
 Step 6 (time ______): &getmoney 100000 ; at the healer (name ______) bought 1 HP stone and confirmed a second purchase as fast as possible
