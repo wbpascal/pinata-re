@@ -1,0 +1,54 @@
+18:51:26 : [X53A] &adminlevel
+18:51:29 : [X53A] &cleariv
+18:51:38 : [X53A] &makeitem Q_HpPotion10 -l50
+18:51:43 : [X53A] &makeitem Q_HpPotion10 -l40
+18:51:46 : [X53A] &makeitem Q_HpPotion10 -l20
+18:51:49 : [X53A] &makeitem LowHpPotion -l10
+18:54:18 : [X53A] &adminlevel
+18:55:17 : [X53A] &makeitem Q_HpPotion10 -l50
+18:55:22 : [X53A] &makeitem Q_HpPotion10 -l40
+18:55:26 : [X53A] &makeitem Q_HpPotion10 -l20
+18:57:12 : [X53A] &makeitem Q_HpPotion10 -l20
+18:57:19 : [X53A] &makeitem ShortSword
+18:57:23 : [X53A] &makeitem ShortSword
+18:57:24 : [X53A] &makeitem ShortSword
+18:57:25 : [X53A] &makeitem ShortSword
+18:57:27 : [X53A] &makeitem ShortSword
+18:57:29 : [X53A] &makeitem ShortSword
+18:57:29 : [X53A] &makeitem ShortSword
+18:57:30 : [X53A] &makeitem ShortSword
+18:57:31 : [X53A] &makeitem ShortSword
+18:57:31 : [X53A] &makeitem ShortSword
+18:57:32 : [X53A] &makeitem ShortSword
+18:57:32 : [X53A] &makeitem ShortSword
+18:57:32 : [X53A] &makeitem ShortSword
+18:57:33 : [X53A] &makeitem ShortSword
+18:57:34 : [X53A] &makeitem ShortSword
+18:57:35 : [X53A] &makeitem ShortSword
+18:57:36 : [X53A] &makeitem ShortSword
+18:57:38 : [X53A] &makeitem Q_HpPotion10 -l20
+18:57:41 : [X53A] &makeitem ShortSword
+18:57:42 : [X53A] &makeitem ShortSword
+18:57:44 : [X53A] &makeitem ShortSword
+18:57:45 : [X53A] &makeitem ShortSword
+18:57:46 : [X53A] &makeitem ShortSword
+18:57:47 : [X53A] &makeitem ShortSword
+18:57:55 : [X53A] &makeitem ShortSword
+18:57:56 : [X53A] &makeitem ShortSword
+18:57:58 : [X53A] &makeitem ShortSword
+18:57:59 : [X53A] &makeitem ShortSword
+18:58:00 : [X53A] &makeitem ShortSword
+18:58:02 : [X53A] &makeitem ShortSword
+18:58:03 : [X53A] &makeitem ShortSword
+18:58:04 : [X53A] &makeitem ShortSword
+18:58:05 : [X53A] &makeitem ShortSword
+18:58:06 : [X53A] &makeitem ShortSword
+18:58:07 : [X53A] &makeitem ShortSword
+18:58:09 : [X53A] &makeitem ShortSword
+18:58:10 : [X53A] &makeitem ShortSword
+18:58:12 : [X53A] &makeitem ShortSword
+18:58:13 : [X53A] &makeitem ShortSword
+18:58:14 : [X53A] &makeitem ShortSword
+18:58:15 : [X53A] &makeitem ShortSword
+18:58:17 : [X53A] &makeitem ShortSword
+18:58:18 : [X53A] &makeitem ShortSword

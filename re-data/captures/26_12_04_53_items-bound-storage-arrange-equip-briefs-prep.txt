@@ -1,0 +1,15 @@
+﻿---- 16:23:24.747 53-prep.sql
+Changed database context to 'World00_Character'.
+Msg 50000, Level 16, State 1, Server WIN-VFB0550VC0S\SQLEXPRESS, Line 18
+X53A or X53B not found: create them in the client first (A: Fighter on admin, B: any class on testaccountB)
+---- 18:50:23.123 53-prep.sql
+Changed database context to 'World00_Character'.
+saved account storage money and the highest item key in dbo.X53_save
+prep done: X53A Warrior 40, GM 100, 1000 cen, next to Storage Keeper Raina; X53B level 40, GM 100, 400 away
+nCharNo|nUserNo|sID|nLevel|nClass|nAdminLevel|nMoney|sLoginZone|nLoginZoneX|nLoginZoneY
+-------|-------|---|------|------|-----------|------|----------|-----------|-----------
+17|103|X53A|40|3|100|1000|RouN|5300|7450
+18|104|X53B|40|16|100|0|RouN|5700|7450
+nUserNo|nUserMoney|bHadRow|nMaxItemKey|dSaved
+-------|----------|-------|-----------|------
+103|0|1|120529230149454336|2026-12-06 18:50:23.070

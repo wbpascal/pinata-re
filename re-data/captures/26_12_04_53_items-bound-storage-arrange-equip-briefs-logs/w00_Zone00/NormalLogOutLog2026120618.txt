@@ -1,0 +1,3 @@
+18:52:20 : ShineObjectClass::ShinePlayer::sp_NC_CHAR_LOGOUTREADY_CMD nCharNo - 17
+18:52:30 : ShineObjectClass::ShinePlayer::sp_NC_USER_NORMALLOGOUT_CMD nCharNo - 17
+18:52:30 : ShineObjectClass::ShinePlayer::sp_Schedule_Logout nCharNo - 17

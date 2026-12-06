@@ -1,0 +1,2 @@
+000046 2026-12-06 18:53:59 ERROR - CSQLPAccount::usp_UserUSLoginGame, ret(-1), nRet(0)
+000047 2026-12-06 18:53:59 ERROR - CSQLPAccount::usp_UserUSLoginGame, state = 22002 error_num = 0 error_str = [Microsoft][ODBC SQL Server Driver]Indicator variable required but not supplied
