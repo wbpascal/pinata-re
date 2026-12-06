@@ -1684,7 +1684,8 @@ ITEMS = [
              "give the `@ FUN_…` and the evidence.",
              "README §2.3 (map change): the same-zone `0x1809 NC_MAP_LINKSAME_CMD {mapIndex, x, y}` carries the "
              "position after `so_MapMarking` @ FUN_00466470 → `FieldMap::fm_Marking` @ FUN_00452fd0 (a blocked target "
-             "is moved to a free cell of the spiral, at most 16 rings × 25 = 400 units away); with no free cell the "
+             "is moved to a free cell of the spiral, at most 16 rings × 25 = 400 units away; the last point tried is taken "
+             "on the block test alone); with no free cell, or with a candidate point outside the map, the "
              "zone calls `so_Disconnect(0x685)`: one save with the old position, `0x0C1A {usrregnum, wldmanhandle, "
              "0x685}` → WM `0x0C17 {0x685}`, no `0x0C31` (§31.2). Add `0x685` to the kick reasons of §2.4 / the "
              "`0x0C17` row of §3.2.",
@@ -1724,8 +1725,10 @@ ITEMS = [
              "at Z31 §11.5; add the row if not (source: Z31 §11.5, confirmed by capture-validation §30.2).",
              "Bug register (README §6): add P02-B45 and P02-B46 from capture-validation §12 (first table) in the "
              "register's row format. For each §12 second-table row citing §29–§31 (P02-B30, D03-B11, P02-B16, Z31-B29, "
-             "Z18-B16, P02-B27, Z18-B10, D04-B13, P02-B35, P02-B36) set that entry's evidence to *(captured)* with the "
-             "§; Z18-B16 and Z31-B29 are first captures.",
+             "Z18-B16, P02-B27, Z05-B2, C01-B12, Z18-B10, D04-B13, P02-B35, P02-B36) set that entry's evidence to "
+             "*(captured)* with the §; Z18-B16 and Z31-B29 are first captures. C01-B12's row names only the "
+             "item-break senders of `0x3025`: add the drop-menu cancel (`smfm_ItemDropCancel` @ FUN_0048db00, "
+             "`{0x1829}`; capture-validation §30.4).",
              "Sequence index (README §3): add *(captured)* and the capture-validation § to the steps §11's batch-6 rows "
              "confirm (KQ items at the map login, the storage refusals and `irm_Move`, sell and buy-back of a lot "
              "item, single soul stones, `0x0844` / `0x0845`, the weekly academy balance, the auto-arrange run, drop "
@@ -1759,7 +1762,7 @@ ITEMS = [
              "contradicted in opcode and bit, `0x343` and `0x345` captured, `0x344` not reached, the second half of "
              "step 3 not run).",
              "Fix the scenario texts §13 names: scenario 53's setup item 3203 is a KQ item that `sp_RemoveKQItem` "
-             "destroys at every map login (use a stackable `BT_Inx` 6 item without `KQItem`, e.g. 2529), and any "
+             "destroys at every map login outside a KQ map (use a stackable `BT_Inx` 6 item without `KQItem`, e.g. 2529), and any "
              "`0x200B` closes the zone's storage state while the client's window stays open (close no other NPC "
              "window before the drag); scenario 55's claim that the arrange run is not reconstructed (Z31 §11.5 has "
              "it and predicts step 1), step 3's `0x1C0A {attr 0}` (a map entry gets `0x1C0B` with the stale bit, "
@@ -1769,8 +1772,10 @@ ITEMS = [
              "and what disproves it: `0x300C {0x24A}` (the step-1 drag with the storage open), `irm_Move` with "
              "several empty cells, `0x305A {0x366C}` / `0x5005 {0x741}` / `0x300A {0x344}` (state that they are "
              "test-client cases if no 2016 client path reaches them), the arrange run with two items of one "
-             "`ItemSort` row, a merge over `MaxLot`, a locked cell (`0x30AB`), the wait bracketed around 5 s, a "
-             "newcomer's `0x1C0B` after the owner time and with several drop items, a brief of the `0x1C02` class, an "
+             "`ItemSort` row, a merge over `MaxLot`, three or more part stacks, a locked cell (`0x30AB`), `0x30AA` / `0x30AC`, the 192-step "
+             "budget and a DB failure inside a run (test-client or fault cases: say so where no 2016 client path "
+             "reaches them), the wait bracketed around 5 s, a "
+             "newcomer's `0x1C0B` after the owner time and with several drop items (also more than 28), a brief of the `0x1C02` class, an "
              "upgraded weapon and a costume, the client's text for `0x0C17 {0x685}`, `0x9858 {0x18B0}` in a world "
              "with a guild academy.",
              "Ratings (`docs/review/confidence.md` §2): re-run `docs/plan/status/X02-rate.py`, then check by hand the "

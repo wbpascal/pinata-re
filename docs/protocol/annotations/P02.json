@@ -4361,7 +4361,7 @@
    "0x9857": {
     "dir": "WM→CharDB",
     "name": "NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ",
-    "basis": "wm CGuildManager::ProcessGuildAcademy FUN_00441200 (W03 §6.4): CSendPacket::ID(0x9857, 1, NULL); the PROTO struct is empty (pdb2016 size 0); character FUN_0041db80 (D04 §9.1) reads no payload",
+    "basis": "wm CGuildManager::ProcessGuildAcademy FUN_00441200 (W03 §6.4): CSendPacket::ID(0x9857, 1, NULL); the PROTO struct has no member (pdb2016 and pdb2017 size 0x1 = sizeof of an empty struct, which is the declared length); character FUN_0041db80 (D04 §9.1) reads no payload",
     "fields": [
      [
       0,
@@ -8528,7 +8528,7 @@
     "fields": {
      "flags": "3, 48, 2 = key count (bit 7 clear); s53: 2 = the two KQ potions destroyed by sp_RemoveKQItem 12 ms after 0x1803 (lock 0); 48 (&cleariv)",
      "itemID/key/attrOffset/inven": "unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30)",
-     "keys": "every unlocked inventory item (&cleariv); s53: s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2)",
+     "keys": "every unlocked inventory item (&cleariv); s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2)",
      "s21c": "expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)"
     }
    },
@@ -9166,7 +9166,7 @@
     ],
     "fields": {
      "err": "0x30A8 before the DB exchange (\"Inventory has been organized…\")",
-     "s53": "0x30A8 ×3 (7–24 ms, before any DB request; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)"
+     "s53": "0x30A8 ×3 (6–24 ms; sent before the first DB request in the code, FUN_0051c360, the run's first 0x342E is captured 0.26 ms before it on the DB socket; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)"
     }
    },
    "0x349e": {

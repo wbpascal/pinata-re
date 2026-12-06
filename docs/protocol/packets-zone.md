@@ -6269,7 +6269,7 @@ Sent in reply to `0x3048` NC_ITEM_EQUIP_BELONGED_CANCEL_USE_REQ on ShineObjectCl
 |---|---|---|---|
 | 0 | u16 | err | 0x30a8 ok (sent before the work) |
 
-**Captured** (P02, `capture-validation.md`; s24, s53): `err`: 0x30A8 before the DB exchange ("Inventory has been organized…"); `s53`: 0x30A8 ×3 (7–24 ms, before any DB request; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)
+**Captured** (P02, `capture-validation.md`; s24, s53): `err`: 0x30A8 before the DB exchange ("Inventory has been organized…"); `s53`: 0x30A8 ×3 (6–24 ms; sent before the first DB request in the code, FUN_0051c360, the run's first 0x342E is captured 0.26 ms before it on the DB socket; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)
 
 Sent in reply to `0x304a` NC_ITEM_AUTO_ARRANGE_INVEN_REQ on ShineObjectClass::ShinePlayer (`FUN_0051c360`, ShineObjectClass::ShinePlayer::sp_NC_ITEM_AUTO_ARRANGE_INVEN_REQ) · payload 2 bytes
 
@@ -16135,7 +16135,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x3459` NC_ITEMDB_DESTROY_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; s21, s21c, s53): `flags`: 3, 48, 2 = key count (bit 7 clear); s53: 2 = the two KQ potions destroyed by sp_RemoveKQItem 12 ms after 0x1803 (lock 0); 48 (&cleariv); `itemID/key/attrOffset/inven`: unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30); `keys`: every unlocked inventory item (&cleariv); s53: s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2); `s21c`: expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)
+**Captured** (P02, `capture-validation.md`; s21, s21c, s53): `flags`: 3, 48, 2 = key count (bit 7 clear); s53: 2 = the two KQ potions destroyed by sp_RemoveKQItem 12 ms after 0x1803 (lock 0); 48 (&cleariv); `itemID/key/attrOffset/inven`: unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30); `keys`: every unlocked inventory item (&cleariv); s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2); `s21c`: expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)
 
 ### `0x345a` NC_ITEMDB_DESTROY_ACK (CharDB→Zone)
 
