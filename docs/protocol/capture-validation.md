@@ -4426,6 +4426,131 @@ Old types with new values: `0x3459` from `sp_RemoveKQItem` (2 keys, first captur
 captures of both codes), `0x3428` storage → inventory through `irm_Move`, `0x34B9` for a lot item (65 bytes), `0x3C05`
 at level 40. Predicted by scenario 53 and not on the wire: `0x300C {0x24A}`, `0x305A {0x366C}`, `0x5005 {0x741}`.
 
+## 30. Items VI, batch 6: the auto-arrange run step by step, its 5 s wait, and a cancelled drop (`s53` part II, scenario 55 steps 1–2) *(captured)*
+
+The same capture as §29 (A = X53A, zone#1 handle 8007, charNo 17), 620–960 s: the setup of scenario 55
+(`tools/capture/53/53-setup55.txt`), its step 1 (arrange button, four presses) and step 2 (drop, Cancel). DB snapshots
+"before arrange" (19:05:00 = 690.8 s) and "after arrange" (19:08:05 = 875.2 s) in `-db.txt`. Items: 3500 =
+`BestLowHpPotion` "HP Potion (Tier 1)" (`MaxLot` 50), 352 = Two Handed Axe (`DemandLv` 40), 250 = Short Sword, 200 =
+Wooden Shield, **0 = `LeatherBoots`** (item ID 0 is a real item: an empty cell is `0xFFFF`, never 0).
+
+### 30.1 What happened
+
+| Time | Notes step | Client | Server |
+|---|---|---|---|
+| 647.202 | — | `&clearinv` (typo) | `0x2011 {11, "Invalid command : &clearinv"}` +6 ms |
+| 648.689 | — | — | periodic save: `0x4018`, `0x4001`, `0x4007`, `0x400B`, GameLog `0x0410` in one millisecond, `0x401A` + `0x4035` +3 ms (§10.1 pattern; position 7238 / 8952, purse 100 680) |
+| 649.702 | setup | `&cleariv` | `0x3459` flags 1, the key of the 3501 ×10, lock 60 (bytes 9–22 stale: "nes", P02-B30) → `0x345A {0xB81}` 5 ms; `0x3001 {0x2400, 0x2400, 0xFFFF}` |
+| 653.4–676.7 | setup | seven `&makeitem` (`53-setup55.txt`) | seven `0x3401` (locks 61–67, `create.attr` 46) → `0x3402` → GameLog `0x044F` → `0x3001`; cells 0–6 = 3500 ×7, 352, 0, 200, 3500 ×12, 250, 0 |
+| 690.8 | snapshot | — | "before arrange": the same seven rows (`nStorageType` 9, cells 0–6, lots 7 / 12) |
+| 736.103 | 1 arrange | `0x304A` | `0x304B {0x30A8}` +7 ms; five steps, locks 68–72, done at 736.192 (§30.2) |
+| 875.2 | snapshot | — | "after arrange": cells 0–5 = 3500 ×19, 250, 352, 200, 0, 0 (the keys of §30.2) |
+| 892.334 | 1 second press | `0x304A` | `0x304B {0x30A8}` +12 ms, **no DB request** (nothing to move) |
+| 904.113 | (1) | `0x304A` | `0x304B {0x30A8}` +24 ms, no DB request (11.8 s after the last) |
+| 904.509 | 1 third press | `0x304A` (0.396 s later) | **`0x304B {0x30A9}`** +3 ms (§30.3) |
+| 939.138 | 2 drag the boots of cell 4 out | `0x3007 {0x2404, 1, 7244 / 8954}` | `0x3C01` (208 bytes) + `0x3008 {0x301}` +5 ms, one segment |
+| 941.389 | 2 Cancel | `0x3C02 {1}` | **`0x3025 {0x1829}`** +14 ms, no DB request, no `0x3001` (§30.4) |
+
+The notes count the press at 904.113 and the one at 904.509 as "second" and "third": four `0x304A` are on the wire.
+
+### 30.2 The run: one relocation per step, the next from the DB answer
+
+Z31 §11.5 (`sp_NC_ITEM_AUTO_ARRANGE_INVEN_REQ` @ FUN_0051c360, `so_ply_ArrangeInven` @ FUN_00563500) is **confirmed**
+in every observable point. Scenario 55 step 1 has "no prediction" because Z04 §12.5 / §14 and Z27 §7.2 call the run
+not reconstructed: that is out of date, Z31 §11.5 holds the full pseudocode (discrepancy rows in §13).
+
+```
+736.103 C   0x304A {}
+736.110 C ← 0x304B {0x30A8}                        # before any move ("Inventory has been organized. …")
+step 1 (i = 0: the equal, stackable, not-full stack of cell 4 is taken as "best")      from 4 to 0 → merge
+736.109 CDB#2  0x342E {ref, ownerA 17, ownerB 17, lock 68, itemid 3500, lotmain = key of cell 0, lotsub = key of cell 4, nMainLot 7, nSubLot 12}
+736.116        0x342F {ref, lock 68, lotmain, MergeResultLot 19}
+736.116 GameLog 0x0456 {17, "Need" 0 0, 3500, itemkeyadd = cell 0, itemkeysub = cell 4, itemlot 12, itemlotadd 19, itemlotsub 0}
+        C ← 0x3001 {0x2400, 0x2404, 0xFFFF}; 0x3001 {0x2404, 0x2400, 3500, lot 19}; 0x300C {0x241}
+step 2 (i = 1: Short Sword of cell 5 sorts before the axe)                              from 5 to 1 → exchange
+736.126 CDB#4  0x342B {ref, 17, 17, lock 69, relocA {sword key → 0x2401}, relocB {axe key → 0x2405}, IDs 250 / 352, lots 1 / 1}
+736.139        0x342C {ref, lock 69}
+        C ← 0x3001 {0x2401, 0x2405, 352, attr}; 0x3001 {0x2405, 0x2401, 250, attr}; 0x300C {0x241}
+step 3 (i = 2: the axe, now in cell 5, sorts before the boots)                          from 5 to 2 → exchange
+736.142 CDB#12 0x342B {…, lock 70, relocA {axe key → 0x2402}, relocB {boots key → 0x2405}, IDs 352 / 0, lots 1 / 1}
+736.147        0x342C {ref, lock 70}
+        C ← 0x3001 {0x2402, 0x2405, 0}; 0x3001 {0x2405, 0x2402, 352}; 0x300C {0x241}
+step 4 (i = 3: the shield stays; i = 4 is empty, boots of cell 5)                       from 5 to 4 → move
+736.159 CDB#1  0x3428 {ref, 17, 17, lock 71, item {boots key → 0x2404}, inven_from 0x2405, nFromItemID 0, nFromItemLot 1}
+736.162        0x3429 {ref, lock 71}
+        C ← 0x3001 {0x2404, 0x2405, 0xFFFF}; 0x3001 {0x2405, 0x2404, 0}; 0x300C {0x241}
+step 5 (i = 5 is empty, boots of cell 6)                                                from 6 to 5 → move
+736.175 CDB#2  0x3428 {…, lock 72, item {second boots key → 0x2405}, inven_from 0x2406, 0, 1}
+736.192        0x3429 {ref, lock 72}
+        C ← 0x3001 {0x2405, 0x2406, 0xFFFF}; 0x3001 {0x2406, 0x2405, 0}; 0x300C {0x241}
+step 6: nothing to move → so_ply_SetArrangeInven(0); nothing on the wire
+```
+
+- **Order = `ItemSortOrder` first.** The result (potion, Short Sword, Two Handed Axe, Wooden Shield, boots, boots) is
+  the row order of `ItemSort.shn` for the items' `ItemInfoServer.ItemSort_Index`: IS_POTION01 (3) < IS_ONEHANDSWORD
+  (28) < IS_AXE (30) < IS_SHIELD (40) < IS_SHOES (44) (Z27 §6.5). It is neither the item ID (0 comes last) nor the
+  level (the level-40 axe comes after the level-1 sword). The lower key parts (grade, `~DemandLv`, item ID) were not
+  exercised: no two different items shared an `ItemSort` row.
+- **One selection-sort move per step, the next step from the DB answer.** Each request leaves 3–13 ms after the
+  previous answer and carries the next lock index (68–72); the whole run takes 89 ms. The requests go to four
+  different Character DB sessions (the pool pick of Z04 §1.4); that is safe only because each step waits for the
+  answer of the one before.
+- **Merge.** The step for cell 0 picked the *equal* stack (cell 4) although nothing sorts before cell 0, and
+  `sp_ItemReloc` turned "from 4 to 0" into a merge: `lotmain` = the target cell's key, the source key is gone. A
+  sum over `MaxLot` (split-and-merge, `0x3431`) and three or more part stacks were not exercised.
+- **Occupied target = exchange, empty target = move**: `0x342B` twice, `0x3428` twice (§24.8 had one exchange only).
+  No GameLog record for either; only the merge logs (`0x0456`, with the map "Need" 0 / 0 again: D03-B11).
+- **Client packets per step**: `0x3001` for the source cell, `0x3001` for the target cell, `0x300C {0x241}`, exactly as
+  for a manual move (Z05 §4); in `0x3001` the second u16 is the cell that changes and the first the other cell of the
+  pair. They reach the client in two segments (736.159: steps 1–2; 736.210: steps 3–5), all after `0x304B`.
+- **Already sorted**: the presses at 892.3 and 904.1 get `0x30A8` and nothing else. The client shows the "organized"
+  text and starts its 5 s although nothing moved.
+
+### 30.3 The wait: `0x30A9` has no client text (Z31-B29 confirmed)
+
+904.509 is 0.396 s after the accepted press of 904.113: `so_ply_ArrangeInvenDelayCheck` @ FUN_00560d90 refuses with
+`0x304B {0x30A9}`, and the client prints "An unidentified error code has occurred.: 12457" (notes, step 1) — the
+effect Z31-B29 describes; first capture of the code. The presses 156 s and 11.8 s apart pass, so the wait is at most
+11.8 s on the wire; the 50 ticks (5 s) of the code were not bracketed more closely. `0x30AA`, `0x30AB`, `0x30AC` were
+not captured.
+
+### 30.4 Drop, Cancel: `0x3025 {0x1829}` and nothing else
+
+```
+939.138 C   0x3007 NC_ITEM_DROP_REQ {slot 0x2404, lot 1, loc 7244 / 8954}
+939.143 C ← 0x3C01 {title "Do you want to discard the item?", priority 0, npcHandle 0xFFFF, npcPosition 7238 / 8952 (A's own),
+                     limitRange 1000, menunum 2: {0, "OK"}, {1, "Cancel"}}
+        C ← 0x3008 {0x301}                          # same segment: "menu opened", not "dropped"
+941.389 C   0x3C02 {reply 1}
+941.403 C ← 0x3025 NC_ITEM_BREAKFAIL_CMD {err 0x1829}
+```
+
+**Confirmed**: Z04 §1.5 / §3.1 (`ItemDropper_id_Drop` @ FUN_0048dc90, `smfm_ItemDropCancel` @ FUN_0048db00) and
+scenario 55 step 2: no DB request, no `0x3001`, no second `0x3008`; the boots stay in cell 4 (notes), and the cell is
+free again (A drops the same boots with OK at 1 473.1, §31). `0x3025` is new on the wire (2 bytes = *(pdb2017)*
+`PROTO_NC_ITEM_BREAKFAIL_CMD {ushort err}`); the 2016 client has no handler for it (Z05 §10, no entry in
+`re-data/client-handlers.json`) and shows nothing (notes: "message: nothing"). The opcode's name is the destroy
+menu's; the drop cancel reuses it. The cell's lock index is not on the wire here: `0x3416` carries none. A's
+indexes run 72 (last arrange step) → 77 (`0x3410` at 1 870.1) with three confirmed drops and this cancelled one
+between them, which fits one index per opened drop menu, released or not *(inferred)*.
+
+### 30.5 Opcodes
+
+| Dir | Opcode | Name | Seen (620–960 s) | Size | Status | Notes |
+|---|---|---|---|---|---|---|
+| C→Z | 0x304A | NC_ITEM_AUTO_ARRANGE_INVEN_REQ | 4 | 0 | confirmed | Z31 §11.5 |
+| Z→C | 0x304B | NC_ITEM_AUTO_ARRANGE_INVEN_ACK | 4 | 2 | confirmed | `0x30A8` ×3 (twice with nothing to move), **`0x30A9`** ×1 (first capture; Z31-B29) |
+| Z→CDB | 0x342E / 0x342F | NC_ITEMDB_MERGE_REQ / MERGESUC_ACK | 1 / 1 | 42 / 18 | confirmed | issued by the arrange run |
+| Z→CDB | 0x342B / 0x342C | NC_ITEMDB_EXCHANGE_REQ / EXCHANGESUC_ACK | 2 / 2 | 48 / 8 | confirmed | one per step |
+| Z→CDB | 0x3428 / 0x3429 | NC_ITEMDB_RELOC_REQ / RELOCSUC_ACK | 2 / 2 | 34 / 8 | confirmed | empty target cell |
+| CDB→GL | 0x0456 | NC_LOG_GAME_ITEM_MERGE | 1 | 48 | confirmed; **bug** | "Need" 0 / 0 (D03-B11) |
+| Z→C | 0x3C01 | NC_MENU_SERVERMENU_REQ | 1 | 208 | confirmed | the drop menu, `npcHandle 0xFFFF` |
+| C→Z | 0x3C02 | NC_MENU_SERVERMENU_ACK | 1 | 1 | confirmed | reply 1 = Cancel (first capture on an item menu) |
+| Z→C | 0x3025 | NC_ITEM_BREAKFAIL_CMD | 1 | 2 | confirmed (**new type**) | `0x1829`; no client handler |
+
+Predicted by scenario 55 steps 1–2 and on the wire: all of step 2. Step 1 had no prediction; Z31 §11.5 predicts
+every packet of it.
+
 ## 11. Message order against README §2 and the pseudocode
 
 README §2 is a sketch of the login → WM → zone chain. Against the nineteen captures (details in the sections cited;
@@ -4779,6 +4904,8 @@ zone kick, the SHN refusal, the whisper fail `0x200E`) go to **P06** (added by P
 | README (P01/L00) | `docs/protocol/README.md` §2.6 (free rename: "the CharDB answers it for a taken name *(inferred)*, D02 §3.5") | the 2016 path has no name check; the rename onto "Test1235" got `0xD0` and two characters share the name (P02-B42, `s52` 361.966; §28.3); README §2.4 / §2.7 / §3 also lack the captured zone kick, SHN refusal and second `0x1001` (§15 P06 row) | contradicted → P06 |
 | X09 | `docs/plan/capture-scenarios.md` scenario 53 (setup: `Q_HpPotion10` 3203 as the character-bound stack; steps 1, 5, 6) | 3203 is also a KQ item (`ItemInfoServer.KQItem 1`): `sp_RemoveKQItem` destroys the inventory stacks at every map login outside a KQ map, only the storage stack survives (`s53` 48.741; §29.2); step 1's drag got `0x300C {0x246}` because an earlier lone `0x200B` had closed the storage on the zone (§29.3), so `0x24A` is still uncaptured; step 5 ran with 2 200 cen and two entries (no `0x366C`), step 6's client never sent two `0x5001` inside a round trip (§29.5) | corrected (batch-6 follow-up) |
 | W03 / D04 | `W03-guild.md` §6.4 (weekly balance `0x9857` "repeated every minute until 0x9858 moves the deadline"), `D04-character-social.md` §9.1 (`0x9857 {}`) | the request carries 1 unwritten byte (`d3`); in a world without a guild academy `usp_GuildAcademy_setRanking` *(db-backup)* returns −1593 (`@@ROWCOUNT = 0`), the answer is `0x18B2` and the WM repeats the request every minute without end (P02-B45, `s53` 35 pairs, WM / Character logs; §29.6) | partial (batch-6 follow-up) |
+| X09 | `docs/plan/capture-scenarios.md` scenario 55 (claims: "Z04 §12.5 and §14, Z27 §7.2 … the run is **not reconstructed**, so step 1 has no prediction") | Z31 §11.5 holds the full pseudocode of the run (`so_ply_ArrangeInven` @ FUN_00563500) and predicts every packet of step 1: merge, two exchanges, two moves, one per DB answer, order by `ItemSortOrder` (`s53` 736.103–736.192; §30.2); the press inside the wait gets `0x30A9` without a client text (Z31-B29, §30.3) | corrected (batch-6 follow-up) |
+| Z04 | `Z04-items.md` §12.5 (`0x304A`: "issues the moves … a limited number per step (… inferred)"; sort key "item class, ItemSort group …") | exactly one relocation per step, the next step from that request's DB answer (five steps in 89 ms, locks 68–72); the key's top byte is `ItemSortOrder`: already corrected by Z31 §11.5, which the capture confirms (§30.2) | superseded by Z31 §11.5 (no follow-up needed) |
 
 In batch 1 (§3–§6) no discrepancy for Z03, Z07, Z09, Z11, Z12, Z13, Z16, Z17, Z18, Z22, W03: every statement of theirs that §3–§6 test held (batch 2's rows for Z03, Z09, Z12, Z13 and W03 are above). Part 12 (§9) confirms Z03 §3.1–§3.4 (swing
 timing with the 0.1-s `g_Now` step, stop paths), §5.4 (cast, `IsMovingSkill` blast), §7.2 (death order, 0x104D, no exp
@@ -4795,7 +4922,7 @@ conditions), D02 §6 (12-byte save headers, ACKs only for 0x4001 / 0x4007, 0x401
 §3.1 / §6.2 / §6.3, Z15 §3.3 / §3.4 (SAY with the clicked NPC), Z12 §5.2 (0xBC05 cap), Z13 §8.2 / §8.3 / §8.6 / §8.7 /
 §8.10 (summon order, hunger, speed formula, 0x1C1A), Z09 §5.4 (10-s corpse) and D05's GameLog layouts (0x040A, 0x040F,
 0x0410, 0xC806, 0xC809). The sweep (part 14) confirms Z02 §6.4 (the client's `0x200B` in the tick of `0x304D` runs `sp_EndOfTrade`,
-which clears `AccountStorage_opened`) and Z18 §6.2 (title type 9 rule; `CT_LevelUp` re-marks type 9 on every level). Part 20 (§20) confirms Z04 §2.4 / §7.1 / §13.1, Z05 §2.2 / §2.4 (answer orders, `0x305D` before `0x305A`), D03 §2.2 / §2.4 / §5.1 layouts (with the ref), Z02 §6.5 (`0x3C05`), Z11 §7.3 (`CT_LevelUp`, the level-20 announcement), Z18 §6.2 (titles 46 / 0 and 1), W01 §7.6 (0x6401 relay), W04 §2.4 (0x2079 relay) and §6.2 / §6.4 (KQ skip: 0x5811, 0x5825, one 0x581E per client per second). Part 21 (§21) confirms D03 §1.2 / §2.1 (`ItemBuy_Create`'s attribute branch: item deleted, cen refunded, `0x340C {0x206}`), Z05 §2.1 (`0x340C` → `0x3004 {error}`) and §6.4 (`0x345A` → `0x3001` emptied), Z09 §1.2 / §2.4 (the per-minute block on the WM's `0x0821`), Z24 §6.7 / Z13 §2.7 (`sp_ChargedItemLimitCheck` → `sp_ItemDelete` → `sp_DestroyItem`, not at login), D03 §1.3 (boot option rows 800–803 / 820–822, `deletetime` at attribute +7) and the capture-scenarios predictions §8.14 (S13) and §8.17 (S16, its cen half). Part 24 (§22) confirms W01 §4.1 (0x1401 → 0x1403 → 0x1404 `0x181`, 0x140F → 0x1411 → 0x1412 → 0x1410 with the name stored on 0xD0, 0xB409 → 0xB40A), §4.2 (0x145 without a CharDB round trip when no zone serves the map), §5.4 (`CharacterLogout` order 0x1037, 0x081F, 0xC807), §6.2 (0xB40B 0x20C0 → `CharIDChange`), §7.2 (0x104B name check, state 3, `{−1, −1}`), Z01 §5.3 (`so_SetRegistNumber` → 0x689) and §8.1 (reason-9 save with 0x0C31), D02 §3.2 (`CharIDChangeData` default `{0, 0x64, 0}`), §3.5 and §14 (layouts; −3039 → 0x20D1), Z30 §1.2 (0xB40F) and D04 §5.1 (option saves). Part 25 (§23) confirms W01 §4.2 (`0x145` while the map's zone is down, six times), §5.4 and §7.3 (`0x0C31` checked by `charNo`), Z01 §8.1 (`0x0C18 {1}` ≥ 8 s after `0x1071` → logout at once), Z07 §3.3 (the 13-s `0x1071` timer: 12.97 / 12.99 s), Z11 §7.4 and Z05 (money committed in 15–22 ms, kept through zone kills), D02 §5 (`p_Char_Logout` takes only `charNo`, `playmin`), §17.4 at four zone restarts (P02-B25) and §19.2 (Z11-B32: the tester saw "[Leather Boots] has been obtained"). Part 26 (§24) confirms Z02 §6.5 (`0x3C0A` table form), Z03 §9.1 / §9.3 (`0x4811` → `0x4812` → `0x4814`, item release only with `bUseItem`; `0x4802` → `0x4804` + `0x1035`), Z04 §12.5 (`0x304B {0x30A8}` before the work, moves through `sp_ItemReloc`, a swap as `0x342B`), Z05 §4 / §6.1 / §9.8 (`0x342C` → `0x3001` + `0x300C`; book effect on `0x3440`; vault `0x349E` → `0x349F` → `0x3001` only), Z07 §2.2–§2.4 (INC / DEC sizes 15 / 27, full target array), Z08 §11 / Z23 §4 (`0x9005` / `0x9006` 21 bytes, `0x3016 {0x700}` first, `0x900C {130}`, `0x900D {49}`), Z12 §4.2 (`0x1035` free-stat flags, no STR total) and §7.1 (`0x4027` with the vault), Z23 §7.1 / §7.2 (incremental skill save: cooling skill, then once with 0), D02 §6 / §7.2, D03 §3 / §7.4 / §9 and D04 §2 (Character-server answers and logs) and Z01 §8.4 as corrected in §23.5 (auto-saves 599.99 / 599.97 s after `0x1803`). Part 27 (§25) confirms Z03 §5.4 (cast abort: `0x2438` to the sight including the caster, `0x2445 {0x20E8}`, `0x243D`, no cooldown; 0.3-s arming of a non-moving skill), §5.5 (`0x2441` → `0x2450` / `0x2451`), §6.2 / §6.3 (inform and broadcast order), §7.2 (death order; no exp loss on a map with `ExpLostAtDeadByMob` 0) and §7.3 (`0x4829` → `0x482A` → `0x481E` / `0x481F`, full HP, StaImmortal for `immortalsec`), Z09 §9.3 (`smo_WarpTo`: x + 5, a second `0x2450` with its own index, `0x4828`) and §28.3 (the `AbStateReset` rows of StaNeglect / StaHide / StaBuckler), Z22 §1.3 (`ase_Routine` → vt 0x650 + `0x2428`), §3.3 (BurnPainMe 20 ‰ of MaxHP; the flat DoT never kills: no tick at 1 HP), §4.2 (`0x245A` with `num 0`) and §7.3 (the newbie chain), Z23 §2.1–§2.5 (toggle on / off by cast, the three automatic switch-offs, `csl_Toggle_AllOff` on a link without removing the states, no state after the link), Z25 §6.3, Z01 §8.1 (`0x0C18` acts whatever its `LogoutType`, ≥ 8 s after `0x1071`) and Z07 §3.1 / §9.5's town revive (`0x104F` = the map's `RegenCity` point). Part 30 (§26) confirms Z04 §2.5 (repurchase: the level check before the money check, Z04-B2's `0x3004 {0x366B}` silent in the client, `ii_RepurchaseAll` onto an empty cell with a new key, `0x366D` with none) and §4.1 (`a + b > MaxLot` → `irm_Split_N_Merge(MaxLot − b)`), Z05 §2.2 / §4 (`0x34BA` / `0x3432` → `0x3001` + `0x305D` / `0x300C`), D03 §2.2 / §3.3 (`0x34B9` / `0x3431` layouts and logs, the sold key only in `0x07FD`), Z11-B12 (`&makeitem` silent with a full inventory, again), Z02 §6.5 (`0x3C05` at level 20) and Z01 §8.4 as corrected in §23.5 (auto-save 600.01 s after `0x1803`). Part 31 (§27) confirms Z02 §2.2 (player `0x2018`, server `from`, stale `moveattr`), §2.4 / §3.2 (shout to the whole map and to the shouter, out of sight) / §4 (`0x2021` incl. the sender), Z09 §9.6 (player sight leave / enter at 1600, at walk and run speed), W04 §2.1 (`0x200E {0x0F69}` and the client text) and §17.2, D02's 0x0847 (no reply), Z03 §2.2 (`0x243D` on a target change), §3 (`0x2449` to a bystander), §5.4 (abort by the client's step; `CastTime` in tenths + 0.3 s), §5.6 (`hpchange` = HP lost, P02-B19), §7.2 / Z07 §3.1 (death, town revive, 30 %), Z04 §13.2 / Z30 §3 (`0x500C`), Z12 §3.2 (no regeneration outside rest mode), §25.9's one-save quit and P02-B29 / P02-B36 again. Part 32 (§28) confirms W01 §4.2 (the second `0x1001` of a stale tutorial copy is answered by the unlogged `GetServiceMapZoneNo` exit, `0x1002 {0x145}` in 4 ms, no CharDB round trip), W01 §4.1 (the WM stores the 0xD0 name) and §5.2 (`0x0C1A` with a real user number → `0x0C17 {0x68B}`), Z01 §5.2 (`0x1804 {0x147, idx}`, `0x0C1A {0, 0, 0x68E}`, no `0x0C17`) and §8.3 (`so_banning` save `StoreType 4`), Z11 §4.5 / Z11-B6 (the ring search with the name read one byte early, `0x1068` 28 then 27 bytes), and §23.5 (every `ws_save2DB` restarts the 10-min auto-save). Part 35 (§29) confirms Z16 §2.6 (`sp_RemoveKQItem` at the map login: `0x3459` with the KQ items' keys, boxes 8 / 9 only), §26.2's last branch (`irm_Move` into an empty cell or `0x20A`, with the owners of `0x3428` swapped against §20.1) and D08's matrix for `BT_Inx` 6 (9 → 6 refused), Z04 §2.5 (buy-back price `SellPrice × lot`, `0x34B9` for an empty inventory, `0x34BB` onto a stack with room), Z04 §13.1 (four single soul-stone purchases), W04 §17.2 / D02 §4 step 21 (`0x0844` per user number, `0x0845` after every map login) and W03 §6.4 / D04 §9.1 (the weekly balance's per-minute repeat and `0x18B2`).
+which clears `AccountStorage_opened`) and Z18 §6.2 (title type 9 rule; `CT_LevelUp` re-marks type 9 on every level). Part 20 (§20) confirms Z04 §2.4 / §7.1 / §13.1, Z05 §2.2 / §2.4 (answer orders, `0x305D` before `0x305A`), D03 §2.2 / §2.4 / §5.1 layouts (with the ref), Z02 §6.5 (`0x3C05`), Z11 §7.3 (`CT_LevelUp`, the level-20 announcement), Z18 §6.2 (titles 46 / 0 and 1), W01 §7.6 (0x6401 relay), W04 §2.4 (0x2079 relay) and §6.2 / §6.4 (KQ skip: 0x5811, 0x5825, one 0x581E per client per second). Part 21 (§21) confirms D03 §1.2 / §2.1 (`ItemBuy_Create`'s attribute branch: item deleted, cen refunded, `0x340C {0x206}`), Z05 §2.1 (`0x340C` → `0x3004 {error}`) and §6.4 (`0x345A` → `0x3001` emptied), Z09 §1.2 / §2.4 (the per-minute block on the WM's `0x0821`), Z24 §6.7 / Z13 §2.7 (`sp_ChargedItemLimitCheck` → `sp_ItemDelete` → `sp_DestroyItem`, not at login), D03 §1.3 (boot option rows 800–803 / 820–822, `deletetime` at attribute +7) and the capture-scenarios predictions §8.14 (S13) and §8.17 (S16, its cen half). Part 24 (§22) confirms W01 §4.1 (0x1401 → 0x1403 → 0x1404 `0x181`, 0x140F → 0x1411 → 0x1412 → 0x1410 with the name stored on 0xD0, 0xB409 → 0xB40A), §4.2 (0x145 without a CharDB round trip when no zone serves the map), §5.4 (`CharacterLogout` order 0x1037, 0x081F, 0xC807), §6.2 (0xB40B 0x20C0 → `CharIDChange`), §7.2 (0x104B name check, state 3, `{−1, −1}`), Z01 §5.3 (`so_SetRegistNumber` → 0x689) and §8.1 (reason-9 save with 0x0C31), D02 §3.2 (`CharIDChangeData` default `{0, 0x64, 0}`), §3.5 and §14 (layouts; −3039 → 0x20D1), Z30 §1.2 (0xB40F) and D04 §5.1 (option saves). Part 25 (§23) confirms W01 §4.2 (`0x145` while the map's zone is down, six times), §5.4 and §7.3 (`0x0C31` checked by `charNo`), Z01 §8.1 (`0x0C18 {1}` ≥ 8 s after `0x1071` → logout at once), Z07 §3.3 (the 13-s `0x1071` timer: 12.97 / 12.99 s), Z11 §7.4 and Z05 (money committed in 15–22 ms, kept through zone kills), D02 §5 (`p_Char_Logout` takes only `charNo`, `playmin`), §17.4 at four zone restarts (P02-B25) and §19.2 (Z11-B32: the tester saw "[Leather Boots] has been obtained"). Part 26 (§24) confirms Z02 §6.5 (`0x3C0A` table form), Z03 §9.1 / §9.3 (`0x4811` → `0x4812` → `0x4814`, item release only with `bUseItem`; `0x4802` → `0x4804` + `0x1035`), Z04 §12.5 (`0x304B {0x30A8}` before the work, moves through `sp_ItemReloc`, a swap as `0x342B`), Z05 §4 / §6.1 / §9.8 (`0x342C` → `0x3001` + `0x300C`; book effect on `0x3440`; vault `0x349E` → `0x349F` → `0x3001` only), Z07 §2.2–§2.4 (INC / DEC sizes 15 / 27, full target array), Z08 §11 / Z23 §4 (`0x9005` / `0x9006` 21 bytes, `0x3016 {0x700}` first, `0x900C {130}`, `0x900D {49}`), Z12 §4.2 (`0x1035` free-stat flags, no STR total) and §7.1 (`0x4027` with the vault), Z23 §7.1 / §7.2 (incremental skill save: cooling skill, then once with 0), D02 §6 / §7.2, D03 §3 / §7.4 / §9 and D04 §2 (Character-server answers and logs) and Z01 §8.4 as corrected in §23.5 (auto-saves 599.99 / 599.97 s after `0x1803`). Part 27 (§25) confirms Z03 §5.4 (cast abort: `0x2438` to the sight including the caster, `0x2445 {0x20E8}`, `0x243D`, no cooldown; 0.3-s arming of a non-moving skill), §5.5 (`0x2441` → `0x2450` / `0x2451`), §6.2 / §6.3 (inform and broadcast order), §7.2 (death order; no exp loss on a map with `ExpLostAtDeadByMob` 0) and §7.3 (`0x4829` → `0x482A` → `0x481E` / `0x481F`, full HP, StaImmortal for `immortalsec`), Z09 §9.3 (`smo_WarpTo`: x + 5, a second `0x2450` with its own index, `0x4828`) and §28.3 (the `AbStateReset` rows of StaNeglect / StaHide / StaBuckler), Z22 §1.3 (`ase_Routine` → vt 0x650 + `0x2428`), §3.3 (BurnPainMe 20 ‰ of MaxHP; the flat DoT never kills: no tick at 1 HP), §4.2 (`0x245A` with `num 0`) and §7.3 (the newbie chain), Z23 §2.1–§2.5 (toggle on / off by cast, the three automatic switch-offs, `csl_Toggle_AllOff` on a link without removing the states, no state after the link), Z25 §6.3, Z01 §8.1 (`0x0C18` acts whatever its `LogoutType`, ≥ 8 s after `0x1071`) and Z07 §3.1 / §9.5's town revive (`0x104F` = the map's `RegenCity` point). Part 30 (§26) confirms Z04 §2.5 (repurchase: the level check before the money check, Z04-B2's `0x3004 {0x366B}` silent in the client, `ii_RepurchaseAll` onto an empty cell with a new key, `0x366D` with none) and §4.1 (`a + b > MaxLot` → `irm_Split_N_Merge(MaxLot − b)`), Z05 §2.2 / §4 (`0x34BA` / `0x3432` → `0x3001` + `0x305D` / `0x300C`), D03 §2.2 / §3.3 (`0x34B9` / `0x3431` layouts and logs, the sold key only in `0x07FD`), Z11-B12 (`&makeitem` silent with a full inventory, again), Z02 §6.5 (`0x3C05` at level 20) and Z01 §8.4 as corrected in §23.5 (auto-save 600.01 s after `0x1803`). Part 31 (§27) confirms Z02 §2.2 (player `0x2018`, server `from`, stale `moveattr`), §2.4 / §3.2 (shout to the whole map and to the shouter, out of sight) / §4 (`0x2021` incl. the sender), Z09 §9.6 (player sight leave / enter at 1600, at walk and run speed), W04 §2.1 (`0x200E {0x0F69}` and the client text) and §17.2, D02's 0x0847 (no reply), Z03 §2.2 (`0x243D` on a target change), §3 (`0x2449` to a bystander), §5.4 (abort by the client's step; `CastTime` in tenths + 0.3 s), §5.6 (`hpchange` = HP lost, P02-B19), §7.2 / Z07 §3.1 (death, town revive, 30 %), Z04 §13.2 / Z30 §3 (`0x500C`), Z12 §3.2 (no regeneration outside rest mode), §25.9's one-save quit and P02-B29 / P02-B36 again. Part 32 (§28) confirms W01 §4.2 (the second `0x1001` of a stale tutorial copy is answered by the unlogged `GetServiceMapZoneNo` exit, `0x1002 {0x145}` in 4 ms, no CharDB round trip), W01 §4.1 (the WM stores the 0xD0 name) and §5.2 (`0x0C1A` with a real user number → `0x0C17 {0x68B}`), Z01 §5.2 (`0x1804 {0x147, idx}`, `0x0C1A {0, 0, 0x68E}`, no `0x0C17`) and §8.3 (`so_banning` save `StoreType 4`), Z11 §4.5 / Z11-B6 (the ring search with the name read one byte early, `0x1068` 28 then 27 bytes), and §23.5 (every `ws_save2DB` restarts the 10-min auto-save). Part 35 (§29) confirms Z16 §2.6 (`sp_RemoveKQItem` at the map login: `0x3459` with the KQ items' keys, boxes 8 / 9 only), §26.2's last branch (`irm_Move` into an empty cell or `0x20A`, with the owners of `0x3428` swapped against §20.1) and D08's matrix for `BT_Inx` 6 (9 → 6 refused), Z04 §2.5 (buy-back price `SellPrice × lot`, `0x34B9` for an empty inventory, `0x34BB` onto a stack with room), Z04 §13.1 (four single soul-stone purchases), W04 §17.2 / D02 §4 step 21 (`0x0844` per user number, `0x0845` after every map login) and W03 §6.4 / D04 §9.1 (the weekly balance's per-minute repeat and `0x18B2`). Part 36 (§30) confirms Z31 §11.5 (auto-arrange: `0x30A8` before the work, one `sp_ItemReloc` per step driven by the DB answers, the `ItemSortOrder` key, the merge of an equal part stack, `0x30A9` inside the wait and Z31-B29), Z27 §6.5 (the `ItemSort.shn` row order), Z05 §4 (merge / exchange / move answers: two `0x3001` and `0x300C {0x241}` each), Z04 §1.4 (a new DB session per request), Z04 §1.5 / §3.1 (drop menu, `0x3008 {0x301}` at once, Cancel → `0x3025 {0x1829}` with no DB request), Z05 §10 (no client handler for `0x3025`) and D03-B11 once more (`0x0456` with "Need").
 
 ## 14. Not reconstructed / uncertain
 
@@ -4968,6 +5095,11 @@ which clears `AccountStorage_opened`) and Z18 §6.2 (title type 9 rule; `CT_Leve
   cell" order was not tested. Where the WM's first balance deadline 1 795 726 800 (2026-11-26 22:00) comes from in a
   world with no `tGuildAcademyRanking` row (W03's `0x9804` / `0x9806` start answers) was not traced; `usp_GuildAcademy_setRanking` is
   read from the DB backup, not the 2016 build *(db-backup)*; `0x9858 {0x18B0}` (success) is in no capture.
+- **Batch 6, `s53` part II (§30)**: the auto-arrange key below `ItemSortOrder` (grade, `~DemandLv`, item ID) was not
+  exercised (no two different items of one `ItemSort` row), nor a merge over `MaxLot` (`0x3431` inside a run), three or
+  more part stacks, a locked cell (`0x30AB`), the 192-step budget, a DB failure inside a run, or `0x30AA` / `0x30AC`. The
+  5 s wait is bracketed only by 0.4 s (refused) and 11.8 s (accepted). Whether a cancelled drop menu consumes a lock
+  index is *(inferred)* from A's later indexes (72 → 77 over four drop menus): `0x3416` carries no index.
 
 ## 15. Coverage boundary
 

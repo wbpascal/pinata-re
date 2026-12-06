@@ -6779,23 +6779,27 @@
    "0x3C01": {
     "dir": "S→C",
     "captures": [
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
      "title": "'Do you want to move to Forest of Tides field?'",
      "npcHandle": "gate 17311",
      "limitRange": "1000",
-     "menunum": "2 (Yes 0, No 1)"
+     "menunum": "2 (Yes 0, No 1)",
+     "s53": "drop menu: title 'Do you want to discard the item?', npcHandle 0xFFFF, npcPosition = the player's own, limitRange 1000, OK 0 / Cancel 1 (§30.4)"
     },
     "note": "capture-validation §6"
    },
    "0x3C02": {
     "dir": "C→S",
     "captures": [
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
-     "reply": "0 = Yes → smfm_Link"
+     "reply": "0 = Yes → smfm_Link",
+     "s53": "reply 1 = Cancel on the drop menu → 0x3025 {0x1829}"
     },
     "note": "capture-validation §6"
    },
@@ -8332,21 +8336,25 @@
    "0x3007": {
     "dir": "C→S",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
      "slot": "inventory cells 0x2400…0x2417",
      "lot": "9 of a 10-stack (refused 0x303, Z04-B4) and whole stacks / single items",
-     "loc": "client position"
+     "loc": "client position",
+     "s53": "cell 0x2404 (Leather Boots, item ID 0), lot 1; cancelled in the menu (§30.4)"
     }
    },
    "0x3008": {
     "dir": "S→C",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
-     "code": "0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack"
+     "code": "0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack",
+     "s53": "0x301 once with the menu; none after the Cancel"
     }
    },
    "0x300d": {
@@ -8421,19 +8429,23 @@
    "0x342e": {
     "dir": "Zone→CharDB",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
-     "(all)": "0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before"
+     "(all)": "0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before",
+     "s53": "issued by the auto-arrange run: lotmain = the target cell's key (cell 0, lot 7), lotsub = cell 4 (lot 12), lock 68 (§30.2)"
     }
    },
    "0x342f": {
     "dir": "CharDB→Zone",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
-     "MergeResultLot": "10 = the target cell's lot after the apply"
+     "MergeResultLot": "10 = the target cell's lot after the apply",
+     "s53": "MergeResultLot 19"
     }
    },
    "0x3434": {
@@ -8548,13 +8560,15 @@
     "dir": "Character→GameLog",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
      "mappos": "'Need', 0, 0 (D03-B11); s46: 'Need' again",
      "itemlot": "sub lot (4, 9); s46 split-and-merge: MoveLot 10",
      "itemlotadd": "result 10; s46: target result 50",
-     "itemlotsub": "0; s46: source result 20"
+     "itemlotsub": "0; s46: source result 20",
+     "s53": "merge of the arrange run: 'Need' 0 0 again (D03-B11), itemlot 12, itemlotadd 19, itemlotsub 0"
     }
    },
    "0x0457": {
@@ -9108,19 +9122,23 @@
    "0x304a": {
     "dir": "C→S",
     "captures": [
-     "s24"
+     "s24",
+     "s53"
     ],
     "fields": {
-     "(empty)": "one press"
+     "(empty)": "one press",
+     "s53": "four presses (736.103, 892.334, 904.113, 904.509), empty payload (§30)"
     }
    },
    "0x304b": {
     "dir": "S→C",
     "captures": [
-     "s24"
+     "s24",
+     "s53"
     ],
     "fields": {
-     "err": "0x30A8 before the DB exchange (\"Inventory has been organized…\")"
+     "err": "0x30A8 before the DB exchange (\"Inventory has been organized…\")",
+     "s53": "0x30A8 ×3 (7–24 ms, before any DB request; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)"
     }
    },
    "0x349e": {
@@ -9344,6 +9362,51 @@
     "fields": {
      "code": "0x147 (SHN checksum mismatch; client: 'The client has been illegally manipulated. Please reinstall the client.')",
      "index": "32 = MapViewInfo.shn in the CShnDataFileCheckSum table (FUN_00631450), §28.6"
+    }
+   },
+   "0x3025": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "err": "0x1829 14 ms after 0x3C02 {1} on the drop menu (smfm_ItemDropCancel @ FUN_0048db00); no DB request; no 2016 client handler (§30.4)"
+    }
+   },
+   "0x342b": {
+    "dir": "Zone→CharDB",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "two auto-arrange steps (locks 69, 70): relocA = the item moved up with its new cell, relocB = the displaced item; IDs 250 / 352 and 352 / 0, lots 1 / 1 (§30.2)"
+    }
+   },
+   "0x342c": {
+    "dir": "CharDB→Zone",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "ref + lock 69 / 70; the next arrange step leaves 3 ms / 12 ms later"
+    }
+   },
+   "0x3428": {
+    "dir": "Zone→CharDB",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "two auto-arrange moves into empty cells (locks 71, 72): ownerA = ownerB = 17, inven_from 0x2405 / 0x2406, nFromItemID 0 (Leather Boots), lot 1 (§30.2)"
+    }
+   },
+   "0x3429": {
+    "dir": "CharDB→Zone",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "ref + lock 71 / 72"
     }
    }
   },

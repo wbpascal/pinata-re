@@ -878,7 +878,7 @@ Handler `FUN_00539020`
 | 2 | u32 | lot | must cover the whole stack |
 | 6 | SHINE_XY_TYPE | loc |  |
 
-**Captured** (P02, `capture-validation.md`; s21): `slot`: inventory cells 0x2400…0x2417; `lot`: 9 of a 10-stack (refused 0x303, Z04-B4) and whole stacks / single items; `loc`: client position
+**Captured** (P02, `capture-validation.md`; s21, s53): `slot`: inventory cells 0x2400…0x2417; `lot`: 9 of a 10-stack (refused 0x303, Z04-B4) and whole stacks / single items; `loc`: client position; `s53`: cell 0x2404 (Leather Boots, item ID 0), lot 1; cancelled in the menu (§30.4)
 
 Handler `FUN_00529f50`
 
@@ -1480,7 +1480,7 @@ Handler `FUN_0053ec40`
 |---|---|---|---|
 | 0 | u8 | reply | menu item index (< 10) |
 
-**Captured** (P02, `capture-validation.md`; walk-run-portals): `reply`: 0 = Yes → smfm_Link
+**Captured** (P02, `capture-validation.md`; walk-run-portals, s53): `reply`: 0 = Yes → smfm_Link; `s53`: reply 1 = Cancel on the drop menu → 0x3025 {0x1829}
 
 Handler `FUN_0050fe60`
 
@@ -6269,7 +6269,7 @@ Sent in reply to `0x3048` NC_ITEM_EQUIP_BELONGED_CANCEL_USE_REQ on ShineObjectCl
 |---|---|---|---|
 | 0 | u16 | err | 0x30a8 ok (sent before the work) |
 
-**Captured** (P02, `capture-validation.md`; s24): `err`: 0x30A8 before the DB exchange ("Inventory has been organized…")
+**Captured** (P02, `capture-validation.md`; s24, s53): `err`: 0x30A8 before the DB exchange ("Inventory has been organized…"); `s53`: 0x30A8 ×3 (7–24 ms, before any DB request; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)
 
 Sent in reply to `0x304a` NC_ITEM_AUTO_ARRANGE_INVEN_REQ on ShineObjectClass::ShinePlayer (`FUN_0051c360`, ShineObjectClass::ShinePlayer::sp_NC_ITEM_AUTO_ARRANGE_INVEN_REQ) · payload 2 bytes
 
@@ -10715,6 +10715,8 @@ P02 part 11: 8 bytes on the wire = ref + PROTO struct (pdb2016 gives only the 2-
 
 P02 part 11: 8 bytes on the wire = ref + PROTO struct (pdb2016 gives only the 2-byte struct)
 
+**Captured** (P02, `capture-validation.md`; s53): `s53`: ref + lock 71 / 72
+
 ### `0x0806` NC_MISC_SEED_REQ (C→S)
 
 **Verified layout**
@@ -10855,7 +10857,7 @@ Empty payload.
 
 Empty payload.
 
-**Captured** (P02, `capture-validation.md`; s24): `(empty)`: one press
+**Captured** (P02, `capture-validation.md`; s24, s53): `(empty)`: one press; `s53`: four presses (736.103, 892.334, 904.113, 904.509), empty payload (§30)
 
 ### `0x304c` NC_ITEM_ACCOUNT_STORAGE_OPEN_CMD (C→S)
 
@@ -12184,7 +12186,7 @@ player tick, on change; also sent to every object targeting the player (so_ply_S
 |---|---|---|---|
 | 0 | u16 | code | 0x301 = confirmation menu opened |
 
-**Captured** (P02, `capture-validation.md`; s21): `code`: 0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack
+**Captured** (P02, `capture-validation.md`; s21, s53): `code`: 0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack; `s53`: 0x301 once with the menu; none after the Cancel
 
 ### `0x300c` NC_ITEM_RELOC_ACK (S→C)
 
@@ -12264,6 +12266,8 @@ P02 batch 3 (§19.5): empty, after the 0x3001 of the destroyed cell; no 2016 cli
 | Off | Type | Field | Notes |
 |---|---|---|---|
 | 0 | u16 | err | 0x1829 = confirmation cancelled |
+
+**Captured** (P02, `capture-validation.md`; s53): `err`: 0x1829 14 ms after 0x3C02 {1} on the drop menu (smfm_ItemDropCancel @ FUN_0048db00); no DB request; no 2016 client handler (§30.4)
 
 ### `0x302b` NC_ITEM_DISMANTLE_ACK (S→C)
 
@@ -12357,7 +12361,7 @@ P02 batch 4 (s24, §24.2): 373 bytes; the decoder had no layout
 
 payload size 0x8e + 0x21·menunum
 
-**Captured** (P02, `capture-validation.md`; walk-run-portals): `title`: 'Do you want to move to Forest of Tides field?'; `npcHandle`: gate 17311; `limitRange`: 1000; `menunum`: 2 (Yes 0, No 1)
+**Captured** (P02, `capture-validation.md`; walk-run-portals, s53): `title`: 'Do you want to move to Forest of Tides field?'; `npcHandle`: gate 17311; `limitRange`: 1000; `menunum`: 2 (Yes 0, No 1); `s53`: drop menu: title 'Do you want to discard the item?', npcHandle 0xFFFF, npcPosition = the player's own, limitRange 1000, OK 0 / Cancel 1 (§30.4)
 
 ### `0x3c07` NC_MENU_OPENSTORAGE_FAIL_CMD (S→C)
 
@@ -13766,6 +13770,8 @@ Z16 §6.4
 | 30 | u32 | nFromItemLot | 1 also for a non-stackable item |
 
 P02 part 11: 34 bytes on the wire; the pdb2016 struct (28) lacks the ref prefix
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: two auto-arrange moves into empty cells (locks 71, 72): ownerA = ownerB = 17, inven_from 0x2405 / 0x2406, nFromItemID 0 (Leather Boots), lot 1 (§30.2)
 
 ### `0x3449` NC_ITEMDB_ITEMCHANGE_REQ (Zone→GameDB)
 
@@ -15959,7 +15965,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x0456` NC_LOG_GAME_ITEM_MERGE (Character→GameLog)
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `mappos`: 'Need', 0, 0 (D03-B11); s46: 'Need' again; `itemlot`: sub lot (4, 9); s46 split-and-merge: MoveLot 10; `itemlotadd`: result 10; s46: target result 50; `itemlotsub`: 0; s46: source result 20
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `mappos`: 'Need', 0, 0 (D03-B11); s46: 'Need' again; `itemlot`: sub lot (4, 9); s46 split-and-merge: MoveLot 10; `itemlotadd`: result 10; s46: target result 50; `itemlotsub`: 0; s46: source result 20; `s53`: merge of the arrange run: 'Need' 0 0 again (D03-B11), itemlot 12, itemlotadd 19, itemlotsub 0
 
 ### `0x0457` NC_LOG_GAME_ITEM_SPLIT (Character→GameLog)
 
@@ -16073,13 +16079,21 @@ Z01 name was 'map login done (ours)'
 
 **Captured** (P02, `capture-validation.md`; shop, s21): `price`: 3 / 4 (SellPrice × lot); s21: 6 / 18; `nLot`: 1; s21: 1 / 3; `nDeleteChestItem`: 0
 
+### `0x342b` NC_ITEMDB_EXCHANGE_REQ (Zone→CharDB)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: two auto-arrange steps (locks 69, 70): relocA = the item moved up with its new cell, relocB = the displaced item; IDs 250 / 352 and 352 / 0, lots 1 / 1 (§30.2)
+
+### `0x342c` NC_ITEMDB_EXCHANGESUC_ACK (CharDB→Zone)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: ref + lock 69 / 70; the next arrange step leaves 3 ms / 12 ms later
+
 ### `0x342e` NC_ITEMDB_MERGE_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; s21): `(all)`: 0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before
+**Captured** (P02, `capture-validation.md`; s21, s53): `(all)`: 0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before; `s53`: issued by the auto-arrange run: lotmain = the target cell's key (cell 0, lot 7), lotsub = cell 4 (lot 12), lock 68 (§30.2)
 
 ### `0x342f` NC_ITEMDB_MERGESUC_ACK (CharDB→Zone)
 
-**Captured** (P02, `capture-validation.md`; s21): `MergeResultLot`: 10 = the target cell's lot after the apply
+**Captured** (P02, `capture-validation.md`; s21, s53): `MergeResultLot`: 10 = the target cell's lot after the apply; `s53`: MergeResultLot 19
 
 ### `0x3432` NC_ITEMDB_SPLIT_N_MERGESUC_ACK (CharDB→Zone)
 
