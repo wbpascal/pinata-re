@@ -4397,7 +4397,7 @@ was **not tried**; and the tester sold one potion first, which gives two entries
   NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ`** with a 1-byte payload `d3` and got **`0x9858 {Error 0x18B2}`** 3–23 ms later.
   `CGuildManager::ProcessGuildAcademy` @ FUN_00441200 *(pdb2016)* sends it once a minute while `now ≥
   m_NextAcademyRankBalanceTime` (`CSendPacket::ID(0x9857, 1, NULL)`: the PROTO struct is empty, the byte is never
-  written; P02.json). The server logs give both sides *(captured: server log)*: WM "DEBUG - CGuildManager::ProcessGuildAcademy
+  written **(original bug) P02-B46**, the pattern of P02-B2; P02.json). The server logs give both sides *(captured: server log)*: WM "DEBUG - CGuildManager::ProcessGuildAcademy
   : CurrentTime(1796569864) >= m_NextAcademyRankBalanceTime(1795726800)" and "ERROR -
   CGuildManager::Recv_NC_GUILD_ACADEMY_DB_RANK_BALANCE_ACK : Error(6322))", Character "ERROR -
   CSQLPGuild::p_Get_Guild_Academy_Set_Ranking, ret(0), nRet(-1593)" and "…fc_NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ
@@ -4632,8 +4632,13 @@ was typed. Against `BlockInfo/RouN.shbd` (2048 × 2048 cells of 6.25 units *(inf
 - The save is the link's own (`so_Unmark` before the position is written: StoreType 2 with the **old** position). No
   second save, no StoreType 3 / 4 / 7, no `0x0C31` follows, and no `0x040F`. The next login starts at the saved
   position (6921 / 8657 at 1 048.3), which is what Z01 §7.1's "restore the old field, map and position" amounts to for
-  the DB. The link reach of the spiral lies between 245 (found) and 730 units (not found); its 32 levels (Z09 §5.7)
-  were not converted to units.
+  the DB. The reach of the spiral is **16 × the spacing = 400 units** for a player: `DropLocationManager::dlm_Load` @
+  FUN_00460980 builds ring 0 = the point itself, the odd rings 2k − 1 as six points at k units (k = 1 … 16) and the
+  even rings between them (6 × n points, at most 15.3 units), and `sdc_Getdelta` @ FUN_00460910 multiplies each offset
+  by the spacing (25, `so_MapMarking` @ FUN_00466470); after ring 31 `dlm_next` @ FUN_00460c20 ends the search (Z09
+  §11.7). The capture fits: found at 12 and 245 units (5258 / 8931 is a point of ring 20: 233.75 and 112.5 units along
+  its axes), failed at 730 and more. Each ring starts at a random point (`dlm_next` swaps one in), so the cell found
+  is not always the nearest.
 - `0x0C1A` with a real user number and WM handle from `so_Disconnect` (§23.8 had none; §28.4 had the `&kickout` form).
   The WM relays the reason unchanged in `0x0C17`. `0x685` has no entry in `client-error-codes.json`; the notes record
   only "forced disconnect".
@@ -4698,7 +4703,10 @@ A's drop, inside the 20 s):
   **`0x344` stays a test-client case** (the first alternative of the scenario). Text: "Leather Boots (a) has been
   obtained" (notes) = `0x341`.
 - A drop request names a `loc` (A: 7244 / 8954, 6 units in front); the item appears at 7238 / 8952 = A's position
-  (B: `loc` 7188 / 8905 → 7189 / 8909). The rule was not traced.
+  (B: `loc` 7188 / 8905 → 7189 / 8909). `loc` is not used: `ShineDropItem::so_ItemDrop` @ FUN_0052a7a0 takes the
+  dropper's position and marks it with the same spiral (Z09 §11.3). All six drops lie exactly on the dropper's server
+  position, which the drop menu's `0x3C01.npcPosition` shows (7238 / 8952 ×3, 7173 / 8924, 7176 / 8854, 7189 / 8909);
+  `loc` equals it three times and is 4–6 units off three times. **Confirms** Z09 §11.3.
 
 ### 31.5 Across dimensions: `0x343`, and a brief that crosses
 
@@ -4718,8 +4726,10 @@ A's drop, inside the 20 s):
 - The one who changes dimension keeps everything on screen (no delete for A or for the item: §18.6, V24), so the
   click is possible. The notes' "boots still shown to A" is B's screen; A had no reason to lose them.
 - **The 20-s re-broadcast reached B in dimension 1** although the item is in dimension 0, while A's `0x1805 {8013}`
-  shows the logout broadcast is filtered by `l_Main`. Which walker `so_Routine` uses for the re-broadcast was not
-  traced *(inferred: one without the `l_Main` test, like `so_AllOfRangeNomal` of §18.6)*. No visible effect: B's
+  shows the logout broadcast is filtered by `l_Main`. `ShineDropItem::so_Routine` @ FUN_0056ad00 re-broadcasts with
+  the drop's own call, `so_AllOfRange(item, …, so_drpitm_BriefInfo)` (Z09 §11.3 / §11.4), whose worker
+  `so_AllOfRangeNomal` @ FUN_0054c900 selects by the `LayerRegistInfo` that `&dimension` leaves unchanged: the cause
+  of P02-B27 (§18.6). No visible effect: B's
   client already showed the item.
 - **P02-B27 again, one-sided**: in B's 15.8 s in dimension 1, B received 274 `0x1C08` + 274 `0x1C0E` + 274 `0x2018`
   (the mobs stepping near it; 0 `0x1C08` in the 16 s before), A none: neither player moved, so no player pair was
@@ -4819,13 +4829,14 @@ Predicted by scenario 55 steps 3–6 and on the wire: `0x345` (through the stale
 
 ## 11. Message order against README §2 and the pseudocode
 
-README §2 is a sketch of the login → WM → zone chain. Against the nineteen captures (details in the sections cited;
+README §2 is a sketch of the login → WM → zone chain. Against the twenty captures (details in the sections cited;
 the rows from "Login links" on come from batch 2, the first capture of the server links; each row's order holds in
 every instance of both batch-2 captures; the rows from "Character create" on come from batch 3, §16–§21, and hold in
 every instance of the six batch-3 captures; the rows from "Character create refused" on come from batch 4, §22–§25,
 and hold in every instance of the three batch-4 captures, with the variants the row names; the rows from
 "Split-and-merge, onto a full stack" on come from batch 5, §26–§28, and hold in every instance of the three batch-5
-captures):
+captures; the rows from "KQ items removed at the map login" on come from batch 6, §29–§31, and hold in every instance
+of the one batch-6 capture, `s53`):
 
 | Phase | README §2 / pseudocode | Captured | Status | Detail |
 |---|---|---|---|---|
@@ -4906,6 +4917,22 @@ captures):
 | Zone kick of a logged-in player (`&kickout`, same zone) | Z11 §4.5; Z01 §8.3; W01 §5.2 | `&kickout` → 11 ms → WM `0x0C1A {usrregnum 104, wldmanhandle 1, 0x68B}` + save `StoreType 4` + `0x1805` + GM `0x2011 " is banned"` (same ms) → 5 ms → client `0x0C17 {0x68B}` → 13 ms → client `0x0C18 {0}` → `0x0C19` ×2 (31 / 50 ms, P02-B35's pattern) | **confirmed** (first `0x0C1A` with a real user number); P02-B41 | §28.4 |
 | Zone kick across zones (ring search) | Z11 §4.5; Z11-B6 | first hop `0x1068` 28 bytes (the kick layout), each further hop 27 bytes, zone 0 → 1 → 2 → 3 → 0 at 35–45 ms per hop; back at the origin `0x2011 "\x0CX52B is not in game"`; nobody is kicked | **confirmed** (Z11-B6 on the wire) | §28.5 |
 | SHN checksum refusal at the map login | Z01 §5.2; W01 §5.2 | changed row: `0x1801` → 3 ms → WM `0x0C1A {0, 0, 0x68E}` and client `0x1804 {0x147, 32}` (1 ms apart) → zone FIN 5 ms → client closes the WM connection 14 ms after `0x1804` → WM `0x1037`, AccDB `0x0C11`, one `0x0C19`; no `0x0C17`. Appended byte: the zone crashes at start (no packet) | **confirmed**; Z01 §5.2 log line **corrected**; P02-B43 | §28.6 |
+| KQ items removed at the map login | Z16 §2.6; Z01 §6; Z05 §6.4 | client `0x1803` → 12 ms → CDB `0x3459 {count 2, the two keys}` → 3 ms → `0x345A {0xB81}` → `0x3001` ×2 (both cells empty) 81 ms after the `0x1803`; no text, no GameLog row; the stack of the same item in the account storage stays | **confirmed** (first capture of `sp_RemoveKQItem`) | §29.2 |
+| Storage move refused: storage closed, inventory full | Z04 §4.1; Z02 §6.4; §26.2 | after a lone `0x200B` (no `0x304D`): `0x300B` → 16 ms → `0x300C {0x246}`; storage open, 48 cells used, the target may not move back: `0x300B` → 6 ms → `0x300C {0x20A}`; no DB request either time | **confirmed** (first captures of both codes); `0x24A` not reached | §29.3, §29.4 |
+| Storage → inventory onto a part stack that may not move back (`irm_Move`) | Z04 §4.1; §26.2; D03 (0x3428) | `0x300B` → 13 ms → CDB `0x3428 {ownerA = user number, ownerB = charNo, lock}` → 7 ms → GL `0x044C` + `0x3429` → `0x3001` ×2, `0x300C {0x241}`; the source goes whole into the empty cell, no `0x3431` / `0x342E` | **confirmed** | §29.4 |
+| A stack sold in two parts, both entries bought back | Z04 §2.4 / §2.5; Z05 §2.2 / §2.4; D03 §2.2 | sell 1: `0x3006` → `0x3425` → `0x3426`, `0x0449`, `0xC80E` → `0x1033`, `0x3001`, `0x305C`, `0x3005 {0x381}`; sell the rest: `0x3422` → `0x3423`, `0x0449` → the same four; buy back onto the empty inventory: `0x34B9` (65 bytes) → 14 ms → `0x34BA {0x3668}` + `0x07FD` + `0xC815` → `0x1033`, `0x3001`, `0x305D`, `0x305A {0x3668}`; the second entry onto that stack: `0x34BB` → `0x34BC {0x3668}` and the same tail | **confirmed** (first `0x34B9` of a lot item; price = `SellPrice` × lot) | §29.5 |
+| Soul stones bought one at a time | Z04 §13.1 | each `0x5001 {1}` → `0x3441 {number 1, price, lock}` → `0x3442` → `0x1033`, `0x5003`, `0x3004 {0x201}` within 17–42 ms; four requests 108 ms apart at best, each answered before the next | **confirmed**; `0x5005 {0x741}` not reached | §29.5 |
+| Spam-filter row of the account | W04 §17.2; D02 §4 step 21 | character load: CDB → WM `0x0844 {wmHandle, nUserNo, nCharNo, 0, 1, 55}` (the row another character of the account stored); WM → client `0x0845 {0, 1, 55}` 8–81 ms after each `0x1803` (on every `0x180C`); an account without a row gets neither | **confirmed** (new types) | §29.6 |
+| Weekly academy balance in a world without an academy | W03 §6.4; D04 §9.1 | every 60 s WM → CDB `0x9857` (1 unwritten byte) → 3–23 ms → `0x9858 {0x18B2}`; 35 pairs, the deadline never moves | **confirmed** (repeat, error); `0x9857` size **corrected**; P02-B45, P02-B46 | §29.6 |
+| Auto-arrange run | Z31 §11.5 (Z04 §12.5 superseded) | `0x304A` → 7 ms → `0x304B {0x30A8}` → one relocation per step, each request 3–13 ms after the previous answer: `0x342E` → `0x342F` + GL `0x0456` (merge), `0x342B` → `0x342C` ×2 (exchange), `0x3428` → `0x3429` ×2 (move), locks 68–72, 89 ms in all; per step the client gets `0x3001` ×2 + `0x300C {0x241}`; nothing to move: `0x30A8` alone; a press 0.4 s after an accepted one: `0x304B {0x30A9}` | **confirmed** (first run with more than one step; first `0x30A9`, Z31-B29) | §30.2, §30.3 |
+| Drop menu cancelled | Z04 §1.5 / §3.1 | `0x3007` → 5 ms → `0x3C01` + `0x3008 {0x301}` → client `0x3C02 {1}` → 14 ms → `0x3025 {0x1829}`; no DB request, no `0x3001`, no second `0x3008` | **confirmed** (new type `0x3025`) | §30.4 |
+| `&linkto` onto blocked ground | Z11 §3.1; Z01 §7.1; Z09 §5.7 / §11.7 | free cell within 400 units: `0x180B`, the save (`0x0410 StoreType 2`), `0x1809` with the **marked** position 2–31 ms after the command; none: `0x180B` + the same save with the old position → 1 ms → WM `0x0C1A {usrregnum, wldmanhandle, 0x685}` → 15 ms → client `0x0C17 {0x685}` → 21 ms → `0x0C18 {0}` → `0x0C19` to the four zones (twice), `0x1037`; no second save, no `0x0C31`, no `0x040F` | **confirmed**; Z01 §7.1 **extended** (the position in `0x1809`) | §31.2 |
+| Map entry with a drop item in sight | Z18 §2.1; Z09 §11.4 | `0x1803` → 13 ms → `0x1C09`, `0x1C07`, `0x1C09` → 1 ms → `0x1C0B {itemnum 1, 15-byte entry}`; its `attr` is the bit last computed for another player (8 for a player without the right), so the client's `0x3009` → `0x300A {0x345}` | **confirmed** (new type `0x1C0B`); Z18-B16 on the wire; scenario 55 step 3 **contradicted** | §31.3 |
+| Drop beside a second player, owner time, vanish | Z09 §11.3 / §11.4; §19.4 | the other gets `0x1C0A {attr 0}` 13–49 ms after the dropper's `0x3C02 {0}`, the dropper `attr 8` + the second `0x3008 {0x301}` 19–41 ms after that; both get `0x1C0A {attr 8}` 19.92–19.99 s after the first brief; unpicked: `0x1805 {item handle}` to both 60.04 s after the drop, no DB request, no GameLog row; the item lies on the dropper's position (`0x3007.loc` unused) | **confirmed** (first capture of the vanish) | §31.4 |
+| Pick-up of another player's drop after the owner time | Z04 §3.3; Z05 §3 | `0x3009` → CDB `0x341C {owner, the picker's position, cell, the item's old key}` → picker `0x3001`, the other `0x3014` + `0x1805 {item}` → `0x341D` 8 ms → GL `0x0446` → `0x300A {0, 1, 0x341}` 69 ms after the request | **confirmed** (the key survives drop and pick-up) | §31.4 |
+| Pick-up from another dimension | Z04 §3.3 | `0x3009` → 12 ms → `0x300A {0xFFFF, 0, 0x343, 0xFFFF}`, no DB request (the layer test comes before right and distance); the 20-s `0x1C0A` re-broadcast still reaches the player in the other dimension | **confirmed** (first `0x343`) | §31.5 |
+| Equip and unequip beside a second player | Z05 (equip / unequip); Z04 §5.1; Z18 §4.3 | request → 2–18 ms → CDB `0x3410` / `0x3413` → 2–13 ms → wearer `0x3002`, `0x3001`, `0x3011 {0x281}` (unequip too), `0x1035`, and in the same ms one brief to the other per changed slot: `0x1C05` (weapon), `0x1C03` (shield), `0x1C04` (emptied slot); two-hander over sword and shield: one `0x3410` with an `unequip` entry (44 bytes), wearer `0x3001`, `0x3002`, `0x3002`, `0x3001`, the other `0x1C04 {10}` then `0x1C05` | **confirmed**; Z18-B10 again | §31.6 |
+| Two quits, both orders | Z01 §8.1; W01 §5.1; P02-B35 | `0x1071` → 10.04–10.06 s → `0x0C33` → `0x0C34`, `0x0C18 {0}` to WM and zone; zone reads the WM's `0x0C19` first: saves `StoreType` 4, 7, 4 (and 4 again at the next OTP login), then 9 + `0x0C31` 12.95 s after the `0x1071`; zone reads the client's `0x0C18` first: one save `StoreType 9` + `0x0C31` 6 ms after it | **confirmed** (both §23.3 patterns in one capture) | §31.7 |
 
 Pseudocode orders the captures confirm in full: Z01 §6 (`sp_NC_MAP_LOGINCOMPLETE_CMD` burst), W01 §7.3 and W04 §17.5
 (`fc_NC_MAP_LINKEND_CMD`, incl. the zone round trip `0x1120` that grants abstate 728 one tick after the burst, §5.1),
@@ -4933,7 +4960,16 @@ death), W01 §4.2 (the second `0x1001` after a skip, by the map lookup), W01 §5
 number → `0x0C17`), Z11-B6 (the ring search) and Z01 §5.2 (`0x1804 {0x147, idx}` with `0x0C1A {0, 0, 0x68E}`). Its
 corrections: Z04 §4.1 (the exchange branch), D03 §3.3 (log tail order), D02 §3.5 (no duplicate check: P02-B42), Z11
 §4.5 (the empty name: P02-B41), Z01 §5.2 (the DataFail log line; a wrong-length table crashes the zone: P02-B43) and
-Z02 §4 (the client's emote sends), all in §13; §9.1's `hpchangeorder` question is settled (§27.6).
+Z02 §4 (the client's emote sends), all in §13; §9.1's `hpchangeorder` question is settled (§27.6). Batch 6 adds Z16 §2.6 (`sp_RemoveKQItem` at the map
+login), Z04 §4.1 with §26.2's branch table (`0x246`, `0x20A`, `irm_Move` out of the storage), Z04 §2.4 / §2.5 and D03
+§2.2 for a lot item (two sells, `0x34B9` and `0x34BB`), Z04 §13.1 (single soul stones), W04 §17.2 and D02 §4 step 21
+(`0x0844` / `0x0845` per user number), W03 §6.4 (the per-minute repeat of `0x9857`), Z31 §11.5 (the whole
+auto-arrange run and its wait), Z04 §1.5 / §3.1 (drop cancel), Z11 §3.1 and Z09 §5.7 / §11.7 (`&linkto` marking and
+its failure), Z18 §2.1 (`0x1C0B`), Z09 §11.3 / §11.4 (drop position, owner time, vanish), Z04 §3.3 (`0x345`, `0x343`,
+the pick-up order), Z04 §5.1 / Z18 §4.3 (equipment briefs) and Z01 §8.1 (both quit orders). Its corrections: Z01 §7.1
+(`0x1809` carries the marked position; a failed marking kicks with `0x685`) and W03 §6.4 / D04 §9.1 (the `0x9857`
+byte, the endless repeat: P02-B45 / B46), both in §13; scenario 55's `0x1C0A {attr 0}` in the newcomer's burst is
+contradicted by Z18-B16.
 
 ## 12. Original-server bugs
 
@@ -4985,6 +5021,8 @@ Found by P02 (tagged `(original bug)` where described):
 | P02-B42 | WM `fc_NC_AVATAR_RENAME_REQ` @ FUN_0041a640 → Character server `0x1411` handler @ FUN_00436030 → `p_Char_Rename` (2016: a plain `UPDATE tCharacter SET sID`) (found in batch 5) | no step checks whether the new name is taken (the WM checks slot and `NameIsValid`, the Character server maps `nRet 0` to 0xD0); with no unique index on `sID` the `UPDATE` renames onto a taken name and answers `0xD0` | two characters share one name (`s52` 361.966: two "Test1235", §28.3); lookups by name then find only one of them *(inferred)* | refuse a taken name with `0xD1`, as `p_Char_Create` refuses it with 0x181 |
 | P02-B43 | zone `CDataReader::Read` @ FUN_0062a780, called for every SHN table from `ZoneServer_zs_start_sleep` @ FUN_005b67c0 (found in batch 5) | trusts the decrypted header's `nNumOfRecord`: a file of another length decrypts with another key (the key starts from the data length), the header is garbage, `operator new[](nNumOfRecord × 4)` throws `std::bad_alloc` and nothing catches it | the zone process dies at start with a minidump and no log line naming the file (`s52`, two starts with one byte appended to `MapViewInfo.shn`, §28.6); server data only, not reachable from a client | check the file size against the header (records × row size) and stop with a message naming the table |
 | P02-B44 | zone `ItemInventory::ii_RepurchaseAll` @ FUN_00537ca0 (found in the batch-5 review) | loads `*(int*)p` (the player's vtable, for `so_SendErrorCode`) before testing `p == null`; the `0x3669` branch can never run | none in 2016: the only caller `sp_NC_ITEM_REPURCHASE_REQ` @ FUN_00538580 passes the player itself; a null `p` would crash instead of answering (§26.3) | test `p` before using it, or drop the dead check |
+| P02-B45 | WM `CGuildManager::ProcessGuildAcademy` @ FUN_00441200 *(pdb2016)* → CharDB `0x9857` → Character `fc_NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ` @ FUN_0041db80 (D04 §9.1) → `usp_GuildAcademy_setRanking` *(db-backup)* → `0x9858` → WM `Recv_NC_GUILD_ACADEMY_DB_RANK_BALANCE_ACK` (W03 §6.4) (found in batch 6) | the procedure returns −1593 when its `UPDATE tGuildAcademy SET nPoint = 0` changes no row, the Character server answers `0x18B2`, and a failed answer does not move `m_NextAcademyRankBalanceTime`; the per-minute check sends the request again | a world without a guild academy repeats the request, the DB transaction and four log lines (two WM, two Character) every minute from the first deadline on, without end (`s53`: 35 pairs in the capture, 204 in the logs; §29.6); nothing reaches a client | treat "no academy row" as success, or move the deadline on a failed answer too |
+| P02-B46 | WM `CGuildManager::ProcessGuildAcademy` @ FUN_00441200 → CharDB `0x9857` (found in batch 6) | `CSendPacket::ID(0x9857, 1, NULL)` declares a 1-byte payload and writes none (the PROTO struct is empty; the pattern of P02-B2) | one stale WM byte per request (`d3` in all 35, §29.6); the Character server reads no payload | payload size 0 |
 
 Other items' bugs the captures show on the wire (no new ID; owner's register entry stands):
 
@@ -5037,6 +5075,16 @@ Other items' bugs the captures show on the wire (no new ID; owner's register ent
 | P02-B35 | `s52` 641.597 / 641.616: the kicked B gets two `0x0C19` broadcasts; the quits at 829.6 save `StoreType` 4, 7, 4, then 9 + `0x0C31` | §28.1, §28.4 |
 | Z09-B54 | `s52` 641.567 / 739.579: `0x2011` `unk` 0x42 / 0x0A (never written) | §28.4, §28.5 |
 | Z11-B6 | `s52` 739.5: the cross-zone `&kickout` sends the kick layout (28 bytes) under `0x1068`; zone 1 reads the 27-byte search layout, searches for "\x0CX52B" and the GM reads "#X52B is not in game"; B is not kicked | §28.5 |
+| P02-B30 | `s53` 48.741: the `0x3459` of `sp_RemoveKQItem` (bit 7 clear) carries 14 stale bytes at payload +9 (`6f 75 4e 00 … b4 14`, the map login's x among them): one more sender of the same request | §29.2 |
+| D03-B11 | `s53` 341.4 / 736.116: `0x0447` (drop) and `0x0456` (the arrange run's merge) with map "Need", x / y 0 | §29.4, §30.2 |
+| P02-B16 | `s53` 477.9 / 483.5: both `0x305C` buy-back entries of the lot item carry stale `gpp` bytes after the 1 attribute byte | §29.5 |
+| Z31-B29 | `s53` 904.509: `0x304B {0x30A9}` 0.396 s after an accepted press; the client prints "An unidentified error code has occurred.: 12457" (first capture) | §30.3 |
+| Z18-B16 | `s53` 1 475.228: the newcomer's `0x1C0B` entry has `attr 8` (computed for the dropper); the client sends `0x3009` three times and gets `0x300A {0x345}` (first capture) | §31.3 |
+| P02-B27 | `s53` 1 781.7–1 797.5: 274 `0x1C08` + 274 `0x1C0E` + 274 `0x2018` to the GM in dimension 1 (mobs stepping near it), none to the other player; the 20-s `0x1C0A` re-broadcast crosses the dimension by the same `LayerRegistInfo` selection | §31.5 |
+| Z18-B10 | `s53`: `0x1C05.nSlotNum` 0xFF (Short Sword, twice) and 0 (Two Handed Axe): unwritten; `0x1C03.nSlotNum` is written | §31.6 |
+| D04-B13 | `s53` 2 049.731: `0x7050 {0x2118}` with a stale `nCharNo` at B's `0x1071` | §31.7 |
+| P02-B35 | `s53` 2 059.8–2 062.7: B's quit saves `StoreType` 4, 7, 4, 4 (the last at the next OTP login), then 9 + `0x0C31` 12.95 s after `0x1071`; A's quit (own `0x0C18` first) saves once | §31.7 |
+| P02-B36 | `s53`: every `0x1037` carries the WM's login copy (B's five kicks: the session's start position; A's quit: 5300 / 7450 and 1 000 cen against 7197 / 8919 and 100 680 in the DB) | §31.2, §31.7 |
 
 ## 13. Discrepancies per work item
 
@@ -5051,7 +5099,12 @@ P02, batch-4 sweep: `docs/plan/items/X06.md`, the README) and, when X02 owns the
 row on) go to **X08** (added by P02, batch-5 sweep: `docs/plan/items/X08.md`, the README) and, when X05 or X07 (X02's
 re-runs) wrote the scenario, to **X09** (added by P02: `docs/plan/items/X09.md`, X02's re-run after batch 5). The
 batch-5 flows of `docs/protocol/README.md` §2 / §3 (rename onto a taken name, the second `0x1001` after a skip, the
-zone kick, the SHN refusal, the whisper fail `0x200E`) go to **P06** (added by P02, batch-5 sweep).
+zone kick, the SHN refusal, the whisper fail `0x200E`) go to **P06** (added by P02, batch-5 sweep). X08, X09 and P06
+are done; batch 6's rows (from the X09 scenario-53 row on) go to **X11** (added by P02, batch-6 sweep:
+`docs/plan/items/X11.md`, the README) and, when X09 (X02's re-run) wrote the scenario, to **X12** (added by P02:
+`docs/plan/items/X12.md`, X02's re-run after batch 6). The batch-6 flows of `docs/protocol/README.md` §2.2 / §2.3 /
+§3 (the marked position in `0x1809` and the `0x685` kick, `0x0845` and `0x1C0B` after a map login, KQ items removed
+at the map login) go to **P07** (added by P02, batch-6 sweep).
 
 | Owner | Where | Discrepancy | Status |
 |---|---|---|---|
@@ -5168,12 +5221,13 @@ zone kick, the SHN refusal, the whisper fail `0x200E`) go to **P06** (added by P
 | Z01 | `Z01-core.md` §5.2 (`0x1801` DataFail: log "(+ the table name and both hashes)"; checksum entries "from the View/*.shn") | the logged line is only `DataFail [CharID=%s]` (the name and hashes are looked up but not printed); the MD5 is taken over the **decrypted** buffer; a table with a wrong length crashes the zone at start in `CDataReader::Read` (P02-B43, §28.6) | corrected → X08 |
 | X07 | `docs/plan/capture-scenarios.md` scenario 52 (step 4 "append one byte … *inferred* the zone hashes the raw file"; step 2 "selected X52Ren") | one appended byte crashes zone 1 at start (two dumps), only a changed byte inside a row gives `0x1804 {0x147, 32}`; step 2 started the renamed X52-Dash (§28.1, §28.6) | corrected → X09 |
 | README (P01/L00) | `docs/protocol/README.md` §2.6 (free rename: "the CharDB answers it for a taken name *(inferred)*, D02 §3.5") | the 2016 path has no name check; the rename onto "Test1235" got `0xD0` and two characters share the name (P02-B42, `s52` 361.966; §28.3); README §2.4 / §2.7 / §3 also lack the captured zone kick, SHN refusal and second `0x1001` (§15 P06 row) | contradicted → P06 |
-| X09 | `docs/plan/capture-scenarios.md` scenario 53 (setup: `Q_HpPotion10` 3203 as the character-bound stack; steps 1, 5, 6) | 3203 is also a KQ item (`ItemInfoServer.KQItem 1`): `sp_RemoveKQItem` destroys the inventory stacks at every map login outside a KQ map, only the storage stack survives (`s53` 48.741; §29.2); step 1's drag got `0x300C {0x246}` because an earlier lone `0x200B` had closed the storage on the zone (§29.3), so `0x24A` is still uncaptured; step 5 ran with 2 200 cen and two entries (no `0x366C`), step 6's client never sent two `0x5001` inside a round trip (§29.5) | corrected (batch-6 follow-up) |
-| W03 / D04 | `W03-guild.md` §6.4 (weekly balance `0x9857` "repeated every minute until 0x9858 moves the deadline"), `D04-character-social.md` §9.1 (`0x9857 {}`) | the request carries 1 unwritten byte (`d3`); in a world without a guild academy `usp_GuildAcademy_setRanking` *(db-backup)* returns −1593 (`@@ROWCOUNT = 0`), the answer is `0x18B2` and the WM repeats the request every minute without end (P02-B45, `s53` 35 pairs, WM / Character logs; §29.6) | partial (batch-6 follow-up) |
-| X09 | `docs/plan/capture-scenarios.md` scenario 55 (claims: "Z04 §12.5 and §14, Z27 §7.2 … the run is **not reconstructed**, so step 1 has no prediction") | Z31 §11.5 holds the full pseudocode of the run (`so_ply_ArrangeInven` @ FUN_00563500) and predicts every packet of step 1: merge, two exchanges, two moves, one per DB answer, order by `ItemSortOrder` (`s53` 736.103–736.192; §30.2); the press inside the wait gets `0x30A9` without a client text (Z31-B29, §30.3) | corrected (batch-6 follow-up) |
+| X09 | `docs/plan/capture-scenarios.md` scenario 53 (setup: `Q_HpPotion10` 3203 as the character-bound stack; steps 1, 5, 6) | 3203 is also a KQ item (`ItemInfoServer.KQItem 1`): `sp_RemoveKQItem` destroys the inventory stacks at every map login outside a KQ map, only the storage stack survives (`s53` 48.741; §29.2); step 1's drag got `0x300C {0x246}` because an earlier lone `0x200B` had closed the storage on the zone (§29.3), so `0x24A` is still uncaptured; step 5 ran with 2 200 cen and two entries (no `0x366C`), step 6's client never sent two `0x5001` inside a round trip (§29.5) | corrected → X12 |
+| W03 / D04 | `W03-guild.md` §6.4 (weekly balance `0x9857` "repeated every minute until 0x9858 moves the deadline"), `D04-character-social.md` §9.1 (`0x9857 {}`) | the request carries 1 unwritten byte (`d3`); in a world without a guild academy `usp_GuildAcademy_setRanking` *(db-backup)* returns −1593 (`@@ROWCOUNT = 0`), the answer is `0x18B2` and the WM repeats the request every minute without end (P02-B45; the byte is P02-B46; `s53` 35 pairs, WM / Character logs; §29.6) | partial → X11 |
+| X09 | `docs/plan/capture-scenarios.md` scenario 55 (claims: "Z04 §12.5 and §14, Z27 §7.2 … the run is **not reconstructed**, so step 1 has no prediction") | Z31 §11.5 holds the full pseudocode of the run (`so_ply_ArrangeInven` @ FUN_00563500) and predicts every packet of step 1: merge, two exchanges, two moves, one per DB answer, order by `ItemSortOrder` (`s53` 736.103–736.192; §30.2); the press inside the wait gets `0x30A9` without a client text (Z31-B29, §30.3) | corrected → X12 |
 | Z04 | `Z04-items.md` §12.5 (`0x304A`: "issues the moves … a limited number per step (… inferred)"; sort key "item class, ItemSort group …") | exactly one relocation per step, the next step from that request's DB answer (five steps in 89 ms, locks 68–72); the key's top byte is `ItemSortOrder`: already corrected by Z31 §11.5, which the capture confirms (§30.2) | superseded by Z31 §11.5 (no follow-up needed) |
-| X09 | `docs/plan/capture-scenarios.md` scenario 55 step 3 ("B's map-entry burst holds `0x1C0A` with `attr 0`"), step 4, steps 4–6 as written | a map entry gets the drop items as **`0x1C0B`** (batch form), and its `looting` bit is the one last computed for another player: `attr 8` for B without the right (Z18-B16, `s53` 1 475.228), so the client sent `0x3009` and got `0x300A {0x345}`; the client walks into range before `0x3009`, so `0x344` needs a test client; `&linkto RouN 9000 7450` (the step's "out of sight" spot) is blocked ground and kicks with `0x685`; B's return after the 20 s was not run (§31.2–§31.4) | contradicted / corrected (batch-6 follow-up) |
-| Z01 | `Z01-core.md` §7.1 (`so_LinkTo` same zone: "p.pos = (link.x, link.y) … send { mapIndex, x, y }") | the `x` / `y` of `0x1809` are read back after `so_MapMarking`: a blocked target is moved by `fm_Marking`'s spiral (7500 / 8450 → 7512 / 8429; 5000 / 8950 → 5258 / 8931), a target 730 units or more from free ground fails and kicks with `0x685`; the only save is the link's StoreType 2 with the old position (`s53`, 21 links; §31.2) | partial (batch-6 follow-up) |
+| X09 | `docs/plan/capture-scenarios.md` scenario 55 step 3 ("B's map-entry burst holds `0x1C0A` with `attr 0`"), step 4, steps 4–6 as written | a map entry gets the drop items as **`0x1C0B`** (batch form), and its `looting` bit is the one last computed for another player: `attr 8` for B without the right (Z18-B16, `s53` 1 475.228), so the client sent `0x3009` and got `0x300A {0x345}`; the client walks into range before `0x3009`, so `0x344` needs a test client; `&linkto RouN 9000 7450` (the step's "out of sight" spot) is blocked ground and kicks with `0x685`; B's return after the 20 s was not run (§31.2–§31.4) | contradicted / corrected → X12 |
+| Z01 | `Z01-core.md` §7.1 (`so_LinkTo` same zone: "p.pos = (link.x, link.y) … send { mapIndex, x, y }") | the `x` / `y` of `0x1809` are read back after `so_MapMarking`: a blocked target is moved by `fm_Marking`'s spiral (7500 / 8450 → 7512 / 8429; 5000 / 8950 → 5258 / 8931), a target with no free cell within 400 units (16 rings × spacing 25, Z09 §11.7) fails and kicks with `0x685`; the only save is the link's StoreType 2 with the old position (`s53`, 21 links; §31.2) | partial → X11 |
+| README (P01/L00) | `docs/protocol/README.md` §2.3 ("A destination on the same zone gets `0x1809 NC_MAP_LINKSAME_CMD {mapIndex, x, y}`"), §2.2, §3.2 / §3.3 | `x` / `y` are the marked position, and a link onto ground with no free cell within 400 units ends in `0x0C1A` → `0x0C17 {0x685}` (§31.2); README §2.2 / §3 also lack `0x0845` after each map login of an account with a spam-filter row (§29.6), the drop items of a map entry as `0x1C0B` (§31.3), the KQ items removed after `0x1803` (§29.2) and `0x3025` (§30.4) (§15 P07 row) | extended → P07 |
 
 In batch 1 (§3–§6) no discrepancy for Z03, Z07, Z09, Z11, Z12, Z13, Z16, Z17, Z18, Z22, W03: every statement of theirs that §3–§6 test held (batch 2's rows for Z03, Z09, Z12, Z13 and W03 are above). Part 12 (§9) confirms Z03 §3.1–§3.4 (swing
 timing with the 0.1-s `g_Now` step, stop paths), §5.4 (cast, `IsMovingSkill` blast), §7.2 (death order, 0x104D, no exp
@@ -5370,9 +5424,8 @@ which clears `AccountStorage_opened`) and Z18 §6.2 (title type 9 rule; `CT_Leve
   index is *(inferred)* from A's later indexes (72 → 77 over four drop menus): `0x3416` carries no index.
 - **Batch 6, `s53` part III (§31)**: `0x300A {0x344}` (too far) was not reached: the client walks into range first.
   The newcomer's burst after the owner time (`0x1C0B` with a stored bit 0 for a free item) was not run, nor a burst
-  with more than one drop item or more than 28. Which walker sends the 20-s re-broadcast of `0x1C0A` (it reached a
-  player in another dimension) and how the drop position follows from `0x3007.loc` were not traced. The reach of
-  `fm_Marking`'s spiral is bracketed only by 245 units (found) and 730 units (failed); the 6.25-unit block cell is
+  with more than one drop item or more than 28. The 20-s re-broadcast's walker, the drop position (`0x3007.loc` is unused) and the reach of
+  `fm_Marking`'s spiral (400 units) were read in the batch-6 sweep (§31.2, §31.4, §31.5); the 6.25-unit block cell is
   *(inferred)* from the 21 links. What the 2016 client shows for `0x0C17 {0x685}` was not noted. The brief of a class
   that sends `0x1C02`, an upgraded weapon (`upgrade` ≠ 0) and a costume were not exercised.
 
@@ -5386,7 +5439,9 @@ row in §16.4, §17.7, §18.8, §19.9, §20.5 or §21.4 (checked in the batch-3 
 (server, dir, opcode) of the decoder output against those tables). Batch 4 adds 69 types (33 link, 7 WM, 29 zone; 603 over all
 sixteen captures), each with a row in §22.6, §24.9 or §25.10 (`s38` adds none, §23.8), checked the same way in the
 batch-4 sweep (part 28). Batch 5 adds 9 types (6 link, 2 WM, 1 zone; 612 over all nineteen captures), each
-with a row in §26.7, §27.9 or §28.8, checked the same way in the batch-5 sweep (part 33).
+with a row in §26.7, §27.9 or §28.8, checked the same way in the batch-5 sweep (part 33). Batch 6 adds 6 types (3 link,
+1 WM, 2 zone; 618 over all twenty captures), each with a row in §29.7, §30.5 or §31.8, checked the same way in the
+batch-6 sweep (part 38).
 
 Decoder gaps found in parts 2–4 (knowledge row "pcap_decode.py struct sizes", owner P01 = done) are small and fixed
 here in `tools/protocol-re/pcap_decode.py` (part 5): dims `[]` = rest of the payload; `bytes` = rest of the payload;
@@ -5459,6 +5514,11 @@ struct) and 0x34B9 (the pdb2016 struct + the attribute tail) (part 30), empty la
 part 32). Batch-5 sweep (part 33): all nineteen captures decode with **0 issue packets** (84 034 packets, 18 169 of
 them in batch 5); 1 has no layout, empty and from batch 2: zone `0x2048`; `--selftest` passes.
 
+Batch 6 (parts 35–38): no decoder change. `annotations/P02.json` entries: `packets.character` 0x9857 (1 unwritten
+byte: 35 issue packets before, 0 after; part 35) and 44 evidence entries citing `s53`. Batch-6 sweep (part 38): all
+twenty captures decode with **0 issue packets** (100 193 packets, 16 159 of them in batch 6); still 1 without a
+layout, the same zone `0x2048`; `--selftest` passes.
+
 | Found (function / packet / table / behaviour) | Covered by | Argument |
 |---|---|---|
 | 0x7C07 4-byte short form: the decoder warned "sReason needs 16 bytes" | resolved here (sweep) | W04 §9.2 (done) documents both forms; the decoder now reads the short form as a captured variant (`annotations/P02.json` `evidence.wm` 0x7c07 `layout`, paragraph above) |
@@ -5499,7 +5559,14 @@ them in batch 5); 1 has no layout, empty and from batch 2: zone `0x2048`; `--sel
 | why the first two zone restarts of `s38` took 120 s and 64 s (§23.6) | – (test environment) | not on the wire; the restart's link pattern (§17.4) is the same at all four |
 | P02-B41 … B44 (§12, first table), P02-B33's extension (§28.2), the batch-5 rows of §12's second table (D03-B11, P02-B16, Z04-B2, Z11-B12, Z02-B2, P02-B29, P02-B19, P02-B36, P02-B28, P02-B35, Z09-B54, Z11-B6), the 8 batch-5 rows of §13 not owned by X05 / X07 (Z04 §4.1, D03 §3.3, D03 §2.2, Z11 §4.2, Z02 §4, D02 §3.5, Z11 §4.5, Z01 §5.2), and §11's batch-5 flows, none of them in `docs/pseudocode/README.md` §3 / §5 / §6 (X06, done, took batch 4) | **X08** (new, added by P02 in the batch-5 sweep: `docs/plan/items/X08.md`) | X04 and X06 are done and have no recurring step; P02 may not write the README |
 | the 3 batch-5 §13 rows about scenarios X05 / X07 wrote (46, 45, 52), result lines for the recorded scenarios 45, 46 and 52, scenario 39 (notes file without a pcapng, blanks not filled, §1), and the confidence ratings after batch 5 | **X09** (new, added by P02 in the batch-5 sweep: `docs/plan/items/X09.md`, X02's re-run after batch 5) | X02, X05 and X07 are done; X07 ran X02's re-run for batch 4 only |
-| paths batch 5 did not reach (§14 "Batch 5" bullets): the zone's repurchase-money refusal `0x366C` and the soul-stone refusals `0x5005` / `0x3443` (the 2016 client pre-empts them: only a client that skips its check reaches them), `irm_Exchange`'s `0x24a` alternative, the `irm_Move` / `0x20a` branch of a non-merging move whose target may not move back (§26.2), `0x2022` / `0x2023` (client key function 0x6F, §27.3), `0x2020 {6}`, `0x1412 {0xD1}` (nothing refuses a rename with the 2016 procedure), lookups by a name two characters share (whisper, `som_FindPlayer`, `&kickout`), scenario 39 (death penalty, PK, revive item, knock-back, guild war), the `s46` logout | **X09** (new, step "Open after batch 5"), then P02 again | the code paths are documented by their owners (Z04 §2.5 / §4.1 / §13.1, Z02 §4, D02 §3.5, W04 §2.1, Z11 §4.5, Z03 §7, Z07); only a capture can confirm them |
+| paths batch 5 did not reach (§14 "Batch 5" bullets): the zone's repurchase-money refusal `0x366C` and the soul-stone refusals `0x5005` / `0x3443` (the 2016 client pre-empts them: only a client that skips its check reaches them), `irm_Exchange`'s `0x24a` alternative, the `irm_Move` / `0x20a` branch of a non-merging move whose target may not move back (§26.2), `0x2022` / `0x2023` (client key function 0x6F, §27.3), `0x2020 {6}`, `0x1412 {0xD1}` (nothing refuses a rename with the 2016 procedure), lookups by a name two characters share (whisper, `som_FindPlayer`, `&kickout`), scenario 39 (death penalty, PK, revive item, knock-back, guild war), the `s46` logout | **X09** (new, step "Open after batch 5"), then P02 again | the code paths are documented by their owners (Z04 §2.5 / §4.1 / §13.1, Z02 §4, D02 §3.5, W04 §2.1, Z11 §4.5, Z03 §7, Z07); only a capture can confirm them; batch 6 (`s53`, X09's scenario 53) captured the `irm_Move` branch and `0x20A` (§29.4); `0x24a`, `0x366C` and `0x5005` stayed unreached (§29.3, §29.5) |
 | `docs/protocol/README.md` against batch 5: §2.6's "the CharDB answers it for a taken name *(inferred)*" (contradicted: P02-B42, §28.3), the second `0x1001` after a tutorial skip (§28.2), the zone kick `0x0C1A` → `0x0C17 {0x68B}` and its link traffic (§28.4), the SHN refusal `0x1804 {0x147, idx}` with `0x0C1A {0, 0, 0x68E}` and the client's return to the login screen (§28.6), the whisper fail `0x200E` (§27.5) | **P06** (new, added by P02 in the batch-5 sweep: `docs/plan/items/P06.md`) | P04 and P05 are done; X08 writes only `docs/pseudocode/README.md`; README's owners P01 / L00 are done; P02 may not write the README |
 | the 2016 client's own checks and emote sends: the repurchase price offset (item data +0xd7), the soul-stone number dialog's option bits, which row the Sit slot holds, emotion state 4, how A saw B stand without a packet (§14 "Batch 5" bullets) | – (client behaviour, out of the server spec) | the server's handlers (Z04 §2.5 / §13.1, Z02 §4) answer whatever the client sends; a rebuild that serves the 2016 client needs only the packets §26–§27 record |
 | the decrypted header values that made `operator new[]` throw (P02-B43); the zone-1 log stamps lagging the wire by up to 3 s; whether the original 2016 database had a unique index on `tCharacter.sID` (P02-B42) | – (test environment / not in the repository) | the broken `MapViewInfo.shn` was not kept; the crash path is read in the code (§28.6); the log lag is not on the wire; the DB backups come from a private-server install, and the server code has no name check either way, so the rebuild should refuse a taken name (P02-B42's intent) |
+| P02-B45 / B46 (§12, first table), the batch-6 rows of §12's second table (P02-B30, D03-B11, P02-B16, Z31-B29, Z18-B16, P02-B27, Z18-B10, D04-B13, P02-B35, P02-B36), the 2 batch-6 rows of §13 not about a scenario (W03 §6.4 / D04 §9.1, Z01 §7.1), and §11's 16 batch-6 flows, none of them in `docs/pseudocode/README.md` §3 / §5 / §6 (X08, done, took batch 5) | **X11** (new, added by P02 in the batch-6 sweep: `docs/plan/items/X11.md`) | X04, X06 and X08 are done and have no recurring step; P02 may not write the README |
+| the 3 batch-6 §13 rows about scenarios X09 wrote (53; 55 claims; 55 steps 3–6), result lines for the recorded scenarios 53 and 55, and the confidence ratings after batch 6 | **X12** (new, added by P02 in the batch-6 sweep: `docs/plan/items/X12.md`, X02's re-run after batch 6) | X02, X05, X07 and X09 are done; X09 ran X02's re-run for batch 5 only |
+| paths batch 6 did not reach (§14 "Batch 6" bullets): `0x300C {0x24A}` (the drag was not repeated with the storage open), `0x305A {0x366C}` and `0x5005 {0x741}` / `0x300A {0x344}` (the 2016 client pre-empts them: test-client cases), `irm_Move`'s choice among several empty cells, `0x9858 {0x18B0}` (a world with an academy), the arrange key below `ItemSortOrder`, a merge over `MaxLot` or a locked cell inside a run, `0x30AA` … `0x30AC`, the 5-s wait bracketed more closely, a newcomer's `0x1C0B` after the owner time or with several items, `0x1C02`, an upgraded weapon or a costume in the briefs, what the client shows for `0x0C17 {0x685}` | **X12** (new, step "Open after batch 6"), then P02 again | the code paths are documented by their owners (Z04 §2.5 / §3.3 / §4.1 / §13.1, Z31 §11.5, Z18 §2.1 / §4.3, W03 §6.4, Z01 §7.1); only a capture can confirm them |
+| `docs/protocol/README.md` against batch 6: §2.3's `0x1809 {mapIndex, x, y}` (the marked position; a link with no free cell within 400 units kicks with `0x0C1A` → `0x0C17 {0x685}`, §31.2), and what §2.2 / §3 lack: `0x0845` after each map login of an account with a spam-filter row (§29.6), the drop items of a map entry as `0x1C0B` (§31.3), the KQ items destroyed after `0x1803` (§29.2), `0x3025 {0x1829}` for a cancelled drop (§30.4) | **P07** (new, added by P02 in the batch-6 sweep: `docs/plan/items/P07.md`) | P04, P05 and P06 are done; X11 writes only `docs/pseudocode/README.md`; README's owners P01 / L00 are done; P02 may not write the README |
+| the 20-s re-broadcast's walker, the drop position against `0x3007.loc`, the reach of `fm_Marking`'s spiral in units (open in parts 35–37) | resolved here (sweep, §31.2, §31.4, §31.5) | small code reads: `ShineDropItem::so_Routine` @ FUN_0056ad00 uses the drop's `so_AllOfRange` call; `so_ItemDrop` @ FUN_0052a7a0 takes the dropper's position (Z09 §11.3, all six drops on `0x3C01.npcPosition`); `dlm_Load` @ FUN_00460980 gives 16 rings × spacing 25 = 400 units (Z09 §11.7) |
+| which client window sent the lone `0x200B` at 100.759 (18 callers of `NcActEndOfTrade`), why the client sent `0x5001 {1}` without its number dialog, the client walking into range before `0x3009` (§14 "Batch 6" bullets) | – (client behaviour, out of the server spec) | the zone's handlers (Z02 §6.4, Z04 §13.1 / §3.3) answer whatever the client sends; a rebuild needs only that any `0x200B` closes the storage state (§29.3) |
+| where the WM's first balance deadline (2026-11-26 22:00) comes from with no ranking row; `usp_GuildAcademy_setRanking` in the 2016 build (read from the backup, *(db-backup)*); the 6.25-unit block cell *(inferred)*; whether a cancelled drop menu consumes a lock index *(inferred)* | – (captured form is the spec) | the deadline's start value changes no packet (the pair is on the wire from the deadline on, W03 §6.4); the procedure's result is captured (`0x18B2`, −1593 in the log); the cell size only places the 21 links against `RouN.shbd` (the reach is read in the code); lock indexes are not client-visible |

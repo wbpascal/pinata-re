@@ -1669,6 +1669,117 @@ ITEMS = [
              "no other README section (§3 sequence index, §2 sketches) repeats the old statement; fix it there too.",
              "Run `tools/protocol-re/regen.sh`; record the row and every other place changed in `docs/knowledge/X10.md`."],
       done="README §5 has the Z01 §3.2 row with `@ FUN_…` and source; `docs/knowledge/X10.md` lists every change."),
+ dict(id="P07", phase=2, title="Protocol README: the flows of capture batch 6 (added by P02)",
+      out="docs/protocol/README.md (corrected in place) + docs/knowledge/P07.md", scope=[], deps=["P06", "P02 (batch 6)"],
+      goal="P06 brought `docs/protocol/README.md` in line with capture batch 5 and is done. Batch 6 (capture `s53`; "
+           "capture-validation §29–§31) extends one README statement and captured flows README §2 / §3 do not have: "
+           "the `x` / `y` of a same-zone link's `0x1809` are the position the zone marked, and a link onto ground "
+           "with no free cell within 400 units ends in a kick (`0x0C1A` → `0x0C17 {0x685}`); after each map login "
+           "the WM sends `0x0845` to an account with a spam-filter row; a map entry lists the drop items in sight as "
+           "`0x1C0B`; KQ items are destroyed right after `0x1803`; a cancelled drop menu answers `0x3025 {0x1829}`. "
+           "Bring the README up to date with batch 6.",
+      steps=["Read capture-validation §11 (rows from \"KQ items removed at the map login\" on), §29.2, §29.6, §30.4, "
+             "§31.2, §31.3, the §13 row \"README (P01/L00) … → P07\" and the \"(batch 6)\" rows of the Corrections table "
+             "in `docs/knowledge/P02.md` (outline with `sect.py`, then the sections); do not re-read code: P02's rows "
+             "give the `@ FUN_…` and the evidence.",
+             "README §2.3 (map change): the same-zone `0x1809 NC_MAP_LINKSAME_CMD {mapIndex, x, y}` carries the "
+             "position after `so_MapMarking` @ FUN_00466470 → `FieldMap::fm_Marking` @ FUN_00452fd0 (a blocked target "
+             "is moved to a free cell of the spiral, at most 16 rings × 25 = 400 units away); with no free cell the "
+             "zone calls `so_Disconnect(0x685)`: one save with the old position, `0x0C1A {usrregnum, wldmanhandle, "
+             "0x685}` → WM `0x0C17 {0x685}`, no `0x0C31` (§31.2). Add `0x685` to the kick reasons of §2.4 / the "
+             "`0x0C17` row of §3.2.",
+             "README §2.2 (login → WM → zone chain): after the client's `0x1803` add, each marked *(captured)* with "
+             "its §: the WM's `0x0845 NC_MISC_GET_CHAT_BLOCK_SPAM_FILTER_CMD {bIsSpamSpread, bIsSpamBlock, "
+             "nSpamFilterRate}` for an account with a stored row (per user number, loaded with `0x0844`; §29.6); the "
+             "drop items in sight as `0x1C0B NC_BRIEFINFO_ITEMONFIELD_CMD {u8 n, n × 15-byte entry}` after the mob and "
+             "character batches, with the stale pick-up bit (Z18-B16; §31.3); `sp_RemoveKQItem` @ FUN_0050f8c0 "
+             "destroying KQ items (`0x3001` with empty cells, no text; §29.2).",
+             "README §3.2 / §3.3 (layout tables): rows for `0x0845`, `0x1C0B` and `0x3025 NC_ITEM_BREAKFAIL_CMD {u16 "
+             "err}` (`0x1829` = drop menu cancelled, no 2016 client handler; §30.4), if those tables list their "
+             "neighbours.",
+             "Keep the README a sketch: link to the pseudocode for detail. Record every change (old → new, with source) in "
+             "`docs/knowledge/P07.md` so X11 / X01 can cite it; run `tools/protocol-re/regen.sh`."],
+      done="README §2.2 / §2.3 / §2.4 and §3 agree with capture-validation §29.2, §29.6, §30.4, §31.2 and §31.3; every "
+           "changed statement is listed in `docs/knowledge/P07.md`."),
+ dict(id="X11", phase=3, title="Integration update: P02's capture batch 6 (corrections, bugs P02-B45 / B46, captured "
+                               "evidence) into the README register, the superseded-statements list and the sequence "
+                               "index (added by P02)",
+      out="docs/pseudocode/README.md + docs/knowledge/X11.md", scope=[],
+      deps=["X08", "X10", "P02 (batch 6)"],
+      goal="X08 brought P02's batch 5 into `docs/pseudocode/README.md` (superseded statements §5, bug register §6, "
+           "sequence index §3) and is done. Batch 6 (capture `s53`, scenarios 53 and 55; capture-validation §29–§31) "
+           "added P02-B45 and P02-B46, 2 correction rows for done items (capture-validation §13 rows with status "
+           "\"→ X11\": W03 §6.4 / D04 §9.1 the `0x9857` byte and its endless repeat without an academy, Z01 §7.1 the "
+           "marked position in `0x1809` and the `0x685` kick), one superseded statement that needs no correction row "
+           "but a README check (Z04 §12.5 auto-arrange, superseded by Z31 §11.5), captured evidence for other items' "
+           "bugs (§12 second table, rows citing §29–§31) and 16 confirmed flows (§11 rows from \"KQ items removed at "
+           "the map login\" on). Bring the README up to date with batch 6, as X08 did for batch 5. This item edits "
+           "X01's README sections in place; it does not touch the owners' pseudocode.",
+      steps=["Read capture-validation §11 (batch-6 rows), §12, §13 (rows with status \"→ X11\" and the Z04 §12.5 row) "
+             "and the \"(batch 6)\" rows of the Corrections table in `docs/knowledge/P02.md` (outline with `sect.py`, "
+             "then the sections); do not re-read code: P02's rows give the `@ FUN_…` and the evidence.",
+             "Superseded statements (README §5): one row per §13 row with status \"→ X11\", in §5's row format (owner "
+             "document and §, old statement, correct statement with `@ FUN_…`, source `P02; capture-validation §n`). "
+             "Check whether §5 already points Z04 §12.5 / §14 and Z27 §7.2 (\"the arrange run is not reconstructed\") "
+             "at Z31 §11.5; add the row if not (source: Z31 §11.5, confirmed by capture-validation §30.2).",
+             "Bug register (README §6): add P02-B45 and P02-B46 from capture-validation §12 (first table) in the "
+             "register's row format. For each §12 second-table row citing §29–§31 (P02-B30, D03-B11, P02-B16, Z31-B29, "
+             "Z18-B16, P02-B27, Z18-B10, D04-B13, P02-B35, P02-B36) set that entry's evidence to *(captured)* with the "
+             "§; Z18-B16 and Z31-B29 are first captures.",
+             "Sequence index (README §3): add *(captured)* and the capture-validation § to the steps §11's batch-6 rows "
+             "confirm (KQ items at the map login, the storage refusals and `irm_Move`, sell and buy-back of a lot "
+             "item, single soul stones, `0x0844` / `0x0845`, the weekly academy balance, the auto-arrange run, drop "
+             "cancel, `&linkto` marking and its kick, `0x1C0B` in the map-entry burst, drop / owner time / vanish, "
+             "pick-up by another player and across dimensions, equipment briefs, both quit orders), and apply the "
+             "extended one (Z01 §7.1: `0x1809` carries the marked position).",
+             "Check every README citation of capture-validation still points at the right section (batch 6 put §29–§31 "
+             "before §11; §11–§15 kept their numbers).",
+             "Run `tools/protocol-re/regen.sh`. Record per README table how many rows were added or changed, and every "
+             "§13 row left out with the reason, in `docs/knowledge/X11.md`."],
+      done="Every capture-validation §13 row with status \"→ X11\" has a README §5 row or a stated reason in "
+           "`docs/knowledge/X11.md`; P02-B45 / B46 are in the register; the batch-6 §12 second-table entries carry "
+           "*(captured)*; the batch-6 §11 flows are marked in README §3."),
+ dict(id="X12", phase=3, title="Capture scenarios and ratings after capture batch 6: X02's recurring re-run (added by P02)",
+      out="docs/plan/capture-scenarios.md + docs/review/confidence.md (both updated in place) + docs/knowledge/X12.md",
+      scope=[], deps=["P02 (batch 6)", "X09"],
+      goal="X09 re-ran X02 after capture batch 5 and is done. The sixth batch recorded scenarios 53 (items: a bound "
+           "stack out of the account storage, a stack's buy-back, soul stones) and 55 (auto-arrange, drop cancel, the "
+           "newcomer's pick-up bit, far and cross-dimension pick-up, equipment briefs) in one capture, `s53`. P02 "
+           "checked them (capture-validation §29–§31), found scenario texts that did not match what was recorded or "
+           "what the documents say (§13 rows with status \"→ X12\") and listed what is still open (§14 bullets "
+           "starting \"Batch 6\", §15 rows naming X12). Do X02's re-run for batch 6: result lines, fixed scenario "
+           "texts, scenarios for what is still open, ratings. This item edits X02's two output files in place; it "
+           "does not touch the owners' pseudocode.",
+      steps=["Read capture-validation §1 (batch-6 row and paragraph), the §13 rows with status \"→ X12\" (3 rows: "
+             "scenario 53; scenario 55 claims; scenario 55 steps 3–6), the §14 bullets starting \"Batch 6\" and the "
+             "§15 rows naming X12 (outline with `sect.py`); do not re-derive them.",
+             "Results: under scenarios 53 and 55 (`capture-scenarios.md` §53, §55) add a line \"Result (P02 batch 6)\": "
+             "each prediction confirmed / disproved / not reached, with the capture-validation § (53: steps 2, 3 "
+             "confirmed, step 1 got `0x246`, steps 5, 6 ran without the refusals; 55: steps 1, 2, 6 confirmed, step 3 "
+             "contradicted in opcode and bit, `0x343` and `0x345` captured, `0x344` not reached, the second half of "
+             "step 3 not run).",
+             "Fix the scenario texts §13 names: scenario 53's setup item 3203 is a KQ item that `sp_RemoveKQItem` "
+             "destroys at every map login (use a stackable `BT_Inx` 6 item without `KQItem`, e.g. 2529), and any "
+             "`0x200B` closes the zone's storage state while the client's window stays open (close no other NPC "
+             "window before the drag); scenario 55's claim that the arrange run is not reconstructed (Z31 §11.5 has "
+             "it and predicts step 1), step 3's `0x1C0A {attr 0}` (a map entry gets `0x1C0B` with the stale bit, "
+             "Z18-B16), step 4 (the 2016 client walks into range, `0x344` is a test-client case) and the \"out of "
+             "sight\" spot `&linkto RouN 9000 7450` (blocked ground, kicks with `0x685`; 7000 / 7450 is in sight).",
+             "Open after batch 6, one scenario (or a step added to an existing one) each, with setup, steps, prediction "
+             "and what disproves it: `0x300C {0x24A}` (the step-1 drag with the storage open), `irm_Move` with "
+             "several empty cells, `0x305A {0x366C}` / `0x5005 {0x741}` / `0x300A {0x344}` (state that they are "
+             "test-client cases if no 2016 client path reaches them), the arrange run with two items of one "
+             "`ItemSort` row, a merge over `MaxLot`, a locked cell (`0x30AB`), the wait bracketed around 5 s, a "
+             "newcomer's `0x1C0B` after the owner time and with several drop items, a brief of the `0x1C02` class, an "
+             "upgraded weapon and a costume, the client's text for `0x0C17 {0x685}`, `0x9858 {0x18B0}` in a world "
+             "with a guild academy.",
+             "Ratings (`docs/review/confidence.md` §2): re-run `docs/plan/status/X02-rate.py`, then check by hand the "
+             "sections batch 6 confirms or corrects (§11 rows from \"KQ items removed at the map login\" on, §13 rows "
+             "\"→ X11\" / \"→ X12\") and update the hand ratings (`X02-rate-hand.py`).",
+             "Record the changes in `docs/knowledge/X12.md`."],
+      done="Scenarios 53 and 55 have result lines for batch 6; the three §13 rows \"→ X12\" are fixed in the scenario "
+           "texts; every §15 row naming X12 maps to a scenario number or a stated reason in `docs/knowledge/X12.md`; "
+           "confidence ratings re-run after batch 6."),
 ]
 
 
