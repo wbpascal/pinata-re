@@ -894,7 +894,7 @@ Handler `FUN_00529f50`
 |---|---|---|---|
 | 0 | u16 | itemhandle |  |
 
-**Captured** (P02, `capture-validation.md`; shop, combat): `itemhandle`: drop handles 10500–10502 from 0x1C0A
+**Captured** (P02, `capture-validation.md`; shop, combat, s53): `itemhandle`: drop handles 10500–10502 from 0x1C0A; `s53`: §31: handles 10501–10506; sent from 70 units after the client walked back (0x344 not reached)
 
 Handler `FUN_00530a50`
 
@@ -946,7 +946,7 @@ Handler `FUN_00539a40`
 |---|---|---|---|
 | 0 | u8 | slot | inventory slot |
 
-**Captured** (P02, `capture-validation.md`; shop): `slot`: 6, 4 (inventory slot of 751)
+**Captured** (P02, `capture-validation.md`; shop, s53): `slot`: 6, 4 (inventory slot of 751); `s53`: §31.6: cells 1, 3, 1, 2, 2, 1 (sword, shield, shield, axe, sword, shield)
 
 Handler `FUN_0052b8d0`
 
@@ -979,7 +979,7 @@ Handler `FUN_0052c5b0`
 | 0 | u8 | slotequip |  |
 | 1 | u8 | slotinven | must be empty |
 
-**Captured** (P02, `capture-validation.md`; shop): `slotequip`: 12 (right hand); `slotinven`: 4
+**Captured** (P02, `capture-validation.md`; shop, s53): `slotequip`: 12 (right hand); `slotinven`: 4; `s53`: §31.6: {10, 1} shield, {12, 3} axe; answered with 0x3011 {0x281}
 
 Handler `FUN_0053a990`
 
@@ -5748,7 +5748,7 @@ Fill: +6: FUN_006406f0 (no direct writes found)
 | 6 | u16 | error | 0x341 ok |
 | 8 | u16 | itemhandle |  |
 
-**Captured** (P02, `capture-validation.md`; shop, combat, s21, s21d): `itemid`: picked item (3001, 3005, 3004); `lot`: 1; `error`: 0x341 success; `itemhandle`: 0xFFFF always (Z05 §3.2); `s21`: &getmoney {0, 0, 0x341} (Z11-B32, nothing picked before); 0x346 inventory full; 0x34A KQ pick-up limit; `s21d`: {3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49
+**Captured** (P02, `capture-validation.md`; shop, combat, s21, s21d, s53): `itemid`: picked item (3001, 3005, 3004); `lot`: 1; `error`: 0x341 success; `itemhandle`: 0xFFFF always (Z05 §3.2); `s21`: &getmoney {0, 0, 0x341} (Z11-B32, nothing picked before); 0x346 inventory full; 0x34A KQ pick-up limit; `s21d`: {3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49; `s53`: §31: {0xFFFF, 0, 0x345, 0xFFFF} ×3 (no right, after the stale 0x1C0B bit), {0xFFFF, 0, 0x343, 0xFFFF} (picker in &dimension 1), {0, 1, 0x341, 0xFFFF} ×5
 
 Sent from `ShineObjectClass::ShinePlayer::so_ply_itempickresult` (`FUN_005308d0`) · payload 10 bytes
 
@@ -5769,7 +5769,7 @@ Sent from `ShineObjectClass::ShinePlayer::so_ply_itempickresult` (`FUN_005308d0`
 | 20 | u16 | itemID |  |
 | 22 | u32 | nItemLot |  |
 
-**Captured** (P02, `capture-validation.md`; s21): `pickerID`: 'Test2' / 'X14B' to the other player in sight, sent with the 0x3001 of the pick; `itemID`: 3500, 0, 57001; `nItemLot`: 3 for the stack, 1
+**Captured** (P02, `capture-validation.md`; s21, s53): `pickerID`: 'Test2' / 'X14B' to the other player in sight, sent with the 0x3001 of the pick; `itemID`: 3500, 0, 57001; `nItemLot`: 3 for the stack, 1; `s53`: §31: 'X53A' / 'X53B', itemID 0, lot 1; also to a player whose client does not show the picker (after &dimension 0)
 
 Sent from `FUN_0052f0e0` (`FUN_0052f0e0`) · payload 26 bytes
 
@@ -11523,7 +11523,7 @@ P02 batch 4 (s24): 2 bytes; the decoder had no layout
 
 Z01 name was 'link inside the same zone (ours)'
 
-**Captured** (P02, `capture-validation.md`; s14): `mapIndex`: 150 = MapInfo RouN; `x / y`: 4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments)
+**Captured** (P02, `capture-validation.md`; s14, s53): `mapIndex`: 150 = MapInfo RouN; `x / y`: 4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments); `s53`: §31.2: 16 links; x / y = the position after fm_Marking: typed 7500 / 8450 → 7512 / 8429, 5000 / 8950 → 5258 / 8931, else as typed
 
 ### `0x1812` NC_MAP_FREEPKZONE_ON_CMD (S→C)
 
@@ -11624,7 +11624,7 @@ map-wide from the Lua setter, per player from so_ply_SendCanUseReviveItem (Z09 �
 
 one shared buffer per drop: the pickable bit is rewritten for each receiver just before the send; re-broadcast to the sight when the owner-only time ends and when a dice winner fails to pick
 
-**Captured** (P02, `capture-validation.md`; shop, combat): `handle`: 10500–10502; `itemid`: 3001 / 3005 / 3004 (mob drops); `dropmobhandle`: killer mob handle; `attr`: 8 = looting bit 3 set for the killer (Z09 §11.3)
+**Captured** (P02, `capture-validation.md`; shop, combat, s53): `handle`: 10500–10502; `itemid`: 3001 / 3005 / 3004 (mob drops); `dropmobhandle`: killer mob handle; `attr`: 8 = looting bit 3 set for the killer (Z09 §11.3); `s53`: §31: attr 0 to the other player in sight and 8 to the dropper; 8 to all in sight 19.92–19.99 s later (5 of 5), also to a player in another dimension; 0x1805 60.04 s after an unpicked drop
 
 ### `0x1C0C` NC_BRIEFINFO_MAGICFIELDSPREAD_CMD (hand-named) (S→C)
 
@@ -11740,6 +11740,8 @@ Decoration / CostumWeapon / CostumShield items; broadcast to sight by the view-s
 
 Armor / Boot / Shield; client: CharShape::Equip(item, upgrade) + Char::Equip
 
+**Captured** (P02, `capture-validation.md`; s53): `s53`: §31.6: {8007, 200 Wooden Shield, upgrade 0, nSlotNum 10} ×3 to the other player in sight, none to the wearer
+
 ### `0x1c04` NC_BRIEFINFO_UNEQUIP_CMD (S→C)
 
 **Verified layout** (basis: zone FUN_0063f7e0 (ItemAttributeClass::iac_equipbriefinfo, base class and item 0xFFFF); client FUN_004a08f0)
@@ -11751,7 +11753,7 @@ Armor / Boot / Shield; client: CharShape::Equip(item, upgrade) + Char::Equip
 
 also sent for items of the 29 classes without own builder; client: Char::UnEquip(slot), weapon-title reset on slot 12
 
-**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals): `_`: 29 per login, own handle
+**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals, s53): `_`: 29 per login, own handle; `s53`: §31.6: {8007, 10} for the shield's unequip and for the two-hander swap (before the 0x1C05), {8007, 12} for the axe's unequip; to the other player only
 
 ### `0x1c05` NC_BRIEFINFO_CHANGEWEAPON_CMD (S→C)
 
@@ -11768,7 +11770,7 @@ also sent for items of the 29 classes without own builder; client: Char::UnEquip
 
 client: Char::Equip(item, upgrade); title type 10 shown and item class 5 → weapon title by (mob, level) or off for 0xFFFF
 
-**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals): `_`: nSlotNum stale 0x74 (Z18-B10)
+**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals, s53): `_`: nSlotNum stale 0x74 (Z18-B10); `s53`: §31.6: {8007, 250, 0, nSlotNum 0xFF, 0xFFFF, 0xFF} ×2, {8007, 352, 0, nSlotNum 0, …}: to the other player only; nSlotNum unwritten (Z18-B10)
 
 ### `0x1c0b` NC_BRIEFINFO_ITEMONFIELD_CMD (S→C)
 
@@ -11780,6 +11782,8 @@ client: Char::Equip(item, upgrade); title type 10 shown and item class 5 → wea
 | 1 | PROTO_NC_BRIEFINFO_DROPEDITEM_CMD[] | entries | 15 bytes each (2016 PDB struct PROTO_NC_BRIEFINFO_DROPEDITEM_CMD) |
 
 full brief-info exchange batch to one player (login complete, regen, teleport, layer move, hide-except-me off); objects of kind 1 drop item (attr.looting bit stale: Z18-B16); length 1 + n × 15 (Z18 §2.1)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: first capture (1475.228): {itemnum 1, {10501, 0, 7238 / 8952, dropmobhandle 8007, attr 8}} in B's map-entry burst after the 0x1C09 / 0x1C07 batches; attr = the bit last computed for the dropper, B had no right (Z18-B16; §31.3)
 
 ### `0x1c14` NC_BRIEFINFO_MINIHOUSE_CMD (S→C)
 
@@ -13752,6 +13756,8 @@ Z16 §6.4
 | 42 | u16 | attr | byte offset of the attribute in this payload (= 44), not a length |
 | 44 | bytes | attribute | class-specific, 1 byte (lot) for stackables |
 
+**Captured** (P02, `capture-validation.md`; s53): `s53`: §31: five picks; map / x / y = the picker's position, createitemregnum = the dropped item's old key, createitemid 0, attr 44
+
 ### `0x3428` NC_ITEMDB_RELOC_REQ (Zone→CharDB)
 
 **Verified layout** (basis: zone irm_Move FUN_00531860 (Z04 §4.1); pdb2016 PROTO_NC_ITEMDB_RELOC_REQ + ref prefix)
@@ -14275,7 +14281,7 @@ answer 0x111B (Z07 §2); the zone locks sp_bCharFreeStatLock meanwhile
 | 16 | u16 | lock |  |
 | 18 | u16 | equip | 0x2000|slot |
 
-**Captured** (P02, `capture-validation.md`; shop): `key`: 751's key; `inven`: 0x2404; `lock`: 5; `equip`: 0x200C
+**Captured** (P02, `capture-validation.md`; shop, s53): `key`: 751's key; `inven`: 0x2404; `lock`: 5; `equip`: 0x200C; `s53`: §31.6: {shield key, 0x2401, lock 79, 0x200A}, {axe key, 0x2403, lock 82, 0x200C}
 
 ### `0x343b` NC_ITEMDB_ITEMTRADE_REQ (Z→DB)
 
@@ -16039,6 +16045,10 @@ Z01 name was 'map login done (ours)'
 
 **Captured** (P02, `capture-validation.md`; s14): `handle`: 8000 / 8001; `charid`: Test1235 / X14B; `coord`: server position; `mode`: 1 normal, 2 combat stance; `chrclass`: 11 archer / 16 mage (= shape bits 2–6); `chartitle`: Type 9, ElementNo 3 = 0x1049 CurrentTitle / Element; `Level`: 120 / 1; `nKQTeamType`: 2 = 0x583A; `size`: 235 bytes (0xEB) in all 544
 
+### `0x1c07` NC_BRIEFINFO_CHARACTER_CMD (S→C)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: §31.6: X53A's PROTO_EQUIPMENT: Equ_RightHand (+4) / Equ_LeftHand (+8) 0xFFFF with empty hands, 250 / 200 with sword and shield
+
 ### `0x1c08` NC_BRIEFINFO_REGENMOB_CMD (S→C)
 
 **Captured** (P02, `capture-validation.md`; walk-run-portals): `mobid`: MobInfo ids (0, 1, 32, 178, 191, 2000, 10004 …); `mode`: 2; `nKQTeamType`: 2; `bRegenAni`: 0 for objects entering sight
@@ -16065,11 +16075,11 @@ Z01 name was 'map login done (ours)'
 
 ### `0x3410` NC_ITEMDB_EQUIP_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; shop): `relocA`: 751 → 0x200C; `relocB.key`: key of 750 (in the slot) or −1 (empty slot); `relocB.newlocation`: 0x2406 / 0x2404; `lockindex`: 1, 6; `unequipnum`: 0
+**Captured** (P02, `capture-validation.md`; shop, s53): `relocA`: 751 → 0x200C; `relocB.key`: key of 750 (in the slot) or −1 (empty slot); `relocB.newlocation`: 0x2406 / 0x2404; `lockindex`: 1, 6; `unequipnum`: 0; `s53`: §31.6: locks 77, 78, 80, 81, 83, 84; relocB.key −1 for an empty slot; the two-hander: 44 bytes, relocB = sword → 0x2402, unequipnum 1 {shield key, cell 1}
 
 ### `0x3416` NC_ITEMDB_DROPALL_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; s21): `itemid`: 3500, 0, 57001; `vanishitemregnum`: = item.key; `item.attr`: 101-byte union copy: lot, then unwritten heap bytes (P02-B30)
+**Captured** (P02, `capture-validation.md`; s21, s53): `itemid`: 3500, 0, 57001; `vanishitemregnum`: = item.key; `item.attr`: 101-byte union copy: lot, then unwritten heap bytes (P02-B30); `s53`: §31: six drops of LeatherBoots (itemid 0); the row is gone from the DB from here on, a vanish 60 s later sends nothing
 
 ### `0x3417` NC_ITEMDB_DROPALLSUC_ACK (CharDB→Zone)
 

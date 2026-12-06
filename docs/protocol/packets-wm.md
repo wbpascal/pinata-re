@@ -2872,7 +2872,7 @@ Sent in reply to `0x0c0f` NC_USER_LOGINWORLD_REQ on CParserClient (`FUN_00419860
 
 W01 name was 'kick reason (ours)'
 
-**Captured** (P02, `capture-validation.md`; login-errors, s52): `reason`: 0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4)
+**Captured** (P02, `capture-validation.md`; login-errors, s52, s53): `reason`: 0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4); `s53`: §31.2: 0x685 ×5, 1–15 ms after the zone's 0x0C1A {104, WM handle, 0x685} (so_Disconnect after a failed &linkto marking)
 
 Sent from `FUN_004305a0` (`FUN_004305a0`) · payload 2 bytes · raw header
 
@@ -13079,7 +13079,7 @@ size 0x12, not checked
 
 ### `0x0c1a` NC_USER_CONNECTCUT2WORLDMANAGER_CMD (Zone→WM)
 
-**Captured** (P02, `capture-validation.md`; s37b): `netpacketzoneheader`: all 0xFF; `usrregnum`: 0 (not set: so_SetRegistNumber failed); `wldmanhandle`: 0; `reason`: 0x689
+**Captured** (P02, `capture-validation.md`; s37b, s53): `netpacketzoneheader`: all 0xFF; `usrregnum`: 0 (not set: so_SetRegistNumber failed); `wldmanhandle`: 0; `reason`: 0x689; `s53`: §31.2: {ref all 0xFF, usrregnum 104, wldmanhandle 25000 … 35000, reason 0x685} ×5 from so_Disconnect
 
 ### `0x0c31` NC_USER_POSSIBLE_NEW_CONNECT_CMD (Zone→WM)
 

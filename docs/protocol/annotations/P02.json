@@ -4797,10 +4797,12 @@
     "dir": "S→C",
     "captures": [
      "login-errors",
-     "s52"
+     "s52",
+     "s53"
     ],
     "fields": {
-     "reason": "0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4)"
+     "reason": "0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4)",
+     "s53": "§31.2: 0x685 ×5, 1–15 ms after the zone's 0x0C1A {104, WM handle, 0x685} (so_Disconnect after a failed &linkto marking)"
     }
    },
    "0x0c0d": {
@@ -6092,13 +6094,15 @@
    "0x0c1a": {
     "dir": "Zone→WM",
     "captures": [
-     "s37b"
+     "s37b",
+     "s53"
     ],
     "fields": {
      "netpacketzoneheader": "all 0xFF",
      "usrregnum": "0 (not set: so_SetRegistNumber failed)",
      "wldmanhandle": "0",
-     "reason": "0x689"
+     "reason": "0x689",
+     "s53": "§31.2: {ref all 0xFF, usrregnum 104, wldmanhandle 25000 … 35000, reason 0x685} ×5 from so_Disconnect"
     }
    },
    "0x0c31": {
@@ -6456,20 +6460,24 @@
     "dir": "S→C",
     "captures": [
      "idle_in_world",
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
-     "_": "29 per login, own handle"
+     "_": "29 per login, own handle",
+     "s53": "§31.6: {8007, 10} for the shield's unequip and for the two-hander swap (before the 0x1C05), {8007, 12} for the axe's unequip; to the other player only"
     }
    },
    "0x1c05": {
     "dir": "S→C",
     "captures": [
      "idle_in_world",
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
-     "_": "nSlotNum stale 0x74 (Z18-B10)"
+     "_": "nSlotNum stale 0x74 (Z18-B10)",
+     "s53": "§31.6: {8007, 250, 0, nSlotNum 0xFF, 0xFFFF, 0xFF} ×2, {8007, 352, 0, nSlotNum 0, …}: to the other player only; nSlotNum unwritten (Z18-B10)"
     }
    },
    "0x583a": {
@@ -7155,10 +7163,12 @@
     "dir": "C→S",
     "captures": [
      "shop",
-     "combat"
+     "combat",
+     "s53"
     ],
     "fields": {
-     "itemhandle": "drop handles 10500–10502 from 0x1C0A"
+     "itemhandle": "drop handles 10500–10502 from 0x1C0A",
+     "s53": "§31: handles 10501–10506; sent from 70 units after the client walked back (0x344 not reached)"
     }
    },
    "0x300a": {
@@ -7167,7 +7177,8 @@
      "shop",
      "combat",
      "s21",
-     "s21d"
+     "s21d",
+     "s53"
     ],
     "fields": {
      "itemid": "picked item (3001, 3005, 3004)",
@@ -7175,7 +7186,8 @@
      "error": "0x341 success",
      "itemhandle": "0xFFFF always (Z05 §3.2)",
      "s21": "&getmoney {0, 0, 0x341} (Z11-B32, nothing picked before); 0x346 inventory full; 0x34A KQ pick-up limit",
-     "s21d": "{3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49"
+     "s21d": "{3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49",
+     "s53": "§31: {0xFFFF, 0, 0x345, 0xFFFF} ×3 (no right, after the stale 0x1C0B bit), {0xFFFF, 0, 0x343, 0xFFFF} (picker in &dimension 1), {0, 1, 0x341, 0xFFFF} ×5"
     }
    },
    "0x300b": {
@@ -7204,10 +7216,12 @@
    "0x300f": {
     "dir": "C→S",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
-     "slot": "6, 4 (inventory slot of 751)"
+     "slot": "6, 4 (inventory slot of 751)",
+     "s53": "§31.6: cells 1, 3, 1, 2, 2, 1 (sword, shield, shield, axe, sword, shield)"
     }
    },
    "0x3011": {
@@ -7222,11 +7236,13 @@
    "0x3012": {
     "dir": "C→S",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
      "slotequip": "12 (right hand)",
-     "slotinven": "4"
+     "slotinven": "4",
+     "s53": "§31.6: {10, 1} shield, {12, 3} axe; answered with 0x3011 {0x281}"
     }
    },
    "0x3015": {
@@ -7277,13 +7293,15 @@
     "dir": "S→C",
     "captures": [
      "shop",
-     "combat"
+     "combat",
+     "s53"
     ],
     "fields": {
      "handle": "10500–10502",
      "itemid": "3001 / 3005 / 3004 (mob drops)",
      "dropmobhandle": "killer mob handle",
-     "attr": "8 = looting bit 3 set for the killer (Z09 §11.3)"
+     "attr": "8 = looting bit 3 set for the killer (Z09 §11.3)",
+     "s53": "§31: attr 0 to the other player in sight and 8 to the dropper; 8 to all in sight 19.92–19.99 s later (5 of 5), also to a player in another dimension; 0x1805 60.04 s after an unpicked drop"
     }
    },
    "0x305c": {
@@ -7302,13 +7320,15 @@
    "0x3413": {
     "dir": "Z→DB",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
      "key": "751's key",
      "inven": "0x2404",
      "lock": "5",
-     "equip": "0x200C"
+     "equip": "0x200C",
+     "s53": "§31.6: {shield key, 0x2401, lock 79, 0x200A}, {axe key, 0x2403, lock 82, 0x200C}"
     }
    },
    "0x3444": {
@@ -7431,14 +7451,16 @@
    "0x3410": {
     "dir": "Zone→CharDB",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
      "relocA": "751 → 0x200C",
      "relocB.key": "key of 750 (in the slot) or −1 (empty slot)",
      "relocB.newlocation": "0x2406 / 0x2404",
      "lockindex": "1, 6",
-     "unequipnum": "0"
+     "unequipnum": "0",
+     "s53": "§31.6: locks 77, 78, 80, 81, 83, 84; relocB.key −1 for an empty slot; the two-hander: 44 bytes, relocB = sword → 0x2402, unequipnum 1 {shield key, cell 1}"
     }
    },
    "0x3422": {
@@ -8312,11 +8334,13 @@
    "0x1809": {
     "dir": "S→C",
     "captures": [
-     "s14"
+     "s14",
+     "s53"
     ],
     "fields": {
      "mapIndex": "150 = MapInfo RouN",
-     "x / y": "4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments)"
+     "x / y": "4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments)",
+     "s53": "§31.2: 16 links; x / y = the position after fm_Marking: typed 7500 / 8450 → 7512 / 8429, 5000 / 8950 → 5258 / 8931, else as typed"
     }
    },
    "0x044f": {
@@ -8389,12 +8413,14 @@
    "0x3014": {
     "dir": "S→C",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
      "pickerID": "'Test2' / 'X14B' to the other player in sight, sent with the 0x3001 of the pick",
      "itemID": "3500, 0, 57001",
-     "nItemLot": "3 for the stack, 1"
+     "nItemLot": "3 for the stack, 1",
+     "s53": "§31: 'X53A' / 'X53B', itemID 0, lot 1; also to a player whose client does not show the picker (after &dimension 0)"
     }
    },
    "0x301a": {
@@ -8409,12 +8435,14 @@
    "0x3416": {
     "dir": "Zone→CharDB",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
      "itemid": "3500, 0, 57001",
      "vanishitemregnum": "= item.key",
-     "item.attr": "101-byte union copy: lot, then unwritten heap bytes (P02-B30)"
+     "item.attr": "101-byte union copy: lot, then unwritten heap bytes (P02-B30)",
+     "s53": "§31: six drops of LeatherBoots (itemid 0); the row is gone from the DB from here on, a vanish 60 s later sends nothing"
     }
    },
    "0x3417": {
@@ -9407,6 +9435,42 @@
     ],
     "fields": {
      "s53": "ref + lock 71 / 72"
+    }
+   },
+   "0x1c0b": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "first capture (1475.228): {itemnum 1, {10501, 0, 7238 / 8952, dropmobhandle 8007, attr 8}} in B's map-entry burst after the 0x1C09 / 0x1C07 batches; attr = the bit last computed for the dropper, B had no right (Z18-B16; §31.3)"
+    }
+   },
+   "0x1c03": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "§31.6: {8007, 200 Wooden Shield, upgrade 0, nSlotNum 10} ×3 to the other player in sight, none to the wearer"
+    }
+   },
+   "0x341c": {
+    "dir": "Zone→CharDB",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "§31: five picks; map / x / y = the picker's position, createitemregnum = the dropped item's old key, createitemid 0, attr 44"
+    }
+   },
+   "0x1c07": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "§31.6: X53A's PROTO_EQUIPMENT: Equ_RightHand (+4) / Equ_LeftHand (+8) 0xFFFF with empty hands, 250 / 200 with sword and shield"
     }
    }
   },
