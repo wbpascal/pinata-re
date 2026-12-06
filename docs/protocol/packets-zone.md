@@ -911,7 +911,7 @@ Handler `FUN_00530a50`
 | 0 | ITEM_INVEN | from |  |
 | 2 | ITEM_INVEN | to |  |
 
-**Captured** (P02, `capture-validation.md`; shop, s46): `from`: 0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803; `to`: 0x1800 / 0x1801 / 0x1802 (account storage page 0)
+**Captured** (P02, `capture-validation.md`; shop, s46, s53): `from`: 0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803; s53: account storage 0x1803 (three times); `to`: 0x1800 / 0x1801 / 0x1802 (account storage page 0); s53: 0x2400 (answer 0x246), 0x2401 (0x20A, then irm_Move into cell 5)
 
 Handler `FUN_00537170`
 
@@ -1710,7 +1710,7 @@ Handler `FUN_005936b0`
 |---|---|---|---|
 | 0 | u16 | number |  |
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `number`: 3; s46: 36 = maxnum 51 − 15 held (the client caps it)
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `number`: 3; s46: 36 = maxnum 51 − 15 held (the client caps it); s53: 1 ×4 (no number dialog), 108 ms apart at best
 
 Handler `FUN_00588d20`
 
@@ -6707,7 +6707,7 @@ Sent from `ShineObjectClass::ShinePlayer::sp_partylogout` (`FUN_0056dd80`) · pa
 | 16 | u32 | sp.maxnum | row × p+0x2a5a4 / 1000 |
 | 20 | u32 | sp.price |  |
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `hp.recover`: 443; s46: 279; `hp.maxnum`: 100; s46: 51; `hp.price`: 55; s46: 27; `sp.recover`: 590; s46: 253; `sp.maxnum`: 114; s46: 29; `sp.price`: 37; s46: 13
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `hp.recover`: 443; s46: 279; s53: 784; `hp.maxnum`: 100; s46: 51; s53: 170; `hp.price`: 55; s46: 27; s53: 80; `sp.recover`: 590; s46: 253; s53: 439; `sp.maxnum`: 114; s46: 29; s53: 84; `sp.price`: 37; s46: 13; s53: 42
 
 Sent from `NPCRole_Merchant::nrm_PortionStone` (`FUN_004c2d60`) · payload 24 bytes
 
@@ -12194,7 +12194,7 @@ player tick, on change; also sent to every object targeting the player (so_ply_S
 |---|---|---|---|
 | 0 | u16 | code | 0x241 ok, 0x24a bound item |
 
-**Captured** (P02, `capture-validation.md`; shop, s46): `code`: 0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C
+**Captured** (P02, `capture-validation.md`; shop, s46, s53): `code`: 0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C; s53: 0x246 (storage closed on the zone by a lone 0x200B), 0x20A (no empty cell for irm_Move), 0x241 after 0x3429 (§29.3, §29.4)
 
 ### `0x300e` NC_ITEM_SPLIT_ACK (S→C)
 
@@ -15951,7 +15951,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x044c` NC_LOG_GAME_ITEM_INVEN_MOVE (Character→GameLog)
 
-**Captured** (P02, `capture-validation.md`; shop): `iteminvenfrom`: inventory; `iteminvento`: account storage 0x1800–0x1802; `guildregnum`: 0
+**Captured** (P02, `capture-validation.md`; shop, s53): `iteminvenfrom`: inventory; s53: account storage 0x1803; `iteminvento`: account storage 0x1800–0x1802; s53: inventory 0x2405 (same opcode for storage → inventory); `guildregnum`: 0
 
 ### `0x044f` NC_LOG_GAME_ITEM_CREATE (Zone/WM/Character→GameLog)
 
@@ -16043,7 +16043,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x305a` NC_ITEM_REPURCHASE_ACK (S→C)
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `nError`: 0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell)
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `nError`: 0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell); s53: 0x3668 twice (0x34B9 for the x9 entry, 0x34BB for the x1 entry)
 
 ### `0x340a` NC_ITEMDB_BUYALL_REQ (Zone→CharDB)
 
@@ -16111,11 +16111,11 @@ Z01 name was 'map login done (ours)'
 
 ### `0x3459` NC_ITEMDB_DESTROY_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; s21, s21c): `flags`: 3, 48, 2 = key count (bit 7 clear); `itemID/key/attrOffset/inven`: unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30); `keys`: every unlocked inventory item (&cleariv); `s21c`: expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)
+**Captured** (P02, `capture-validation.md`; s21, s21c, s53): `flags`: 3, 48, 2 = key count (bit 7 clear); s53: 2 = the two KQ potions destroyed by sp_RemoveKQItem 12 ms after 0x1803 (lock 0); 48 (&cleariv); `itemID/key/attrOffset/inven`: unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30); `keys`: every unlocked inventory item (&cleariv); s53: s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2); `s21c`: expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)
 
 ### `0x345a` NC_ITEMDB_DESTROY_ACK (CharDB→Zone)
 
-**Captured** (P02, `capture-validation.md`; s21, s21c): `err`: 0xB81 (apply); `s21c`: err 0xB81, +25 ms; then 0x3001 itemid 0xFFFF to the client
+**Captured** (P02, `capture-validation.md`; s21, s21c, s53): `err`: 0xB81 (apply); s53: 0xB81, +3 ms; 0x3001 0xFFFF for both cells; `s21c`: err 0xB81, +25 ms; then 0x3001 itemid 0xFFFF to the client
 
 ### `0x345f` NC_ITEMDB_DEPOSIT_REQ (Zone→CharDB)
 
@@ -16183,7 +16183,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x5003` NC_SOULSTONE_HP_BUY_ACK (S→C)
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `totalnumber`: 15 = 12 held + 3; s46: 51 = 15 + 36
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `totalnumber`: 15 = 12 held + 3; s46: 51 = 15 + 36; s53: 16, 17, 18, 19
 
 ### `0x5004` NC_SOULSTONE_SP_BUY_ACK (S→C)
 

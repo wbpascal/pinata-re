@@ -1,5 +1,5 @@
 {
- "_about": "P02 capture validation. 'packets': layouts corrected or first annotated from captures (they override earlier annotation files that sort before P02.json). 'evidence': opcodes whose existing annotation a capture confirmed field by field, without changing it; an entry may carry a captured variant 'layout' that pcap_decode.py tries when the hand annotation does not fit (W04 0x7C07 short form, 0x7037 tail) (`packets.py` renders each entry as a **Captured** line in packets-<server>.md; capture-validation.md has the full reasoning). Capture names are re-data/captures/26_11_15_<name>.pcapng. Batch-2 aliases: 'shop' = 26_11_15_buy item, equip item, use storage, unequip, sell item, travel portal, attack, use soulstones; 'combat' = 26_11_15_travel portal, attack mob, pick-up item, die, revive, linkto. Batch-3 aliases: 's14', 's21', 's21b', 's21c', 's21d', 's37' = 26_11_15_14_second-client-in-sight, 26_11_15_21_items-drop-split-storage-use-shop, 26_11_15_21b_purchase-attr-write-fail, 26_11_15_21c_expired-item, 26_11_15_21d_stack-over-maxlot, 26_11_15_37_login-heartbeat-refusals-delete. Batch-4 aliases (prefix 26_11_16_): 's37b', 's38', 's24' = 26_11_16_37b_char-select-rename-refusals, 26_11_16_38_session-loss-kicks-char-select, 26_11_16_24_skills-abstates-stat-points. Batch-5 aliases: 's46' = 26_11_16_46_items-merge-buyback-refusals, 's45' = 26_11_21_45_walk-sit-emote-stop-shout-whisper-cast-abort, 's52' = 26_11_21_52_stale-tutorial-rename-kickout-shn.",
+ "_about": "P02 capture validation. 'packets': layouts corrected or first annotated from captures (they override earlier annotation files that sort before P02.json). 'evidence': opcodes whose existing annotation a capture confirmed field by field, without changing it; an entry may carry a captured variant 'layout' that pcap_decode.py tries when the hand annotation does not fit (W04 0x7C07 short form, 0x7037 tail) (`packets.py` renders each entry as a **Captured** line in packets-<server>.md; capture-validation.md has the full reasoning). Capture names are re-data/captures/26_11_15_<name>.pcapng. Batch-2 aliases: 'shop' = 26_11_15_buy item, equip item, use storage, unequip, sell item, travel portal, attack, use soulstones; 'combat' = 26_11_15_travel portal, attack mob, pick-up item, die, revive, linkto. Batch-3 aliases: 's14', 's21', 's21b', 's21c', 's21d', 's37' = 26_11_15_14_second-client-in-sight, 26_11_15_21_items-drop-split-storage-use-shop, 26_11_15_21b_purchase-attr-write-fail, 26_11_15_21c_expired-item, 26_11_15_21d_stack-over-maxlot, 26_11_15_37_login-heartbeat-refusals-delete. Batch-4 aliases (prefix 26_11_16_): 's37b', 's38', 's24' = 26_11_16_37b_char-select-rename-refusals, 26_11_16_38_session-loss-kicks-char-select, 26_11_16_24_skills-abstates-stat-points. Batch-5 aliases: 's46' = 26_11_16_46_items-merge-buyback-refusals, 's45' = 26_11_21_45_walk-sit-emote-stop-shout-whisper-cast-abort, 's52' = 26_11_21_52_stale-tutorial-rename-kickout-shn. Batch-6 alias: 's53' = 26_12_04_53_items-bound-storage-arrange-equip-briefs.",
  "packets": {
   "login": {
    "0x0c37": {
@@ -4357,6 +4357,20 @@
      ]
     ],
     "notes": "P02 batch 5 (s46, capture-validation §26.3): 77 bytes; the pdb2016 struct ends at Vendor (64)"
+   },
+   "0x9857": {
+    "dir": "WM→CharDB",
+    "name": "NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ",
+    "basis": "wm CGuildManager::ProcessGuildAcademy FUN_00441200 (W03 §6.4): CSendPacket::ID(0x9857, 1, NULL); the PROTO struct is empty (pdb2016 size 0); character FUN_0041db80 (D04 §9.1) reads no payload",
+    "fields": [
+     [
+      0,
+      "u8",
+      "(unset)",
+      "never written (payload size 1, no source); evidence: capture:s53: 0xD3 in all 35 requests"
+     ]
+    ],
+    "notes": "P02 batch 6 (s53, capture-validation §29.6): sent every 60 s once the weekly deadline has passed; answered 0x9858 {0x18B2} each time in a world without a guild academy (P02-B45)"
    }
   }
  },
@@ -6198,6 +6212,41 @@
      "receiver": "the request's receiver echoed ('X45Nobody')"
     },
     "note": "22 bytes payload, 10 ms after 0x200C; nothing else sent (capture-validation §27.5)"
+   },
+   "0x0844": {
+    "dir": "CharDB→WM",
+    "fields": {
+     "wmHandle": "25001",
+     "nUserNo": "103",
+     "nCharNo": "17 (the session's character; the row is per user number: stored by charNo 15 in s45)",
+     "bIsSpamSpread / bIsSpamBlock / nSpamFilterRate": "0 / 1 / 55"
+    },
+    "note": "13 bytes, in the character stream after 0x1001; none for user 104 (no row) (capture-validation §29.6)",
+    "captures": [
+     "s53"
+    ]
+   },
+   "0x0845": {
+    "dir": "S→C",
+    "fields": {
+     "bIsSpamSpread": "0",
+     "bIsSpamBlock": "1",
+     "nSpamFilterRate": "55 (3 bytes; 81 and 8 ms after each of the two 0x1803)"
+    },
+    "note": "capture-validation §29.6",
+    "captures": [
+     "s53"
+    ]
+   },
+   "0x9858": {
+    "dir": "CharDB→WM",
+    "fields": {
+     "Error": "0x18B2 (6322, failure: usp_GuildAcademy_setRanking nRet −1593) in all 35; 3–23 ms after 0x9857"
+    },
+    "note": "capture-validation §29.6",
+    "captures": [
+     "s53"
+    ]
    }
   },
   "zone": {
@@ -7129,21 +7178,23 @@
     "dir": "C→S",
     "captures": [
      "shop",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "from": "0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803",
-     "to": "0x1800 / 0x1801 / 0x1802 (account storage page 0)"
+     "from": "0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803; s53: account storage 0x1803 (three times)",
+     "to": "0x1800 / 0x1801 / 0x1802 (account storage page 0); s53: 0x2400 (answer 0x246), 0x2401 (0x20A, then irm_Move into cell 5)"
     }
    },
    "0x300c": {
     "dir": "S→C",
     "captures": [
      "shop",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "code": "0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C"
+     "code": "0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C; s53: 0x246 (storage closed on the zone by a lone 0x200B), 0x20A (no empty cell for irm_Move), 0x241 after 0x3429 (§29.3, §29.4)"
     }
    },
    "0x300f": {
@@ -7440,11 +7491,12 @@
    "0x044c": {
     "dir": "Character→GameLog",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
-     "iteminvenfrom": "inventory",
-     "iteminvento": "account storage 0x1800–0x1802",
+     "iteminvenfrom": "inventory; s53: account storage 0x1803",
+     "iteminvento": "account storage 0x1800–0x1802; s53: inventory 0x2405 (same opcode for storage → inventory)",
      "guildregnum": "0"
     }
    },
@@ -8430,12 +8482,13 @@
     "dir": "Zone→CharDB",
     "captures": [
      "s21",
-     "s21c"
+     "s21c",
+     "s53"
     ],
     "fields": {
-     "flags": "3, 48, 2 = key count (bit 7 clear)",
+     "flags": "3, 48, 2 = key count (bit 7 clear); s53: 2 = the two KQ potions destroyed by sp_RemoveKQItem 12 ms after 0x1803 (lock 0); 48 (&cleariv)",
      "itemID/key/attrOffset/inven": "unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30)",
-     "keys": "every unlocked inventory item (&cleariv)",
+     "keys": "every unlocked inventory item (&cleariv); s53: s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2)",
      "s21c": "expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)"
     }
    },
@@ -8443,10 +8496,11 @@
     "dir": "CharDB→Zone",
     "captures": [
      "s21",
-     "s21c"
+     "s21c",
+     "s53"
     ],
     "fields": {
-     "err": "0xB81 (apply)",
+     "err": "0xB81 (apply); s53: 0xB81, +3 ms; 0x3001 0xFFFF for both cells",
      "s21c": "err 0xB81, +25 ms; then 0x3001 itemid 0xFFFF to the client"
     }
    },
@@ -8652,10 +8706,11 @@
     "dir": "S→C",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "nError": "0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell)"
+     "nError": "0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell); s53: 0x3668 twice (0x34B9 for the x9 entry, 0x34BB for the x1 entry)"
     }
    },
    "0x305d": {
@@ -8707,15 +8762,16 @@
     "dir": "S→C",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "hp.recover": "443; s46: 279",
-     "hp.maxnum": "100; s46: 51",
-     "hp.price": "55; s46: 27",
-     "sp.recover": "590; s46: 253",
-     "sp.maxnum": "114; s46: 29",
-     "sp.price": "37; s46: 13"
+     "hp.recover": "443; s46: 279; s53: 784",
+     "hp.maxnum": "100; s46: 51; s53: 170",
+     "hp.price": "55; s46: 27; s53: 80",
+     "sp.recover": "590; s46: 253; s53: 439",
+     "sp.maxnum": "114; s46: 29; s53: 84",
+     "sp.price": "37; s46: 13; s53: 42"
     },
     "note": "capture-validation §20.3 (level 33 Cleric); s46 §26.5: level 20 Trickster"
    },
@@ -8723,10 +8779,11 @@
     "dir": "C→S",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "number": "3; s46: 36 = maxnum 51 − 15 held (the client caps it)"
+     "number": "3; s46: 36 = maxnum 51 − 15 held (the client caps it); s53: 1 ×4 (no number dialog), 108 ms apart at best"
     }
    },
    "0x5002": {
@@ -8742,10 +8799,11 @@
     "dir": "S→C",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "totalnumber": "15 = 12 held + 3; s46: 51 = 15 + 36"
+     "totalnumber": "15 = 12 held + 3; s46: 51 = 15 + 36; s53: 16, 17, 18, 19"
     }
    },
    "0x5004": {
