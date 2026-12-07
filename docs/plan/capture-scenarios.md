@@ -35,6 +35,13 @@ names, the emote keys, a refused rename), placed after 52, before 41, setups **S
 **T26–T28** and scenario 39 as written; the map from each open thing of batch 5 to its scenario is
 `docs/knowledge/X09.md` §2.
 
+State after capture batch 6 (X12): scenarios 53 and 55 are recorded in one capture, `s53` (kit `tools/capture/53`),
+and carry a "Result (P02 batch 6)" line and a "Notes corrected" line (capture-validation §13, §29–§31); their
+setups, steps and predictions carry the fixes (53: a bound item that is not a KQ item, no other NPC window closed
+before the storage drags, the stack sold in one sale; 55: the arrange run predicted from Z31 §11.5, the newcomer's
+drop items in `0x1C0B` with the stored pick-up bit, the client walking into pick-up range, an away spot that is out of
+sight and not blocked ground). The map from each scenario to what batch 6 settled is `docs/knowledge/X12.md` §1.
+
 ## 1. Conventions
 
 - **Test server only.** Every scenario changes characters, some crash or disconnect on purpose (41, 42, 43).
@@ -1515,15 +1522,24 @@ The client-side refusals are test-client cases T23 / T24 (scenario 41); `0x243E`
 - **Why a DB setup:** "may move back" is computed for the **target** stack (`iba_CanInvenReloc(target, to → from)`)
   from its `ItemInfo.BT_Inx` row of `BelongTypeInfo.shn` alone: two stacks of one item id have the same answer, so the
   source must already sit in a box the item may not enter. Only the DB puts it there (S22).
-- **Setup:** one client, GM character `<Char>` (S1); `&makeitem Q_HpPotion10 -l50` and `-l40` and `-l20` (Warrior's HP
-  Potion (10~19), item 3203, `MaxLot` 50, `BT_Inx` 6 = NoDrop + NoStorage + NoTrade + NoSell: character-bound, read with
-  `shn.py` from `ItemInfo.shn` and `BelongTypeInfo.shn`); log out to the login screen; **S22** moves the x20 into
-  account-storage cell 0 (or the first free cell its list shows); log in. The run kit `tools/capture/46` fits
-  (`snapshot` before the login and after the logout); start the capture before the login and stop it only after
-  the logout (step 4).
+- **Setup:** one client, GM character `<Char>` (S1); `&makeitem LifeDust -l50` and `-l40` and `-l20` ("Ration", item
+  2529, `MaxLot` 50, `BT_Inx` 6 = NoDrop + NoStorage + NoTrade + NoSell: character-bound, read with `shn.py` from
+  `ItemInfo.shn` and `BelongTypeInfo.shn`; `ItemInfoServer.KQItem` 0); log out to the login screen; **S22** moves the
+  x20 into account-storage cell 0 (or the first free cell its list shows); log in. **Not `Q_HpPotion10` (3203)**, which
+  this setup named until batch 6: it has `ItemInfoServer.KQItem` 1, and `sp_RemoveKQItem` @ FUN_0050f8c0 destroys every
+  inventory and equipment stack of such an item at each map login outside a KQ map (`0x3459` 12 ms after the client's
+  `0x1803`, capture-validation §29.2); only the stack in the account storage survives. Any stackable `BT_Inx` 6 row
+  with `KQItem` 0 will do (929 of 945). The run kit is `tools/capture/53` (`53-server.ps1`: `prep`, `s22`, `snapshot`,
+  `collect`); its `53-setupA.txt` and `53-s22.sql` still name `Q_HpPotion10` / 3203 and have to name `LifeDust` / 2529
+  for a rerun. Start the capture before the login and stop it only after the logout (step 4).
 - **Steps and predictions:**
   (1) **Target full, may not move back.** At the storage keeper (pages `0x3C08` as at every open, capture-validation
-  §20.1), drag the storage x20 onto the inventory x50: C `0x300B {from 0x18nn (type 6), to 0x24nn (type 9)}` → Z →
+  §20.1), drag the storage x20 onto the inventory x50. **Between opening the storage and the drag, close no other
+  window of an NPC** (the keeper's quest dialog, a shop, …): every `0x200B NC_ACT_ENDOFTRADE_CMD`
+  clears the zone's `AccountStorage_opened` (`sp_EndOfTrade`, Z02 §6.4) while the client's storage window stays open
+  (only `0x304D` closes it), and each storage drag then gets `0x300C {0x246}` with no client text
+  (capture-validation §29.3). If in doubt, close the storage and open it again at the keeper right before the drag.
+  The drag: C `0x300B {from 0x18nn (type 6), to 0x24nn (type 9)}` → Z →
   C **`0x300C {0x24A}`** "you cannot transfer an item that has been bound to yourself." at once, **no DB request**, no
   `0x3001`. If the storage page does not show the x20 at all, the zone or the client filtered it at load: note it and
   stop (not predicted).
@@ -1535,17 +1551,20 @@ The client-side refusals are test-client cases T23 / T24 (scenario 41); `0x243E`
   the x40 again: **no** `0x3431` and no merge: Z → D `0x3428 NC_ITEMDB_RELOC_REQ {ref, lock, ownerA = userNo (storage),
   ownerB = charNo, the x20's key → the first empty unlocked inventory cell, …}` (the layout of capture-validation
   §20.1 with the owners swapped) → `0x3429` → `0x3001` storage cell emptied, `0x3001` the **empty** cell with lot 20,
-  `0x300C {0x241}`; the x40 stays 40; a GameLog row for the move (§20.1 had `0x044C` for inventory → storage; the
-  code of this direction is not predicted). "First empty" = the lowest free cell (as `ii_RepurchaseAll`'s buy-back,
-  §3.46 result 3).
+  `0x300C {0x241}`; the x40 stays 40; GameLog `0x044C {charNo, key, from, to, 0}` (the same opcode as for inventory →
+  storage, capture-validation §29.4). "First empty" = the lowest free cell (as `ii_RepurchaseAll`'s buy-back,
+  §3.46 result 3); `s53` had one empty cell only, so leave **two or more** empty cells, the lowest not the one just
+  emptied, to test it.
   (4) **The logout `s46` did not record.** Quit to the login screen with the capture running: `0x1071`, the client's
   10-s countdown, `0x0C18 {0}`, the zone's saves (StoreType 4, 7, 4, then 9 + `0x0C31` about 13 s after the
   `0x1071`, or one save when the zone handles the `0x0C18` before the WM's `0x0C19`; §23.3) and **no** item request:
   the "after logout" snapshot shows the cells of step 3 (the item moves were written when they happened, D03 check 3).
   (5) **A stack's buy-back above the purse (`0x366C`, added by the X09 review).** Before the logout: `&makeitem
   LowHpPotion -l10` (item 3501 "HP Potion (Tier 2)", `MaxLot` 50, `SellPrice` 120, `BuyDemandLv` met by every
-  level; 3203 cannot be used, its `SellPrice` is 0), at an item merchant sell the x10 (`0x305C`), then bring the purse
-  to between 120 and 1 199 cen (deposit the rest at the storage keeper; note the purse) and buy the x10 back: the
+  level; the bound item cannot be used, its `SellPrice` is 0), at an item merchant sell **all ten in one sale** (type
+  10 in the lot dialog: one `0x3006 {cell, 10}`, one `0x305C`, one buy-back entry; `s53` sold 1, then 9, and got two
+  entries), then bring the purse to between 120 and 1 199 cen (deposit the rest at the storage keeper **and reopen the
+  shop after it**: the sale's money is in the purse; note the purse) and buy the x10 back: the
   client compares the purse with one unit's price (item data +0xd7, FUN_0052acc0 / FUN_00555bf0) and sends
   **`0x3059 {h}`**; the zone (`sp_NC_ITEM_REPURCHASE_REQ` @ FUN_00538580: price = `SellPrice × min(lot, MaxLot)`
   = 1 200) answers **`0x305A {0x366C}`** "Not enough money to buy the item.", no DB request, the entry stays (no
@@ -1557,14 +1576,49 @@ The client-side refusals are test-client cases T23 / T24 (scenario 41); `0x243E`
   @ FUN_00588510), gets **`0x5005 {0x741}`** and no DB request *(inferred: whether the dialog allows a second
   confirm before the answer was not read in the client)*. The client's own checks use only the shown purse and
   stone count (FUN_00558e00 / FUN_00558ed0). If the client never puts two `0x5001` within the round trip, note it:
-  `0x5005` then stays test-client case T18.
+  `0x5005` then stays test-client case T18. (`s53`: four purchases by hand, the closest pair 108 ms apart, each
+  answered within 17–42 ms: a hand does not reach it on a local server.)
 - **Disproved by:** (1) a `0x342B` exchange or a `0x3431` for the full target, or `0x300C {0x241}`; (2) any DB request
   or another code; (3) a `0x3431` / `0x342E`, the x20 landing in another cell than the lowest empty one, or the x40
   changing; (4) an item DB request in the logout, or a save pattern §23.3 does not list; (5) the client's text
   810 500 413 with no `0x3059` (then the client multiplies by the lot), or a `0x34B9` with the purse below 1 200;
   (6) two `0x5001` within the round trip and both bought (`0x3441` twice).
 - If the 2016 client refuses the drags itself (no `0x300B` in steps 1–3; its drag checks were not read), use
-  test-client case T28.
+  test-client case T28. (`s53`: it does not refuse them; all three drags sent `0x300B`.)
+- **State after batch 6 (X12):** recorded as `s53` (`26_12_04_53_items-bound-storage-arrange-equip-briefs`, recorded
+  2026-12-06 with the kit `tools/capture/53`: notes, prep output, six DB snapshots, the server log folder;
+  capture-validation §29, 0–620 s of the capture): X53A (charNo 17, Warrior 40, GM 100, 1 000 cen, `admin` userNo 103),
+  zone 0, RouN; scenario 55 follows in the same capture, and step 4 (the quit) is its end at 2 055.5 s. Run with item
+  3203, in the order 1, 2, 3, 5, 6, (scenario 55), 4.
+- **Notes corrected (`s53`, capture-validation §13, X12):** "all `Q_HpPotion10` were gone from the inventory" after
+  the login is `sp_RemoveKQItem` (the x50 and x40 of the "after s22" snapshot destroyed by `0x3459` at 48.741, no text,
+  no GameLog row); the stacks of steps 1–3 are the ones made again at 107.7–116.2. Step 1's "message: nothing" is
+  `0x300C {0x246}` (storage closed on the zone by a lone `0x200B` at 100.759, 19.5 s before the drag), not the
+  predicted `0x24A`: the step did not test what it was written for. Step 5 was run with 2 200 cen and two sales (1,
+  then 9): no refusal was asked for. Step 6: the notes count two soul-stone purchases (15 → 17), the wire has four
+  (15 → 19, purse 101 000 → 100 680). The setup and the steps above carry these fixes.
+- **Result (P02 batch 6, `s53`, capture-validation §29, §31.7):**
+  (1) **not reached** (§29.3): `0x300B {0x1803 → 0x2400}` → `0x300C {0x246}` +16 ms, no DB request: the first test of
+  `ItemReloc` @ FUN_00536780 for box type 6 (storage not open on the zone). `0x300C {0x24A}` is still uncaptured. Not
+  predicted and captured: a `0x200B` from another window closes the zone's storage state under an open client window.
+  (2) **confirmed** (§29.4): all 48 cells used, `0x300B {0x1803 → 0x2401}` → `0x300C {0x20A}` +6 ms, no DB request,
+  client "Failed to move item"; with it, 3203 may not enter the account storage (else a `0x3431`).
+  (3) **confirmed** (§29.4): `0x3428 {ownerA 103, ownerB 17, lock 49, the x20's key → 0x2405, inven_from 0x1803, 3203,
+  lot 20}` +13 ms → G `0x044C {17, key, 0x1803, 0x2405, 0}` and `0x3429` +7 ms → `0x3001` ×2, `0x300C {0x241}`; the x40
+  stays 40 (snapshot "after step 3"); no `0x3431` / `0x342E`. Cell 5 was the only empty cell: "the lowest empty one"
+  was **not put to a test**.
+  (4) **confirmed** (§31.7): `0x1071` at 2 055.495, `0x0C33` → `0x0C34`, `0x0C18 {0}` after 10.04 s; the zone handled
+  the `0x0C18` first: **one** save (`0x0410` StoreType 9) + `0x0C31 {25001, 17}` 6 ms after it (the second pattern of
+  the prediction, §23.3). No item request: no packet of dept 12 or 13 after the `0x1071` on any link (checked in the
+  decoded capture by X12). The "after logout" snapshot has the cells of the wire.
+  (5) **not tried as written** (§29.5): the purse was 2 200 cen and the stack was sold as 1 (`0x3425` SELLLOT 120) + 9
+  (`0x3422` SELLALL 1 080), so no `0x305A {0x366C}`. Captured instead, both **confirming** Z04 §2.5's price
+  `SellPrice × lot`: the x9's buy-back onto an empty cell `0x3059 {1}` → `0x34B9 {…, nPrice 1080}` (65 bytes) →
+  `0x34BA {0x3668}`, `0x305D {1}`, `0x305A {0x3668}`; the x1's onto that stack `0x3059 {0}` → `0x34BB {…, nPrice 120}`
+  → `0x34BC {0x3668}`, lot 10. `0x366C` is still uncaptured.
+  (6) **not reached** (§29.5): four `0x5001 {1}` (575.051, 575.678, 577.052, 577.160), each `0x3441` → `0x3442` →
+  `0x5003 {16 … 19}` within 17–42 ms; no second request inside a round trip, so no `0x5005 {0x741}`: it stays T18
+  (the note the step asks for). Healer values for level 40: HP 784 / 170 / 80 cen, SP 439 / 84 / 42 cen.
 
 ### 54. Shared names, the emote keys and a refused rename: what `s45` / `s52` left open (added by X09)
 
@@ -1700,8 +1754,12 @@ login plus one crafted packet is enough). One connection per case: several end i
 - **Why:** the design decisions of pinata's milestone 3 (`wbpascal/pinata` issues 161 to 163, 168) rest on the
   pseudocode for these points; none is in a capture. The inventory-full code of `0x300A` is not here: it is
   captured (`0x346`, capture-validation §19.4).
-- **Claims:** Z04 §12.5 and §14, Z27 §7.2 (auto-arrange `0x304A`, `ItemSort`: the run is **not reconstructed**, so
-  step 1 has no prediction and records only); Z04 §3.1, Z05 §3.1 (drop menu `0x3C01`, cancel `0x3025 {0x1829}`);
+- **Claims:** Z31 §11.5 (auto-arrange `0x304A`: `sp_NC_ITEM_AUTO_ARRANGE_INVEN_REQ` @ FUN_0051c360, `so_ply_ArrangeInven`
+  @ FUN_00563500, the wait `so_ply_ArrangeInvenDelayCheck` @ FUN_00560d90; it holds the run's full pseudocode. Until
+  batch 6 this line said, after Z04 §12.5 / §14 and Z27 §7.2, that the run is not reconstructed and step 1 has no
+  prediction: out of date, capture-validation §30.2), Z27 §6.5 (`ItemSort.shn` order); Z18 §2.1 with Z18-B16 (drop
+  items of a map entry: `0x1C0B`, stored pick-up bit); Z11 §3.1, Z01 §7.1, Z09 §5.7 (`&linkto` onto blocked ground);
+  Z04 §3.1, Z05 §3.1 (drop menu `0x3C01`, cancel `0x3025 {0x1829}`);
   Z04 §3.3 (pick-up checks in order: handle `0x34b`, other dimension `0x343`, farther than 125 units `0x344`, no
   right `0x345`); Z09 §11.4 (`0x1C0A` `attr` bit 3 per viewer; capture-validation §19.4: LeatherBoots `looting`
   20 000, `Vanish` 60 000); Z05 (equip `0x300F`, unequip `0x3012`, briefs `0x1C02`–`0x1C05` to the others in sight).
@@ -1711,31 +1769,93 @@ login plus one crafted packet is enough). One connection per case: several end i
 - **Steps:**
   (1) **Auto-arrange.** Note every inventory cell (and `snapshot -Label "before arrange"`), press the arrange button
   of the inventory once, wait until nothing moves, note every cell (`snapshot -Label "after arrange"`); press it
-  again and a third time within 5 s of the second press; note texts. Recorded: C `0x304A`, every DB request and
-  answer, the `0x3001` per cell and their order, whether the two part stacks (x7, x12) merge, the answer opcode and
-  code, what the press inside 5 s gets.
+  again and a third time within 5 s of the second press; note texts. Predicted (Z31 §11.5; `s53` ran exactly so,
+  capture-validation §30.2): C `0x304A` → **`0x304B {0x30A8}`** at once, then one relocation per step, each sent only
+  after the DB answer of the one before, with the next lock index: for the cells of `53-setup55.txt` (3500 ×7, axe,
+  boots, shield, 3500 ×12, sword, boots) **merge** `0x342E {lotmain = cell 0's key, lotsub = cell 4's, 7 + 12}` →
+  `0x342F {19}` + G `0x0456`; **exchange** `0x342B` → `0x342C` twice (sword ↔ axe, axe ↔ boots); **move** `0x3428` →
+  `0x3429` twice (the two boots); per step C gets `0x3001` source cell, `0x3001` target cell, `0x300C {0x241}`. Final
+  order = the items' `ItemSort.shn` rows (potion, Short Sword, Two Handed Axe, Wooden Shield, boots, boots), not item
+  ID or level. The second press (already sorted): `0x304B {0x30A8}` and nothing else. A press inside the wait (50
+  ticks = 5 s in the code): **`0x304B {0x30A9}`**, which the client shows as "An unidentified error code has
+  occurred.: 12457" (Z31-B29).
   (2) **Drop cancel.** Drag a Leather Boots out of the inventory, answer the menu with Cancel: `0x3C01` +
   `0x3008 {0x301}`, then C `0x3C02` → **`0x3025 {0x1829}`**, no DB request, the cell unchanged.
-  (3) **Newcomer's pick-up bit.** B logs in (400 from A, in sight) and `&linkto RouN 9000 7450` (out of sight). A
-  drops a Leather Boots (OK); B at once `&linkto RouN 5700 7450` (inside the 20 s): B's map-entry burst holds
-  **`0x1C0A` with `attr 0`** for the boots; at +20 s both get `0x1C0A` `attr 8`. A picks the boots up, drops them
-  again, waits 25 s; B leaves and comes back the same way: B's burst holds **`attr 8`**. A picks them up.
-  (4) **Pick-up from far.** A drops the boots, runs about 500 units away and clicks them: either the client walks
-  there and sends `0x3009` inside 125 units (then `0x344` stays a test-client case: note it), or `0x3009` at once →
-  **`0x300A {0xFFFF, 0, 0x344, 0xFFFF}`**, no DB request.
-  (5) **Pick-up across dimensions.** A drops the boots and types `&dimension 1`: note whether the boots stay on
-  A's screen (no `0x1805` for the item predicted; B gets `0x1805` for A, capture-validation §18.6). If they stay,
-  click them: **`0x300A {…0x343…}`**. `&dimension 0`, pick them up.
+  (3) **Newcomer's pick-up bit.** Positions as in `s53`: A stands near 7238 / 8952 (RouN) for steps 3–6. **Away** =
+  `&linkto RouN 5000 8950` (blocked ground: the zone puts the player on a free cell near it, 5258 / 8931 in `s53`,
+  about 1 980 units from A, and A gets `0x1805` for B); **back** = `&linkto RouN 7000 8950` (free ground, 240 units
+  from A). Not `&linkto RouN 9000 7450`, the away spot this step named until batch 6: no free cell within 400 units,
+  `so_LinkTo` fails and the zone kicks with `0x0C1A` → WM `0x0C17 {0x685}` (also 9000 / 7050 and 9000 / 8950;
+  capture-validation §31.2); and not 7000 / 7450, which is still in A's sight (1 442 units). B logs in and links
+  away. A drops a Leather Boots (OK); B links back at once (inside the 20 s): B's map-entry burst holds the boots in
+  **`0x1C0B {1, {handle, 0, x / y, A's handle, attr 8}}`** (the batched form; `0x1C0A` is only the drop and
+  re-broadcast form), and `attr` is the bit last computed for another player, here A's own 8 ((original bug)
+  Z18-B16): B's client shows the boots as free, a click sends `0x3009` → **`0x300A {0xFFFF, 0, 0x345, 0xFFFF}`**
+  "You do not have the right to pick up the item", no DB request. At +20 s both get `0x1C0A` `attr 8`; then B's click
+  picks them up. **Second half (not run in `s53`):** B hands the boots back (drop, A picks them up after the 20 s). A
+  drops them again and waits 25 s (both have had the `attr 8` re-broadcast); B links away and back: B's burst holds
+  `0x1C0B` with **`attr 8`** (the stored bit, now right) and B's click picks the boots up.
+  (4) **Pick-up from far.** A drops the boots, runs about 500 units away and clicks them: the 2016 client walks back
+  by itself and sends `0x3009` only inside range (`s53`: from 70 units), so the pick-up succeeds
+  (`0x341C` → `0x341D`, `0x300A {0, 1, 0x341, 0xFFFF}`). `0x300A {0xFFFF, 0, 0x344, 0xFFFF}` for a `0x3009` from beyond
+  125 units is a **test-client case** (§3.41): no 2016 client path sends that request.
+  (5) **Pick-up across dimensions.** A (or B, as in `s53`) drops the boots and types `&dimension 1`: the boots stay
+  on the changer's screen (no `0x1805` / `0x1C0E` for the item or for the other player; the other gets `0x1805` for
+  the changer, capture-validation §18.6). Click them: **`0x300A {0xFFFF, 0, 0x343, 0xFFFF}`**, the client's generic
+  "Failed to obtain item". `&dimension 0`, pick them up. Wait the 20 s inside dimension 1 once: the `0x1C0A`
+  `attr 8` re-broadcast reaches the changer there too (P02-B27's cause, capture-validation §31.5).
   (6) **Equipment briefs.** B stands in sight and watches. A, each action 5 s apart: equips the Short Sword, the
   Wooden Shield; unequips the shield (drag to the inventory), equips it again; equips the Two Handed Axe (sword and
-  shield go to the inventory); unequips the axe. Then B leaves sight and comes back (the look in A's `0x1C06` brief
-  for B: empty hands), A equips sword and shield, B leaves and comes back again (sword and shield in the brief).
+  shield go to the inventory); unequips the axe. Then **B** links away and back (step 3's spots; the look of A in B's
+  `0x1C07` burst: `Equ_RightHand` / `Equ_LeftHand` `0xFFFF`), A equips sword and shield, B links away and back again
+  (250 / 200 in the brief).
   Recorded per action: A's `0x3001` / `0x3010`-family answers and DB requests, and which of `0x1C02`–`0x1C05` B gets
-  (and whether A gets any). Predicted by Z05: one brief to the others per changed equipment slot, none to A; the
-  two-hander sends the weapon's brief and an unequip brief for the shield.
-- **Disproved by:** (2) a DB request or another code; (3) `attr 8` for B inside the 20 s, or `attr 0` after them;
-  (4) another code than `0x344` for a `0x3009` sent from beyond 125 units; (5) a pick-up that succeeds across
+  (and whether A gets any). Predicted by Z05, Z04 §5.1 and Z18 §4.3: one brief to the others per changed equipment
+  slot (weapon `0x1C05`, armour / shield `0x1C03`, emptied slot `0x1C04`), none to A; the two-hander is one `0x3410`
+  with `unequipnum 1` and sends B the shield's `0x1C04`, then the axe's `0x1C05` (no `0x1C04` for the sword's slot);
+  A's answer to an unequip is `0x3011 {0x281}`, not `0x3013` (Z05-B2).
+- **Disproved by:** (1) a second relocation request before the answer of the first, an order other than the
+  `ItemSort.shn` rows, no merge of the two part stacks, or a text of its own for `0x30A9`; (2) a DB request or
+  another code; (3) a `0x1C0A` in B's map-entry burst, `attr 0` in the `0x1C0B` inside the 20 s (then the bit is
+  computed per receiver and Z18-B16 is wrong), a pick-up by B inside the 20 s, or `attr 0` in the second half;
+  (4) a `0x3009` on the wire from beyond 125 units (then note its answer); (5) a pick-up that succeeds across
   dimensions, or another code; (6) a brief to A itself, no brief to B, or one brief for the two-hander swap.
+- **State after batch 6 (X12):** recorded in `s53` (620 s to the end; capture-validation §30, §31): A = X53A (zone
+  handle 8007), B = X53B (charNo 18, level 40, GM 100, `testaccountB` userNo 104; six logins, five of them ended by
+  the `0x685` kick). Step 3's second half was not run; steps 4 and 5 were run by B (B dropped and clicked); in step 6
+  A linked away first, to 7000 / 7450, which is in sight.
+- **Notes corrected (`s53`, capture-validation §13, X12):** step 1: the notes' "second" and "third" press are the
+  third and fourth `0x304A` (892.334, 904.113, 904.509; the second, at 892.3, got `0x30A8` and no DB request). Step 3:
+  "forced disconnect" five times is the `0x685` kick of `&linkto` onto blocked ground, not a fault of the capture;
+  "sees A? no" at B's first login is right (B logged in out of A's sight and walked in). Step 5: "boots still shown
+  to A" is B's screen (B changed dimension). Step 6: "away" was never out of sight; the briefs read are still
+  map-entry briefs (`0x1C07` in the linking player's burst). The claims and steps above carry these fixes.
+- **Result (P02 batch 6, `s53`, capture-validation §30, §31):**
+  (1) **recorded; Z31 §11.5 confirmed in every observable point** (§30.2): `0x304A` (736.103) → `0x304B {0x30A8}`
+  +7 ms, five steps with locks 68–72 in 89 ms (`0x342E` merge 7 + 12 = 19 with G `0x0456`; `0x342B` ×2; `0x3428` ×2;
+  no GameLog row for exchange or move), each request 3–13 ms after the previous answer, on four different Character
+  DB sessions; "after arrange" snapshot: cells 0–5 = 3500 ×19, 250, 352, 200, 0, 0. Sorted presses (892.334,
+  904.113): `0x30A8`, no DB request. The press 0.396 s after an accepted one: `0x304B {0x30A9}` +3 ms, client text
+  "An unidentified error code has occurred.: 12457" (Z31-B29 confirmed, §30.3). Not exercised: two items of one
+  `ItemSort` row, a merge over `MaxLot`, three part stacks, `0x30AA`–`0x30AC`; the wait is bracketed only as
+  0.4 s < wait ≤ 11.8 s.
+  (2) **confirmed** (§30.4): `0x3007 {0x2404, 1}` → `0x3C01` + `0x3008 {0x301}`; `0x3C02 {1}` → `0x3025 {0x1829}`
+  +14 ms, no DB request, no `0x3001`; the client shows nothing (no handler for `0x3025`: C01-B12).
+  (3) **contradicted in opcode and bit** (§31.3): B's burst 2.1 s after A's drop holds `0x1C0B {1, {10501, …, attr
+  8}}`, not `0x1C0A {attr 0}` (Z18-B16, first capture); B's three clicks → `0x300A {0xFFFF, 0, 0x345, 0xFFFF}` (first
+  capture of `0x345`; in `s21` the client refused by itself with the same text). `attr 8` to both at +19.92 s:
+  confirmed. With B in sight of a drop (five drops): the other `0x1C0A {attr 0}`, the dropper `attr 8`, both `attr 8`
+  after 19.92–19.99 s; an unpicked drop vanishes with `0x1805` after 60.04 s and no DB or GameLog packet (§31.4).
+  **Second half not run.** Not predicted: `&linkto RouN 9000 7450` kicks (§31.2).
+  (4) **the first alternative** (§31.4): the client walked back and sent `0x3009` from 70 units; picked up. `0x344`
+  not reached: a test-client case.
+  (5) **confirmed** (§31.5; run by B): `&dimension 1` leaves the boots on B's screen, `0x3009` → `0x300A {0xFFFF, 0,
+  0x343, 0xFFFF}` +12 ms (first capture; Zone00 `Assert` "Try to pick item in another dimension"), no pick-up; after
+  `&dimension 0` picked up. Not predicted: the 20-s `0x1C0A` reached B in dimension 1.
+  (6) **confirmed** (§31.6): eight actions, B gets one brief per changed slot (`0x1C05` sword / axe, `0x1C03` shield,
+  `0x1C04` per emptied slot; the two-hander: `0x1C04 {10}` then `0x1C05 {352}` from one `0x3410`), A none; A's
+  `0x1C07` entry in B's burst has empty hands after the unequips and 250 / 200 after the equips. `0x1C02` not sent
+  (no item of its class). Z18-B10 (`0x1C05.nSlotNum` unwritten) and Z05-B2 (`0x3011` for an unequip) seen again.
 
 ## 4. Boundary values (run inside the scenario named)
 
@@ -1857,7 +1977,7 @@ checked against their `{CALL …}` strings (`bak.py cover`); the "Checked agains
 | S19 | 49 steps 5–7 | a forced insert failure on `tItem` / `tUserMoney` for one owner (added by X05) | §8.20 |
 | S20 | 52 step 2 | the 2016 `p_Char_Rename` on the test DB (added by X07) | §8.21 |
 | S21 | 51 steps 6–7 | a forced failure of the charged stat / empower reset or of an item's destruction for one character (added by X07) | §8.22 |
-| S22 | 53 steps 1–3; T28 | a character-bound stack (item 3203) in the account storage (added by X09) | §8.23 |
+| S22 | 53 steps 1–3; T28 | a character-bound stack (item 2529; 3203 until batch 6) in the account storage (added by X09) | §8.23 |
 | S23 | 54 steps 3–5 | two characters with one name (added by X09) | §8.24 |
 | S24 | 54 step 6 | a unique index on `tCharacter.sID` (added by X09) | §8.25 |
 | X1 | 39, §5 | drop experiments: limited drop `Num` runs out (V22, Z09-B20); Hunter voucher vs `SNS_DropUp` (V19) | §9.2 |
@@ -2647,9 +2767,9 @@ USE w00_Character;
 DECLARE @c int = (SELECT nCharNo FROM tCharacter WHERE sID = N'TestCharA' AND bDeleted = 0);
 DECLARE @u int = (SELECT nUserNo FROM tCharacter WHERE nCharNo = @c);
 SELECT @c AS charNo, @u AS userNo;                                      -- both must be non-NULL
-SELECT i.nItemKey, i.nStorage, o.nOptionType, o.nOptionData             -- the item-3203 stacks: pick the x20
+SELECT i.nItemKey, i.nStorage, o.nOptionType, o.nOptionData             -- the item-2529 stacks: pick the x20
   FROM tItem i LEFT JOIN tItemOptions o ON o.nItemKey = i.nItemKey
- WHERE i.nOwner = @c AND i.nStorageType = 9 AND i.nItemID = 3203;
+ WHERE i.nOwner = @c AND i.nStorageType = 9 AND i.nItemID = 2529;     -- 2529 LifeDust; 3203 until batch 6 (a KQ item)
 SELECT nStorage FROM tItem WHERE nOwner = @u AND nStorageType = 6 ORDER BY nStorage;   -- account-storage cells in use
 DECLARE @key bigint = 0;          -- nItemKey of the x20
 DECLARE @cell smallint = 0;       -- a free account-storage cell from the list (a low one: the first page)
@@ -2663,8 +2783,11 @@ DROP TABLE dbo.X09_save_22;
 ```
 
 After scenario 53 step 3 the stack is back in the inventory by the game's own `0x3428`: drop the save table only.
-Prediction and disproof: scenario 53. Not verified: no SQL Server on the analysis machine; whether the zone or the
-client filters a bound item out of a storage page at load was not read (scenario 53 step 1 says what to do then).
+Prediction and disproof: scenario 53. Run once, as `tools/capture/53/53-s22.sql` with item 3203 (`s53`,
+capture-validation §29): the moved stack was listed in the storage page (`0x3C08`: cell 3 = 3203 ×20), so neither the
+zone nor the client filters a bound item out at load, and it survived the map logins there. The item is 2529 since
+batch 6 because 3203 is a KQ item whose **inventory** stacks `sp_RemoveKQItem` destroys at every map login (scenario
+53's setup).
 
 ### 8.24 S23: two characters with one name (added by X09)
 
