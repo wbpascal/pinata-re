@@ -1,8 +1,8 @@
-# Capture scenarios 14–55 (X02; 45–50 added by X05, 51–52 by X07, 53–54 by X09, 55 for pinata milestone 3)
+# Capture scenarios 14–57 (X02; 45–50 added by X05, 51–52 by X07, 53–54 by X09, 55 for pinata milestone 3, 56–57 by X12)
 
 Continues the 13 scenarios of `docs/plan/capture-guide.md`. Those gave seven captures (login, idle, walk and
 portals, shop and storage, combat with `&levelup` / `&linkto`); everything else in the reconstruction is read
-from code only (`docs/review/confidence.md` §2: 2 055 sections rated medium or low after capture batch 5, 2 042 after batch 4, 2 058 after batch 3). Each scenario here names the
+from code only (`docs/review/confidence.md` §2: 2 065 sections rated medium or low after capture batch 6, 2 055 after batch 5, 2 042 after batch 4, 2 058 after batch 3). Each scenario here names the
 claims it tests, the steps, and a **prediction**: the opcodes our documents expect, in order, with the field
 values they give. A capture that differs from the prediction is a finding; P02 validates the captures as usual
 (`docs/plan/items/P02.md`), then X02 is re-run to update the ratings.
@@ -46,7 +46,8 @@ refusals, the wait, a DB failure inside a run) and **57** (second client in sigh
 newcomer's burst, the briefs of a costume and of upgraded equipment, the text of the `0x685` kick), placed after 55,
 in step 7 of scenario 53 (which window sends the `0x200B`), step 8 of scenario 19 (the weekly academy balance) and
 the test-client cases **T29–T31**; no new DB setup (56 step 5 uses S18, T31 uses S8). The map from each open thing of
-batch 6 to its scenario is `docs/knowledge/X12.md` §2.
+batch 6 to its scenario is `docs/knowledge/X12.md` §2. §2 (order, sessions), §4 (four boundary rows), §5 and §7 count
+them since X12's sweep; scenario 55 has its row in §2 since then.
 
 ## 1. Conventions
 
@@ -111,60 +112,68 @@ refusals of its steps 3–6 not yet run (`s37b` of batch 4 ran only the characte
 continued by 45 and by 46, 47, 49; 24 and 38 (batch 4) by 51 and 52 (X07), with T23–T25 of 41 for the refusals
 the 2016 client pre-empted; 45, 46 and 52 (batch 5) by 54, 53 and 54 (X09), with T26–T28 of 41 and T18 for what
 the 2016 client pre-empts or may not send (`docs/knowledge/X09.md` §2). 39 was not captured in batch 5 (notes only)
-and keeps its rank.
+nor in batch 6 and keeps its place after them. 53 and 55 (batch 6, one capture `s53`): 55 is continued by 56 and 57
+(X12), with T29–T31 of 41 for what no 2016 client path reaches (`docs/knowledge/X12.md` §2), and has a row here
+since X12 (it was added outside the X items); 53 keeps its rank as 37 does, because its steps 1 (`0x24A`), 3 (several
+empty cells), 5 (`0x366C`) and 7 (which window sends `0x200B`) are not yet run as written. The reach of 56 and 57
+is small (57: none) because `s53` captured nearly every opcode they name: they test a sort key, a step count, a
+refusal code, an entry count, a field value and a client text, which the reach count does not see.
 
 <!-- ORDER:begin -->
 | Rank | # | Scenario | When | Needs | Minutes | Sections reached | Opcodes not yet captured | Why at this rank |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 37 | Login side: idle heartbeat, refusals, character delete *(recorded, batches 3 and 4)* | before the rebuild starts | DB / config setup | 6 | 130 | 70 | its refusal steps 3–6 not yet run (S10, S11, X6) finish the login side; `s37b` ran only the character-select refusals |
 | 2 | 51 | Skills II: what `s24` left open | before the rebuild starts | GM, 2 clients for steps 2 (heals) and 4, DB setup S21 for steps 6–7 | 80 | 8 | 5 | the skill paths the client reached only with one learned step: empower wrap, toggle steps, skill-save columns |
-| 3 | 53 | Items VI: what `s46` left open: a stack that may not move back, a stack's buy-back, a second soul-stone purchase, and the logout | early: core gameplay | GM, DB setup S22 | 15 | 28 | 14 | closes what 46 left open: a stack that may not move back (`0x24A`, `0x20A`, `irm_Move`) and the logout saves |
-| 4 | 39 | Combat extras: death penalty, PK, revive item, knock-back | early: core gameplay | 2 clients, GM | 8 | 50 | 27 | party / PK death and exp loss are not captured at all; not captured in batch 5 either |
-| 5 | 54 | Shared names, the emote keys and a refused rename: what `s45` / `s52` left open | early: core gameplay | GM, 3 clients, DB setups S23, S24, S20 | 15 | 22 | 6 | closes what 45 / 52 left open: the emote pause key, lookups by a shared name, the refused rename |
-| 6 | 36 | Block list, reports, options, megaphone | early: core gameplay | 2 clients | 5 | 66 | 87 | cheap, high reach; settles the option-save tail of `0x7037` |
-| 7 | 23 | Quest: accept, kill, finish, give up; class change | early: core gameplay | GM | 8 | 86 | 49 | the quest engine has no capture-confirmed section |
-| 8 | 22 | Upgrade, gems, random options, endurance | early: core gameplay | GM | 8 | 53 | 58 | item attribute changes the client displays directly |
-| 9 | 15 | Party across two zones | early: core gameplay | 2 clients | 8 | 55 | 52 | party is the first social feature; the zone change itself is captured |
-| 10 | 17 | Friends and character titles | early: core gameplay | 2 clients | 4 | 40 | 38 | cheap; fills the WM social packets |
-| 11 | 20 | Trade and booth | early: core gameplay | 2 clients | 10 | 28 | 65 | not captured at all; item duplication if wrong |
-| 12 | 18 | Guild life cycle and guild storage | with its feature | 2 clients, GM | 12 | 158 | 242 | largest uncaptured area; log in again afterwards for the guild load blocks |
-| 13 | 19 | Guild academy | with its feature | 2 clients, GM | 6 | 97 | 147 | same session as 18 |
-| 14 | 16 | Raid | with its feature | 2 clients (3 better) | 6 | 37 | 66 | builds on party |
-| 15 | 25 | Pet | with its feature | GM | 8 | 29 | 19 | log in again afterwards for the pet load blocks |
-| 16 | 26 | Mounts and minimon | with its feature | GM | 5 | 27 | 23 | small, self-contained |
-| 17 | 27 | Wing stone and silver wing | with its feature | GM | 5 | 46 | 13 | small, self-contained |
-| 18 | 34 | Premium inventory, charged buffs | with its feature | DB setup | 5 | 39 | 23 | needed once charged items are sold |
-| 19 | 40 | Gathering, production, item emotes, way-finding gate, tutorial, attendance | with its feature | GM | 8 | 69 | 45 | several small systems in one run |
-| 20 | 32 | GM command session | with its feature | GM, 2 clients | 12 | 38 | 17 | only for the commands the rebuild keeps |
-| 21 | 28 | Mini-house | with its feature | 2 clients, GM | 10 | 81 | 92 | log in again afterwards for the house load blocks; 35 needs it |
-| 22 | 35 | Dice table, gamble house, card collection | with its feature | GM, mini-house | 10 | 83 | 140 | many uncaptured opcodes, but late content |
-| 23 | 31 | Instance dungeon | with its feature | 2 clients (party), GM | 10 | 33 | 34 | needs party first |
-| 24 | 30 | Kingdom quest | with its feature | 2 clients, GM, SHN / schedule setup | 20 | 94 | 93 | longest setup; only the WM minute skips are captured |
-| 25 | 29 | Wedding | with its feature | 2 clients, GM | 15 | 50 | 44 | late content |
-| 26 | 44 | Holy promise (mentor and pupil) | with its feature | 2 clients, GM | 8 | 25 | 41 | late content |
-| 27 | 33 | Prison | with its feature | GM, 2 clients | 8 | 15 | 17 | late content, small |
-| 28 | 41 | Test client: crafted client packets | optional | test client | 15 | 87 | 33 | how the original reacts to bad input: validation rules, not features |
-| 29 | 42 | Races: drop menu, two money pick-ups, link with a dead WM session | optional | 2 clients | 10 | 15 | 5 | original race behaviour; the rebuild designs its own locking |
-| 30 | 43 | OPTool listener (test tool) | optional | test tool | 15 | 60 | 59 | only if the original OPTool must work |
-| 31 | 49 | Items V: refusals by the Character server | optional | DB setup per step, a second client or drops | 25 | 33 | 11 | DB faults the rebuild's own persistence does not have |
-| 32 | 47 | Items IV: the zone and the DB disagree | optional | GM, DB / table setup per step, 2 clients for step 6 | 25 | 23 | 7 | every step tampers with the DB or tables under an online player |
+| 3 | 53 | Items VI: what `s46` left open: a stack that may not move back, a stack's buy-back, a second soul-stone purchase, and the logout *(recorded, batch 6)* | early: core gameplay | GM, DB setup S22 | 15 | 30 | 14 | its steps 1 (`0x24A`: `s53` got `0x246`), 3 (several empty cells), 5 (`0x366C`) and 7 (which window sends `0x200B`) are not yet run as written; `s53` confirmed `0x20A`, the move and the logout |
+| 4 | 56 | Items VIII: auto-arrange II: the sort key below the `ItemSort` row, merges, the refusals, the wait, a DB failure inside a run | early: core gameplay | GM, 2 clients for step 4 (trade), DB setup S18 for step 5 | 30 | 5 | 2 | closes what 55 left open of the auto-arrange: the key below the `ItemSort` row, merges, the refusals, the wait, a DB failure |
+| 5 | 57 | Second client in sight III: several drop items in a newcomer's burst, the stored pick-up bit after the owner time, briefs of a costume and of upgraded equipment, the text of the `0x685` kick | early: core gameplay | GM, 2 clients | 20 | 0 | 0 | closes what 55 left open in sight: `0x1C0B` with several entries, `0x1C02` and upgraded briefs, the client's text for the `0x685` kick |
+| 6 | 39 | Combat extras: death penalty, PK, revive item, knock-back | early: core gameplay | 2 clients, GM | 8 | 50 | 27 | party / PK death and exp loss are not captured at all; not captured in batches 5 and 6 either |
+| 7 | 54 | Shared names, the emote keys and a refused rename: what `s45` / `s52` left open | early: core gameplay | GM, 3 clients, DB setups S23, S24, S20 | 15 | 24 | 6 | closes what 45 / 52 left open: the emote pause key, lookups by a shared name, the refused rename |
+| 8 | 36 | Block list, reports, options, megaphone | early: core gameplay | 2 clients | 5 | 64 | 85 | cheap, high reach; settles the option-save tail of `0x7037` |
+| 9 | 23 | Quest: accept, kill, finish, give up; class change | early: core gameplay | GM | 8 | 86 | 49 | the quest engine has no capture-confirmed section |
+| 10 | 22 | Upgrade, gems, random options, endurance | early: core gameplay | GM | 8 | 53 | 58 | item attribute changes the client displays directly |
+| 11 | 15 | Party across two zones | early: core gameplay | 2 clients | 8 | 55 | 52 | party is the first social feature; the zone change itself is captured |
+| 12 | 17 | Friends and character titles | early: core gameplay | 2 clients | 4 | 40 | 38 | cheap; fills the WM social packets |
+| 13 | 20 | Trade and booth | early: core gameplay | 2 clients | 10 | 28 | 65 | not captured at all; item duplication if wrong |
+| 14 | 18 | Guild life cycle and guild storage | with its feature | 2 clients, GM | 12 | 158 | 242 | largest uncaptured area; log in again afterwards for the guild load blocks |
+| 15 | 19 | Guild academy | with its feature | 2 clients, GM | 6 | 98 | 145 | same session as 18 |
+| 16 | 16 | Raid | with its feature | 2 clients (3 better) | 6 | 37 | 66 | builds on party |
+| 17 | 25 | Pet | with its feature | GM | 8 | 29 | 19 | log in again afterwards for the pet load blocks |
+| 18 | 26 | Mounts and minimon | with its feature | GM | 5 | 27 | 23 | small, self-contained |
+| 19 | 27 | Wing stone and silver wing | with its feature | GM | 5 | 46 | 13 | small, self-contained |
+| 20 | 34 | Premium inventory, charged buffs | with its feature | DB setup | 5 | 39 | 23 | needed once charged items are sold |
+| 21 | 40 | Gathering, production, item emotes, way-finding gate, tutorial, attendance | with its feature | GM | 8 | 69 | 45 | several small systems in one run |
+| 22 | 32 | GM command session | with its feature | GM, 2 clients | 12 | 38 | 17 | only for the commands the rebuild keeps |
+| 23 | 28 | Mini-house | with its feature | 2 clients, GM | 10 | 81 | 92 | log in again afterwards for the house load blocks; 35 needs it |
+| 24 | 35 | Dice table, gamble house, card collection | with its feature | GM, mini-house | 10 | 83 | 140 | many uncaptured opcodes, but late content |
+| 25 | 31 | Instance dungeon | with its feature | 2 clients (party), GM | 10 | 33 | 34 | needs party first |
+| 26 | 30 | Kingdom quest | with its feature | 2 clients, GM, SHN / schedule setup | 20 | 95 | 93 | longest setup; only the WM minute skips are captured |
+| 27 | 29 | Wedding | with its feature | 2 clients, GM | 15 | 50 | 44 | late content |
+| 28 | 44 | Holy promise (mentor and pupil) | with its feature | 2 clients, GM | 8 | 25 | 41 | late content |
+| 29 | 33 | Prison | with its feature | GM, 2 clients | 8 | 15 | 17 | late content, small |
+| 30 | 41 | Test client: crafted client packets | optional | test client | 15 | 91 | 33 | how the original reacts to bad input: validation rules, not features |
+| 31 | 42 | Races: drop menu, two money pick-ups, link with a dead WM session | optional | 2 clients | 10 | 15 | 5 | original race behaviour; the rebuild designs its own locking |
+| 32 | 43 | OPTool listener (test tool) | optional | test tool | 15 | 60 | 59 | only if the original OPTool must work |
+| 33 | 49 | Items V: refusals by the Character server | optional | DB setup per step, a second client or drops | 25 | 35 | 11 | DB faults the rebuild's own persistence does not have |
+| 34 | 47 | Items IV: the zone and the DB disagree | optional | GM, DB / table setup per step, 2 clients for step 6 | 25 | 23 | 7 | every step tampers with the DB or tables under an online player |
 | – | 48 | WM stop and start with its log | dropped (original processes only) | server PC only | 10 | 0 | 0 | the WM's own stop cause and log |
 | – | 50 | Timing with one clock and without delayed ACKs | dropped (original processes only) | capture on the server PC, a registry change | 15 | 0 | 0 | timing between the original processes |
-| – | 14 | Second client in sight *(recorded, batch 3)* | recorded | 2 clients | 5 | 50 | 24 | continued by 45 |
-| – | 21 | Items II: drop, split, storage, use, shop *(recorded, batch 3)* | recorded | GM | 10 | 135 | 86 | continued by 46, 47, 49 |
+| – | 14 | Second client in sight *(recorded, batch 3)* | recorded | 2 clients | 5 | 48 | 21 | continued by 45 |
+| – | 21 | Items II: drop, split, storage, use, shop *(recorded, batch 3)* | recorded | GM | 10 | 138 | 86 | continued by 46, 47, 49 |
 | – | 24 | Skills, abstates, stat points *(recorded, batch 4)* | recorded | GM, 2 clients for revive | 10 | 62 | 38 | continued by 51 (refusals the client pre-empted: T23, T24, T25 in 41) |
 | – | 38 | Session loss, kicks, back to character select *(recorded, batch 4)* | recorded | GM, 2 clients, process kill | 10 | 20 | 13 | continued by 52 |
-| – | 46 | Items III: no DB change *(recorded, batch 5)* | recorded | GM | 12 | 5 | 1 | continued by 53 (refusals the client pre-empted: T26 in 41, T18 for the soul stones) |
-| – | 45 | Second client in sight II *(recorded, batch 5)* | recorded | 2 clients | 8 | 10 | 2 | continued by 54 (the emote keys; `0x2020 {6}`: T27 in 41) |
+| – | 46 | Items III: no DB change *(recorded, batch 5)* | recorded | GM | 12 | 7 | 1 | continued by 53 (refusals the client pre-empted: T26 in 41, T18 for the soul stones) |
+| – | 45 | Second client in sight II *(recorded, batch 5)* | recorded | 2 clients | 8 | 12 | 2 | continued by 54 (the emote keys; `0x2020 {6}`: T27 in 41) |
 | – | 52 | Character select and session II: what `s37b` / `s38` left open *(recorded, batch 5)* | recorded | GM, 2 clients, DB setup S20, a zone restart | 15 | 0 | 0 | continued by 54 (step 6: the refused rename) |
+| – | 55 | Items VII: auto-arrange, drop cancel, the newcomer's pick-up bit, far and cross-dimension pick-up, equipment briefs to a second client *(recorded, batch 6)* | recorded | GM, 2 clients | 25 | 5 | 2 | continued by 56 and 57 (what no 2016 client path reaches: T29, T30, T31 in 41) |
 <!-- ORDER:end -->
 
-Sessions that fit together (same setup): **I** one client, GM (51 needs a second one for steps 2 and 4): 51, 53, 22, 23, 27, 40, 26, 25, 34, 32 (37, 21, 24
-and 46 are recorded; 53 needs S22 while logged out; 37's steps 3–6 with S10, S11, X6 where `s37` did not reach them, see its result line; 51's step 4
+Sessions that fit together (same setup): **I** one client, GM (51 needs a second one for steps 2 and 4, 56 for the trade of its step 4): 51, 53, 56, 22, 23, 27, 40, 26, 25, 34, 32 (37, 21, 24
+and 46 are recorded, 53 too but for its steps 1, 3, 5 and 7; 53 needs S22 while logged out, 56 S18 for its step 5; 37's steps 3–6 with S10, S11, X6 where `s37` did not reach them, see its result line; 51's step 4
 needs B for a few minutes, step 2 B or `&sethp` for 25 minutes, steps 6–7 S21; about 80 minutes in all).
-**II** two clients: 54 (three, with S23 / S24 / S20), 17, 15, 16, 36, 44, 18, 19, 20, 39 (14 and 45 are recorded).
+**II** two clients: 57, 54 (three, with S23 / S24 / S20), 17, 15, 16, 36, 44, 18, 19, 20, 39 (14, 45 and 55 are recorded).
 **III** content with a longer setup: 28, 35, 29, 31, 30, 33 (38 and 52 are recorded). **IV** tools: 42, 41
-(T15–T28 with the others), 43. **V** DB and table setups under an
+(T15–T31 with the others), 43. **V** DB and table setups under an
 online owner, one short capture per step, the SQL window open next to the client (added by X05): 47, 49.
 **VI** server PC only (added by X05): 48, 50.
 
@@ -2060,6 +2069,10 @@ login plus one crafted packet is enough). One connection per case: several end i
 | pick-up onto a stack over `MaxLot` | X3 | 21 step 12 (recorded, `s21d`) | see the result line of §9.4 (capture-validation §21.3); the paths not tried are the next row |
 | sell / use / merge with a stack over `MaxLot` (added by X05) | X3: 50 in the cell, `MaxLot` 49 | 47 step 5 | `0x3005 {0x385}`; `0x3016 {0x702}`; the 10 onto the 50: exchange `0x342B` (→ `0x342D {0x84F}` on the new table), no `0x3431` |
 | merge onto a full stack (added by X05; the check is in `sp_ItemReloc` @ FUN_00536780, not in Z04 §4.1) | 20 onto 50 of `MaxLot` 50 | 46 step 1 | exchange `0x342B` → `0x342C`, no `0x3431` |
+| pick-up distance 125 units (Z04 §3.3; added by X12) | 120 and 200 units | 41 T29 | 120: picked up; 200: `0x300A {0x344}`, no DB request (the 2016 client itself walks to 70 units first) |
+| arrange wait 5.0 s (Z31 §11.5: `sp_ArrangeInvenDelayCheckTime + 50 < now`; added by X12) | presses 4.5 s and 5.5 s after an accepted one | 56 step 3 | 4.5 s: `0x304B {0x30A9}`; 5.5 s: `0x30A8`; a refused press does not restart the wait |
+| 28 entries per `0x1C0B` (Z18 §2.1; added by X12) | 30 drop items in a newcomer's sight | 57 step 2 | `0x1C0B {28}` (421 bytes) and `0x1C0B {2}` |
+| arrange budget 192 steps (Z31 §11.5, `sp_ArrangeInvenCnt`; added by X12) | a run that needs 233 steps (120 cells, S8) | 41 T31 | exactly 192 relocations, no packet at the stop; the second press does the remaining 41 |
 | split lot (added by X05; the client offers 1 … lot − 1) | 0 and the whole lot | 41 T17 | `0x300E {0x442}`, no DB request |
 | stored lot against the zone's (added by X05) | DB lot 1 lower, then 3 lower, sell 1 (S12) | 47 step 2 | 1 lower: the sale succeeds; 3 lower: `0x3427 {0x38D}` → `0x3005 {object handle}` |
 | soul-stone number and money (added by X05) | limit + 1; 0 cen | 46 step 7, 41 T18 | `0x5005 {0x742}`; `{0x743}`; no DB request |
@@ -2073,11 +2086,11 @@ login plus one crafted packet is enough). One connection per case: several end i
 
 ## 5. What the scenarios do not reach
 
-- **Sections with no opcode (795 of the 2 055; counts of §7 as rebuilt by X09 after batch 5; X07: 793 of 2 042; X05: 796 of 2 058):** data tables, formulas, loaders, internal classes (most of Z09,
+- **Sections with no opcode (797 of the 2 065; counts of §7 as rebuilt by X12 after batch 6; X09: 795 of 2 055; X07: 793 of 2 042; X05: 796 of 2 058):** data tables, formulas, loaders, internal classes (most of Z09,
   Z10, Z12, Z19–Z22, Z24, Z27–Z29, S02). A capture raises them only through an effect: a damage or stat number
   (Z12, Z20, Z21: note the character window before and after each equip in 21 and 22), a drop rate (X1), a
   table value (X1–X7). The rest is second reading, as `confidence.md` §2 says per row.
-- **Link records only (15 sections; 18 before scenario 53 named the logout's save burst):** GameLog and AccountLog records and the dept-16 saves appear in every
+- **Link records only (14 sections; 15 after batch 5, 18 before scenario 53 named the logout's save burst):** GameLog and AccountLog records and the dept-16 saves appear in every
   scenario when the server links are recorded; D05 and D01 §4 are checked against all of them at once.
 - **Opcodes no scenario names** (`X02-scen.py left`): `0x0C1D` / `0x0C1E` / `0x0C20` (Netmarble / Outspark login:
   no first sender in the 2016 client, E4), `0x0820`, `0x0823`–`0x0825`, `0x0832`, `0x0837`–`0x083A` (event and
@@ -2185,6 +2198,9 @@ reached, 183 all captured, 16 link records only; now 2 042, 1 004, 225, 18; 2 no
 Rebuilt by X09 after capture batch 5: ratings as re-run in `confidence.md` §2 (49 documents, 64 knowledge files with
 a medium or low section), scenarios 53–54 and T26–T28 counted, 45, 46 and 52 recorded (X07's build: 2 042 sections,
 1 004 reached, 225 all captured, 18 link records only; now 2 055, 1 010, 233, 15; 2 not reached in both).
+Rebuilt by X12 after capture batch 6: ratings as re-run in `confidence.md` §2 (49 documents, 68 knowledge files with
+a medium or low section), scenarios 55–57, step 7 of 53 and T29–T31 counted, 53 and 55 recorded (X09's build: 2 055
+sections, 1 010 reached, 233 all captured, 15 link records only; now 2 065, 1 012, 240, 14; 2 not reached in both).
 
 <!-- COVER:begin -->
 | Document | Medium / low sections | No opcode | Opcodes all captured | Reached by a scenario | Link records only | Not reached | Scenarios (sections) |
@@ -2194,18 +2210,18 @@ a medium or low section), scenarios 53–54 and T26–T28 counted, 45, 46 and 52
 | W01 | 24 | 2 | 3 | 19 | 0 | 0 | 37 (9), 41 (7), 43 (4), 40 (4), 38 (3) |
 | W02 | 37 | 1 | 0 | 36 | 0 | 0 | 16 (21), 15 (20), 54 (6), 41 (3), 17 (1) |
 | W03 | 54 | 2 | 1 | 51 | 0 | 0 | 18 (48), 19 (20), 37 (19), 43 (2), 41 (1) |
-| W04 | 47 | 1 | 1 | 44 | 0 | 1 | 43 (11), 36 (8), 17 (8), 30 (5), 33 (5) |
+| W04 | 46 | 1 | 1 | 43 | 0 | 1 | 43 (11), 17 (8), 36 (7), 30 (5), 33 (5) |
 | W05 | 23 | 8 | 7 | 8 | 0 | 0 | 30 (2), 40 (2), 41 (2), 43 (2), 19 (1) |
 | W06 | 16 | 5 | 0 | 11 | 0 | 0 | 18 (7), 19 (3), 37 (2), 44 (1), 36 (1) |
 | Z01 | 28 | 8 | 6 | 14 | 0 | 0 | 37 (7), 27 (5), 41 (5), 28 (3), 40 (3) |
-| Z02 | 27 | 3 | 2 | 22 | 0 | 0 | 40 (7), 14 (6), 36 (6), 21 (4), 30 (4) |
+| Z02 | 27 | 3 | 3 | 21 | 0 | 0 | 40 (7), 36 (6), 14 (5), 21 (4), 30 (4) |
 | Z03 | 36 | 17 | 7 | 12 | 0 | 0 | 24 (9), 39 (3), 41 (1), 32 (1), 19 (1) |
 | Z04 | 54 | 5 | 8 | 41 | 0 | 0 | 21 (16), 22 (12), 30 (4), 41 (4), 49 (3) |
 | Z05 | 45 | 6 | 1 | 38 | 0 | 0 | 21 (20), 49 (9), 22 (8), 28 (7), 18 (6) |
 | Z06 | 23 | 2 | 0 | 21 | 0 | 0 | 20 (11), 35 (11), 43 (3), 21 (1) |
 | Z07 | 39 | 5 | 4 | 30 | 0 | 0 | 28 (13), 40 (4), 29 (4), 37 (3), 39 (3) |
 | Z08 | 23 | 2 | 1 | 20 | 0 | 0 | 15 (5), 23 (5), 39 (4), 16 (3), 17 (3) |
-| Z09 | 217 | 112 | 27 | 76 | 2 | 0 | 30 (35), 14 (13), 18 (11), 31 (8), 40 (7) |
+| Z09 | 215 | 111 | 27 | 76 | 1 | 0 | 30 (35), 14 (13), 18 (11), 31 (8), 40 (7) |
 | Z10 | 31 | 29 | 1 | 1 | 0 | 0 | 37 (1) |
 | Z11 | 55 | 22 | 10 | 23 | 0 | 0 | 30 (7), 32 (7), 53 (4), 18 (3), 21 (3) |
 | Z12 | 32 | 15 | 12 | 5 | 0 | 0 | 24 (2), 27 (2), 29 (1), 53 (1) |
@@ -2213,8 +2229,8 @@ a medium or low section), scenarios 53–54 and T26–T28 counted, 45, 46 and 52
 | Z14 | 24 | 7 | 1 | 16 | 0 | 0 | 31 (7), 19 (5), 16 (4), 23 (3), 18 (2) |
 | Z15 | 46 | 16 | 0 | 30 | 0 | 0 | 23 (30), 27 (1), 53 (1), 30 (1) |
 | Z16 | 43 | 6 | 2 | 35 | 0 | 0 | 18 (22), 30 (13), 36 (2), 41 (2), 27 (1) |
-| Z17 | 31 | 18 | 3 | 10 | 0 | 0 | 22 (6), 40 (4), 21 (1), 26 (1), 53 (1) |
-| Z18 | 33 | 15 | 4 | 14 | 0 | 0 | 39 (4), 24 (3), 37 (2), 14 (2), 17 (2) |
+| Z17 | 31 | 18 | 3 | 10 | 0 | 0 | 22 (6), 40 (4), 21 (1), 26 (1), 55 (1) |
+| Z18 | 32 | 15 | 4 | 13 | 0 | 0 | 39 (4), 24 (3), 37 (2), 17 (2), 36 (1) |
 | Z19 | 17 | 17 | 0 | 0 | 0 | 0 |  |
 | Z20 | 20 | 19 | 1 | 0 | 0 | 0 |  |
 | Z21 | 27 | 20 | 4 | 3 | 0 | 0 | 21 (2), 40 (1), 39 (1) |
@@ -2246,7 +2262,7 @@ a medium or low section), scenarios 53–54 and T26–T28 counted, 45, 46 and 52
 | knowledge W05 | 2 | 0 | 0 | 2 | 0 | 0 | 19 (1), 23 (1) |
 | knowledge W06 | 3 | 0 | 0 | 3 | 0 | 0 | 18 (2), 19 (2), 37 (1), 44 (1) |
 | knowledge Z01 | 7 | 4 | 1 | 2 | 0 | 0 | 36 (2), 19 (1), 29 (1), 27 (1), 33 (1) |
-| knowledge Z02 | 3 | 0 | 1 | 2 | 0 | 0 | 26 (1), 28 (1), 14 (1), 21 (1), 36 (1) |
+| knowledge Z02 | 3 | 0 | 1 | 2 | 0 | 0 | 26 (1), 28 (1), 21 (1), 36 (1) |
 | knowledge Z03 | 1 | 0 | 1 | 0 | 0 | 0 |  |
 | knowledge Z04 | 5 | 3 | 0 | 2 | 0 | 0 | 21 (1), 24 (1), 36 (1), 39 (1), 18 (1) |
 | knowledge Z05 | 3 | 0 | 1 | 2 | 0 | 0 | 21 (2), 49 (2), 15 (1), 41 (1), 54 (1) |
@@ -2293,6 +2309,7 @@ a medium or low section), scenarios 53–54 and T26–T28 counted, 45, 46 and 52
 | knowledge P03 | 5 | 1 | 2 | 2 | 0 | 0 | 37 (2) |
 | knowledge P04 | 2 | 1 | 0 | 1 | 0 | 0 | 37 (1) |
 | knowledge P05 | 3 | 0 | 2 | 1 | 0 | 0 | 40 (1) |
+| knowledge P06 | 3 | 1 | 2 | 0 | 0 | 0 |  |
 | knowledge X01 | 4 | 2 | 0 | 2 | 0 | 0 | 43 (2), 44 (2), 23 (1), 30 (1), 53 (1) |
 | knowledge X02 | 4 | 3 | 0 | 1 | 0 | 0 | 14 (1), 15 (1), 17 (1), 18 (1), 19 (1) |
 | knowledge X03 | 2 | 2 | 0 | 0 | 0 | 0 |  |
@@ -2300,9 +2317,12 @@ a medium or low section), scenarios 53–54 and T26–T28 counted, 45, 46 and 52
 | knowledge X05 | 7 | 1 | 0 | 6 | 0 | 0 | 21 (4), 39 (4), 41 (4), 14 (4), 27 (3) |
 | knowledge X06 | 4 | 1 | 2 | 1 | 0 | 0 | 24 (1), 41 (1) |
 | knowledge X07 | 4 | 0 | 0 | 4 | 0 | 0 | 24 (4), 41 (4), 34 (2), 51 (2), 29 (1) |
+| knowledge X08 | 4 | 1 | 1 | 2 | 0 | 0 | 14 (2), 41 (2), 45 (2), 54 (2) |
 | knowledge X09 | 5 | 1 | 0 | 4 | 0 | 0 | 41 (4), 14 (3), 21 (3), 45 (3), 46 (3) |
+| knowledge X10 | 3 | 1 | 2 | 0 | 0 | 0 |  |
+| knowledge X12 | 4 | 0 | 1 | 3 | 0 | 0 | 21 (3), 41 (2), 46 (2), 49 (2), 53 (2) |
 | knowledge K01 | 15 | 8 | 7 | 0 | 0 | 0 |  |
-| **Total** | 2055 | 795 | 233 | 1010 | 15 | 2 | |
+| **Total** | 2065 | 797 | 240 | 1012 | 14 | 2 | |
 <!-- COVER:end -->
 
 ## 8. Database setups (S1–S24)

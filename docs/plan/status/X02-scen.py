@@ -118,7 +118,9 @@ SCEN = {
          + R(0x4811, 0x4814) + O(0x0c1a, 0x0c17, 0x105c, 0x105f, 0x1061, 0x1062, 0x1067, 0x10d1, 0x10d2)
          + R(0x243e, 0x243f)
          # T26-T28 (X09)
-         + R(0x3059, 0x305a) + R(0x2020, 0x2021) + R(0x300b, 0x300c) + R(0x3428, 0x3429) + O(0x3001)),
+         + R(0x3059, 0x305a) + R(0x2020, 0x2021) + R(0x300b, 0x300c) + R(0x3428, 0x3429) + O(0x3001)
+         # T29-T31 (X12): far pick-up 0x344, the arrange refusals and the 192-step budget
+         + R(0x3009, 0x300a) + R(0x341c, 0x341d) + R(0x304a, 0x304b) + R(0x342b, 0x342c) + R(0x3431, 0x3432)),
     42: ('Races: drop menu, two money pick-ups, link with a dead WM session', 10, '2 clients',
          R(0x3416, 0x341b) + R(0x3438, 0x343a) + O(0x180d, 0x180e)),
     43: ('OPTool listener (test tool)', 15, 'test tool',
@@ -155,16 +157,34 @@ SCEN = {
          R(0x300b, 0x300c) + R(0x3428, 0x3429) + O(0x3001, 0x3c08, 0x3444, 0x1071, 0x0c18, 0x0c31, 0x0410)
          + R(0x4001, 0x4035)
          # steps 5-6 (X09 review): 0x366C with a stack, 0x5005 {0x741} with a second purchase in flight
-         + O(0x3059, 0x305a, 0x305c, 0x305d, 0x3422, 0x3423, 0x5001, 0x5003, 0x5005, 0x3441, 0x3442)),
+         + O(0x3059, 0x305a, 0x305c, 0x305d, 0x3422, 0x3423, 0x5001, 0x5003, 0x5005, 0x3441, 0x3442)
+         # step 7 (X12): which client window sends 0x200B
+         + O(0x200b)),
     54: ('Shared names, the emote keys and a refused rename: what `s45` / `s52` left open', 15,
          'GM, 3 clients, DB setups S23, S24, S20',
          R(0x2020, 0x2023) + O(0x1c06) + R(0x200c, 0x200f) + O(0x3802, 0x3803, 0x3805, 0x3807, 0x0c1a, 0x0c17,
                                                                0x1068, 0x2011) + R(0x140f, 0x1412)),
+    # 55: added for pinata's milestone 3 capture checkpoint, recorded in batch 6 (s53); in this table since X12
+    55: ('Items VII: auto-arrange, drop cancel, the newcomer\'s pick-up bit, far and cross-dimension pick-up, '
+         'equipment briefs to a second client', 25, 'GM, 2 clients',
+         R(0x304a, 0x304b) + R(0x342b, 0x342f) + R(0x3428, 0x3429) + O(0x3007, 0x3008, 0x3c01, 0x3c02, 0x3025)
+         + R(0x1c0a, 0x1c0b) + R(0x3009, 0x300a) + R(0x300f, 0x3013) + R(0x3410, 0x3411) + R(0x1c02, 0x1c05)
+         + O(0x1c07, 0x0c17, 0x0c1a, 0x1805)),
+    # 56-57: added by X12 after capture batch 6 (what s53 left open)
+    56: ('Items VIII: auto-arrange II: the sort key below the `ItemSort` row, merges, the refusals, the wait, a DB '
+         'failure inside a run', 30, 'GM, 2 clients for step 4 (trade), DB setup S18 for step 5',
+         R(0x304a, 0x304b) + R(0x342b, 0x342f) + R(0x3431, 0x3432) + R(0x3428, 0x342a) + R(0x300b, 0x300c)
+         + O(0x3001, 0x3007, 0x3c01, 0x3c02, 0x3025, 0x3416, 0x0456)),
+    57: ('Second client in sight III: several drop items in a newcomer\'s burst, the stored pick-up bit after the '
+         'owner time, briefs of a costume and of upgraded equipment, the text of the `0x685` kick', 20,
+         'GM, 2 clients',
+         R(0x1c0a, 0x1c0b) + R(0x3009, 0x300a) + R(0x1c02, 0x1c05) + O(0x1c07, 0x0c17, 0x0c1a, 0x1805, 0x1809)
+         + R(0x3410, 0x3411) + O(0x3011)),
 }
 
 # Recorded scenarios (capture batch): their row counts what the opcode set still leaves uncaptured.
 RECORDED = {14: 'batch 3', 21: 'batch 3', 37: 'batches 3 and 4', 24: 'batch 4', 38: 'batch 4', 45: 'batch 5',
-            46: 'batch 5', 52: 'batch 5'}
+            46: 'batch 5', 52: 'batch 5', 53: 'batch 6', 55: 'batch 6'}
 
 # Not a scenario of its own: records that every scenario produces on the server links (README §3.13, §3.15).
 LINKS = D(1, 50, 16)
@@ -234,8 +254,10 @@ PRIORITY = [
         (51, 'the skill paths the client reached only with one learned step: empower wrap, toggle steps, skill-save columns'),
     ]),
     ('early: core gameplay', [
-        (53, 'closes what 46 left open: a stack that may not move back (`0x24A`, `0x20A`, `irm_Move`) and the logout saves'),
-        (39, 'party / PK death and exp loss are not captured at all; not captured in batch 5 either'),
+        (53, 'its steps 1 (`0x24A`: `s53` got `0x246`), 3 (several empty cells), 5 (`0x366C`) and 7 (which window sends `0x200B`) are not yet run as written; `s53` confirmed `0x20A`, the move and the logout'),
+        (56, 'closes what 55 left open of the auto-arrange: the key below the `ItemSort` row, merges, the refusals, the wait, a DB failure'),
+        (57, 'closes what 55 left open in sight: `0x1C0B` with several entries, `0x1C02` and upgraded briefs, the client\'s text for the `0x685` kick'),
+        (39, 'party / PK death and exp loss are not captured at all; not captured in batches 5 and 6 either'),
         (54, 'closes what 45 / 52 left open: the emote pause key, lookups by a shared name, the refused rename'),
         (36, 'cheap, high reach; settles the option-save tail of `0x7037`'),
         (23, 'the quest engine has no capture-confirmed section'),
@@ -281,6 +303,7 @@ PRIORITY = [
         (46, 'continued by 53 (refusals the client pre-empted: T26 in 41, T18 for the soul stones)'),
         (45, 'continued by 54 (the emote keys; `0x2020 {6}`: T27 in 41)'),
         (52, 'continued by 54 (step 6: the refused rename)'),
+        (55, 'continued by 56 and 57 (what no 2016 client path reaches: T29, T30, T31 in 41)'),
     ]),
 ]
 

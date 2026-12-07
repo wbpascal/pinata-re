@@ -147,9 +147,9 @@ absence means "not re-read by anyone", not "confirmed": P02 lists what the captu
 
 ## 2. Ratings per document
 
-State: re-run after capture batch 6 (X12 part 3). 49 pseudocode documents (2 249 headings: 153 high, 1 565
-medium, 205 low, 326 not rated) and 69 knowledge files (361 headings: 13 high, 266 medium, 28 low, 54 not rated; rated
-for the first time: `P06.md`, `X08.md`, `X10.md` and `X12.md` §1–§3); 137 hand rows (130 + 7 of X12; 5 older rows
+State: re-run after capture batch 6 (X12 parts 3 and 4). 49 pseudocode documents (2 249 headings: 153 high, 1 565
+medium, 205 low, 326 not rated) and 69 knowledge files (364 headings: 13 high, 267 medium, 28 low, 56 not rated; rated
+for the first time: `P06.md`, `X08.md`, `X10.md` and `X12.md`); 137 hand rows (130 + 7 of X12; 5 older rows
 rewritten, among them W04 §17.2, now high). Hand passes: Login, WM, the
 shared library and the DB servers (X02 part 2), the zone documents and the knowledge files (part 3), 4 rows set by
 the re-check of §3.2 (part 4: `Z01.md` §3 → high, §4 and §6 low → medium, `Z03.md` §2 stays medium), the passes
@@ -630,9 +630,9 @@ Knowledge files (`docs/knowledge/`):
 | `X08.md` | X08 | 6 | 0 | 4 | 0 | 2 | 0 |
 | `X09.md` | X09 | 7 | 0 | 5 | 0 | 2 | 0 |
 | `X10.md` | X10 | 5 | 0 | 3 | 0 | 2 | 0 |
-| `X12.md` | X12 | 3 | 0 | 3 | 0 | 0 | 0 |
+| `X12.md` | X12 | 6 | 0 | 4 | 0 | 2 | 0 |
 | `K01.md` | K01 | 19 | 0 | 15 | 0 | 4 | 0 |
-| **total** | | 361 | 13 | 266 | 28 | 54 | 10 |
+| **total** | | 364 | 13 | 267 | 28 | 56 | 10 |
 
 ### 2.4 L00: `login-server.md`
 
@@ -3809,6 +3809,9 @@ Knowledge files (`docs/knowledge/`):
 | 1. Batch 6: result lines, corrected notes, scenario texts | medium | cap 14/14 | capture (class U) |
 | 2. What batch 6 left open → scenario | medium | cap 19/22; weak inf1 | capture 0x5005 |
 | 3. Ratings after batch 6 | medium | cap 6/9; weak inf1 | capture 0x1829, 0x5005 |
+| 4. Order of work and reach after batch 6 (`capture-scenarios.md… | medium | cap 39/40 | capture (class U) |
+| 5. Left open, uncertain | – | open points / boundary list, no claim to rate |  |
+| 6. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
 ### 2.121 K01 knowledge: `docs/knowledge/K01.md`
 
