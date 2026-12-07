@@ -22,6 +22,13 @@ Evidence levels as in `AGENTS.md`: plain = read in the 2016 code (2016 server PD
 > *(captured)* evidence in §6 (register now written by `docs/plan/status/X08-register.py`, which wraps X06's), captured
 > flows in §3 (stacking and buy-back, a bystander's view, whisper fail and spam filter, `&kickout` on one and two zones)
 > and the corrected rename onto a taken name and SHN refusal; counts and left-out rows in `docs/knowledge/X08.md`.
+> Brought up to date by X11 (`docs/plan/status/X11.md`) with P02's capture batch 6 (`s53`; capture-validation
+> §29–§31): the 2 corrections of §13 rows "→ X11" in §5 (4 rows: `0x9857` and its endless repeat, the marked position
+> in `0x1809` and the `0x685` kick, the auto-arrange run → Z31 §11.5), P02-B45 / B46, C01-B12's extension (§5.9) and
+> *(captured)* evidence in §6 (register now written by `docs/plan/status/X11-register.py`, which wraps X08's), captured
+> flows in §3 (KQ items at the map login, storage refusals and `irm_Move`, the auto-arrange run, a cancelled drop,
+> `&linkto` onto blocked ground, drop items in sight and across dimensions, equipment briefs, both quit orders); counts
+> and left-out rows in `docs/knowledge/X11.md`.
 
 ## 1. Reading guide
 
@@ -90,7 +97,7 @@ reference `<doc> §n` in this file and in the item files means that numbered sec
 ### 1.3 By feature
 
 The full message paths are the sequence index (§3; the captured one-zone flows of sight and GM visibility are §3.31,
-those of skills, stat points, abnormal states and death §3.32, both with a bystander's view since batch 5); this table only says which documents a feature touches.
+those of skills, stat points, abnormal states and death §3.32, both with a bystander's view since batch 5; batch 6 added drop items, dimensions and equipment briefs to §3.31 and the auto-arrange run to §3.14); this table only says which documents a feature touches.
 
 | Feature | Client-facing | Other processes |
 |---|---|---|
@@ -444,8 +451,8 @@ with StoreType 4, `zs_disconnect` FUN_005abb60 closes the state-3 session with 7
 `0x0C31` when `0x1071`'s `sp_Schedule_Logout` fires 13 s after `0x1071` (≈ 3 s after the quit): four saves
 ((original bug) P02-B35; W05-B25 Extended). The Kickout timer of (e) is not armed, because the `0x1071` work is already queued.
 Both orders again in one capture *(captured, capture-validation §31.7)*: `0x0C33` → `0x0C34` and `0x0C18 {0}` to WM and
-zone 10.04–10.06 s after the `0x1071`; one player as **(2)**: StoreType 4, 7, 4 within 26 ms, 4 again 1.8 s later (the
-`0x0C16` of the account's next token login, (f)), then 9 + `0x0C31` 12.95 s after the `0x1071`; the other as **(1)**:
+zone 10.04–10.06 s after the `0x1071`; one player as **(2)**: StoreType 4, 7, 4 within 26 ms, 4 again 1.8 s later (at the
+account's next one-time-token login; which of its `0x0C16` / `0x0C19` reached `so_banning` is not in §31.7 *(inferred from P02-B35)*, (f)), then 9 + `0x0C31` 12.95 s after the `0x1071`; the other as **(1)**:
 one save StoreType 9 + `0x0C31` 6 ms after its `0x0C18`. The zone's `NormalLogOutLog` has `sp_NC_USER_NORMALLOGOUT_CMD`
 only for the second. The option saves of step 1b get `0x7050` with a stale `nCharNo` here too ((original bug) D04-B13).
 
@@ -1478,7 +1485,7 @@ P07 (the protocol README) are left out; the list with reasons is in `docs/knowle
 | Z31 §4.8 (`dmc_CanMenuOpen`: "false if any open menu bit b has `dmc_Table[b][m] ≠ 0`"; fixed in place by Z31, listed for older copies) | the table marks exclusions | the table marks pairs that may be open together: false if an open bit b has `dmc_Table[b][m] == 0`; menus 0 shop, 1 storage, 2 trade / booth, 6 upgrade exclude each other | Z31 §0 (Z31 §9.4) |
 | Z04-items §2.1 (`npc.nrb_ItemBuyCoin(vt 0x18)`) | name | `NPCRole_Merchant::nrb_ItemBuyGBCoin` FUN_004c7490 *(pdb2016)*: `ItemInfo.BuyGBCoin`; every merchant price slot is a plain `ItemInfo` column | Z31 §0 (Z31 §9.1); Z32 knowledge "Corrections" (Z32 §5.4) |
 | Z04-items §12.6 (0x3048 codes) | Fear or captivated 0x2885 / 0x2886 "inferred from the code order"; cancel item missing / unknown / lot < 1 → 0x288b; 0x288c, 0x288e / 0x288f inferred | read in the code: 0x2885 = Fear (`smo_Flag.InFear`), 0x2886 = captivated (`smo_IsCaptivate` vt 0xf20); a missing cancel-item cell is **0x2889** (0x288b only for an unknown id / no row / no attribute / lot < 1); 0x288c = row not `PutOnBelonged`, 0x288e = `ItemFunc ≠ ITEMFUNC_PUTON_CLEAR`, 0x288f = grades differ. The client has no text for 0x2883 / 0x2886 / 0x2888 / 0x2889 and shows "The item level is different" for 0x2887 (menu open) (Z31-B27) | Z31 §0 (Z31 §11.4) |
-| Z04-items §12.5 / §14 ("relocation DB requests, a limited number per step (p+0x2ab18 / counter, inferred)"; "scheduling … not traced") | several moves per step | `sp_ArrangeInvenCnt` (+0x2ab18) is a 192-step budget. Each step (`so_ply_ArrangeInven` FUN_00563500) does one selection-sort pass on a 64-bit key (sort order, grade, higher DemandLv, item id) and issues **one** `sp_ItemReloc`; the next step runs from the Item DB RELOC / EXCHANGE / MERGE / SPLIT_N_MERGE success answers. A DB failure, a locked cell (0x30ab) or a sorted inventory ends the run. Confirmed on the wire: five steps (merge, two exchanges, two moves), each request 3–13 ms after the previous answer, lock indexes 68–72, 89 ms in all; the order follows `ItemSortOrder`; an already sorted inventory gets `0x304B {0x30A8}` alone *(captured)* | Z31 §0 (Z31 §11.5); capture-validation §30.2 (added by X11) |
+| Z04-items §12.5 / §14 (`0x304A` auto-arrange: "relocation DB requests, a limited number per step (p+0x2ab18 / counter, inferred)"; "scheduling … not traced") | several moves per step | `sp_ArrangeInvenCnt` (+0x2ab18) is a 192-step budget. Each step (`so_ply_ArrangeInven` FUN_00563500) does one selection-sort pass on a 64-bit key (sort order, grade, higher DemandLv, item id) and issues **one** `sp_ItemReloc`; the next step runs from the Item DB RELOC / EXCHANGE / MERGE / SPLIT_N_MERGE success answers. A DB failure, a locked cell (0x30ab) or a sorted inventory ends the run. Confirmed on the wire: five steps (merge, two exchanges, two moves), each request 3–13 ms after the previous answer, lock indexes 68–72, 89 ms in all; the order follows `ItemSortOrder`; an already sorted inventory gets `0x304B {0x30A8}` alone *(captured)* | Z31 §0 (Z31 §11.5); capture-validation §30.2 (added by X11) |
 | Z06-economy §5 (gamble, 0xBCDD and the slot-machine config) | `0xBCDD` layout, "config DAT_14d712cc", `GBSMNPC`, 0xBCD4 / 0xBCD0 as written there | `0xBCDD` is `{ Name5 charid, u64 price }` (0x1C); the "config DAT_14d712cc" values are `GBTaxRate` row 26; `GBSMNPC` is `{ MobInx, GBSMBet }`; the 0xBCD4 answer keeps STOPPING; 0xBCD0 uses vt 0xec | Z32 knowledge "Corrections" (Z32 §4.11) |
 | Z04-items §6.3 table (UseItemGBCoin "(0059aab0/0059bf00 coin) … direct") | coin cards listed, path not followed | coin cards: 0x3015 → `UseEffect::UseItemGBCoin` → `sp_Gamble_UseCoinItem` FUN_006174e0 → GameDB 0xBC19; the answer 0xBC1A is Z06 §4.2 (addition) | Z32 knowledge "Corrections" (Z32 §5.4) |
 | Z11 §3.4 (`&godofslotmachine`) | the symbol rule "values > 8 → 0" | incomplete: the compare is signed, so a character below `'0'` or a byte ≥ 0x80 is stored as a cell 0xD0…0xFF and later indexes `sma_GroupForCard` out of bounds (Z32-B28) | Z32 knowledge "Corrections" (Z32 §4.2) |
@@ -2944,7 +2951,7 @@ gaps that cut across items, §7.3 each document's own list, §7.4 what the X01 s
 
 ### 7.1 Open work items
 
-State from `docs/plan/status/<ID>.md` when X08's sweep ran (part 4, 2026-11-21; X08's row updated at its review, part 5; the P06, X09 and X10 rows by X10's sweep, part 2, 2026-11-21); every other item is done (X03 too).
+State from `docs/plan/status/<ID>.md` when X08's sweep ran (part 4, 2026-11-21; X08's row updated at its review, part 5; the P06, X09 and X10 rows by X10's sweep, part 2, 2026-11-21; the X11, X12 and P07 rows by X11's sweep, part 4, 2026-12-07); every other item is done (X03 too).
 
 | Item | State | What it will change |
 |---|---|---|
@@ -2958,6 +2965,9 @@ State from `docs/plan/status/<ID>.md` when X08's sweep ran (part 4, 2026-11-21; 
 | [X08](../plan/items/X08.md) | done (review: 9 findings fixed) | done in this file: §5 rows for P02's batch 5 (8 + a §5.1 row for the protocol README's §2.6), P02-B41 … B44, P02-B33's extension and batch-5 evidence in §6, §3 captured flows (stacking and buy-back, a bystander's view, whisper fail, spam filter, `&kickout`) and the rename / SHN-refusal corrections; counts and left-out rows in `docs/knowledge/X08.md` |
 | [X09](../plan/items/X09.md) | done | X02's re-run after capture batch 5: the 3 batch-5 §13 rows about scenarios 45 / 46 / 52, their result lines, scenario 39 (notes without a capture), scenarios for the paths batch 5 did not reach, the ratings in `docs/review/confidence.md` |
 | [X10](../plan/items/X10.md) | done (review: 5 findings fixed) | done in this file: the Z01 §3.2 broadcast-reach row at the end of §5.4 (only `so_AllOfRange` applies `MapInfo.Sight`; `so_AllInMap` reaches the whole map instance on the layer) and the §5 "Added by X10" note; the list of changes in `docs/knowledge/X10.md` |
+| [X11](../plan/items/X11.md) | parts 1–4 of 5 done (review open) | done in this file: §5 rows for P02's batch 6 (W03 §6.4 / D04 §9.1 `0x9857`, Z01 §7.1 `0x1809` / `0x685`, Z04 §12.5 and Z27 §7.2 → Z31 §11.5), P02-B45 / B46, C01-B12's second `0x3025` sender and batch-6 evidence in §6, §3 captured flows (KQ items at the map login, storage refusals and `irm_Move`, auto-arrange, drop cancel, `&linkto` marking and kick, `0x1C0B`, drop / vanish, dimensions, equipment briefs, both quit orders); counts and left-out rows in `docs/knowledge/X11.md` |
+| [X12](../plan/items/X12.md) | not started (no status file) | X02's re-run after capture batch 6: the 3 batch-6 §13 rows about scenarios 53 / 55 in `docs/plan/capture-scenarios.md`, their result lines, scenarios for the paths batch 6 did not reach (capture-validation §14 "Batch 6" bullets), the ratings in `docs/review/confidence.md` |
+| [P07](../plan/items/P07.md) | not started (no status file) | the protocol README against capture batch 6: §2.3's `0x1809 {mapIndex, x, y}` (the marked position; `0x0C1A` → `0x0C17 {0x685}` with no free cell within 400 units, capture-validation §31.2), `0x0845` after each map login of an account with a spam-filter row (§29.6), the drop items of a map entry as `0x1C0B` (§31.3), the KQ items destroyed after `0x1803` (§29.2), `0x3025 {0x1829}` for a cancelled drop (§30.4); README §3.10 / §3.11 / §3.14 / §3.28 / §3.31 here already carry them *(captured)* |
 
 Done since the X01 sweep: X01 part 9 (review), [X02](../plan/items/X02.md) (`docs/review/confidence.md`,
 `docs/plan/capture-scenarios.md`, corrections in §5) and its follow-ups [Z31](../plan/items/Z31.md),
@@ -2971,10 +2981,12 @@ Done since the X01 sweep: X01 part 9 (review), [X02](../plan/items/X02.md) (`doc
   them). Every gameplay feature (combat, items and ITEMDB, trade and booths, party, raid, guild, academy, tournament,
   quests, KQ, instances, mini-house, wedding, GM commands, the DB answers) is read in code only, and so are the effects
   of almost all bugs in §6 (`code; effect *(inferred)*`). X02 turned them into scenarios 14–44 with predicted packets
-  (`docs/plan/capture-scenarios.md`); X05 re-rated them after batch 3, X07 after batch 4, X09 does so after batch 5.
-  Since X01, P02's batches 2–5 captured some of them too (the server links, items I–IV, combat and death, sight and GM
+  (`docs/plan/capture-scenarios.md`); X05 re-rated them after batch 3, X07 after batch 4, X09 after batch 5; X12 does so after batch 6.
+  Since X01, P02's batches 2–6 captured some of them too (the server links, items I–VI with the auto-arrange run, combat and death, sight and GM
   visibility with a bystander, create / rename refusals and a rename onto a taken name, session loss and zone kills,
-  skills, stat points, reset items, abnormal states, revive by skill, `&kickout`, the SHN refusal: §3.14, §3.28,
+  skills, stat points, reset items, abnormal states, revive by skill, `&kickout`, the SHN refusal, `&linkto` onto blocked
+  ground, drop items and equipment briefs beside a second player and across dimensions, the weekly academy balance of a
+  world without an academy: §3.14, §3.20, §3.28,
   §3.31, §3.32 and the *(captured)* rows of §3.7–§3.16); party, raid, guild, trade, booths, quests, KQ, instances,
   death penalty and PK (scenario 39 has no capture yet) and most failure paths are still read in code only
   (capture-validation §14, §15).
@@ -3061,8 +3073,8 @@ item's code are counted where they are owned.
 | knowledge C01 §6 | heuristic `fields` in `client-handlers.json`; 108 game-scene handlers with no payload read; `0x7c07`, `0x9010`, `0x103c`, `0x1047`, `0x1049`, `0x10de` by shape only; which send of the WM function carries `0x083a`; which ITasks exist at a given moment (e.g. `0x740a` outside a guild UI) | Z07 (blob layouts), §6.2.2 here (`0x083A` counted as dropped) |
 | knowledge C02 §10 | every `pdb2017` name / layout not confirmed in 2016 code by design; variable-array count fields guessed; `PROTO_ITEMPACKET_TOTAL` element tails; 47 `struct_alias` layouts *(inferred)*; ported 2017 client names keep 2017 semantics; 70 size differences listed only; kept 2016 names of `0xbc0d` / `0x34cf` | S01 (2016 PDB layouts, `pdb2016-layouts.json`), the per-item annotations |
 | knowledge S01 §8 | GamigoZR line order (owner Z10); patch intents Z3 (above, Z04 row), Z4, W8, W11 *(inferred)*; `CSQLP*` struct sizes from the Account build, unconfirmed for the Character build (D02–D04, D06, D07 cite them); "405 opcodes 2017-only are unused" *(inferred)* from absence (GameLog / Character have no PDB); `Flat.full` forward-reference limit; 0x182A struct | D02–D07 (per-handler Character reads), Z10 §10 (GamigoZR still open), §7.4 here (size flags) |
-| capture-validation §14 (P02; §10 when X01 ran) | 0x0849 / 0x080E clock offset; 0x7C07 74 ms delay after 0x7C06 (WM send path); which `World::LoadMap` heartbeats fire; world name "Enid" in the scenario notes; the batch-3 inferences (cause of P02-B22, why the first WM start of `s37` stopped, the S16 cen refund); everything still not captured after batch 3 (party / PvP / guild-war deaths, skill failure, trade, booths, party, guild, KQ joins, most failure paths); the per-minute phase is settled (§7.5.3); batch 4 (§14 "Batch 4" bullets): a second `0x1001` with the stale "RouT" copy, the 2016 `p_Char_Rename`, `0x0C1A` with a real `usrregnum`, empower with two learned steps (Z23-B8), the refusals the client pre-empted (`0x4814`, `0x105F` / `0x1065`, `0x9009` / `0x900A`), a toggle past its icon timer (P02-B39), the skill-save columns against the DB, which WM handler refreshes the `0x1037` copy (P02-B36), Revive [01]'s `0x2452` without a target, a toggle with a lower learned step (Z23-B1), the assist's missing `0x243E`, who sends the `0x240E` after `&sethp`, why B's quit took the kick path (§25.9), whether the zone notices a reset client socket before the WM's `0x0C19`, two consecutive auto-saves, why the 120-s / 64-s restarts were slow; batch 5 (§14 "Batch 5" bullets): the zone's `0x366C` / `0x5005` / `0x3443` refusals the 2016 client pre-empts, `irm_Exchange`'s `0x24a` alternative and the `irm_Move` / `0x20a` branch (§26.2), `0x2022` / `0x2023` (emote stop, key function 0x6F), `0x2020 {6}`, the client's repurchase price offset and soul-stone dialog bits, the Sit slot's row, emotion state 4 and how A saw B stand without a packet, the packet that empties the "%s is banned" name (P02-B41, *(inferred)*), whether the 2016 DB had a unique `tCharacter.sID` index (P02-B42), lookups by a name two characters share, the header values behind P02-B43, the zone-log stamps lagging the wire, the `s46` logout, scenario 39 (not captured) | X05 (done: capture scenarios after batch 3); X07 (done: batch 4); X09 (done: batch-5 rows, capture-validation §15 "paths batch 5 did not reach"); X02 (§7.1) when X01 ran |
-| `confidence.md` §6 (X02) | ratings computed from recorded evidence; "superseded" verdicts not re-verified; latent bugs, scenario predictions and set-up SQL never run | X05 (done: re-run after batch 3); X07 (done: re-run after batch 4); X09 (re-run after batch 5) |
+| capture-validation §14 (P02; §10 when X01 ran) | 0x0849 / 0x080E clock offset; 0x7C07 74 ms delay after 0x7C06 (WM send path); which `World::LoadMap` heartbeats fire; world name "Enid" in the scenario notes; the batch-3 inferences (cause of P02-B22, why the first WM start of `s37` stopped, the S16 cen refund); everything still not captured after batch 3 (party / PvP / guild-war deaths, skill failure, trade, booths, party, guild, KQ joins, most failure paths); the per-minute phase is settled (§7.5.3); batch 4 (§14 "Batch 4" bullets): a second `0x1001` with the stale "RouT" copy, the 2016 `p_Char_Rename`, `0x0C1A` with a real `usrregnum`, empower with two learned steps (Z23-B8), the refusals the client pre-empted (`0x4814`, `0x105F` / `0x1065`, `0x9009` / `0x900A`), a toggle past its icon timer (P02-B39), the skill-save columns against the DB, which WM handler refreshes the `0x1037` copy (P02-B36), Revive [01]'s `0x2452` without a target, a toggle with a lower learned step (Z23-B1), the assist's missing `0x243E`, who sends the `0x240E` after `&sethp`, why B's quit took the kick path (§25.9), whether the zone notices a reset client socket before the WM's `0x0C19`, two consecutive auto-saves, why the 120-s / 64-s restarts were slow; batch 5 (§14 "Batch 5" bullets): the zone's `0x366C` / `0x5005` / `0x3443` refusals the 2016 client pre-empts, `irm_Exchange`'s `0x24a` alternative and the `irm_Move` / `0x20a` branch (§26.2), `0x2022` / `0x2023` (emote stop, key function 0x6F), `0x2020 {6}`, the client's repurchase price offset and soul-stone dialog bits, the Sit slot's row, emotion state 4 and how A saw B stand without a packet, the packet that empties the "%s is banned" name (P02-B41, *(inferred)*), whether the 2016 DB had a unique `tCharacter.sID` index (P02-B42), lookups by a name two characters share, the header values behind P02-B43, the zone-log stamps lagging the wire, the `s46` logout, scenario 39 (not captured); batch 6 (§14 "Batch 6" bullets): which client window sent the lone `0x200B` that closed the storage (§29.3), `0x300C {0x24A}`, `0x305A {0x366C}` and `0x5005 {0x741}` (predicted by scenario 53, not reached), `irm_Move`'s order among several empty cells, where the WM's first balance deadline comes from in a world without a `tGuildAcademyRanking` row, the 2016 body of `usp_GuildAcademy_setRanking` *(db-backup)*, `0x9858 {0x18B0}`, the arrange key below `ItemSortOrder`, a merge over `MaxLot`, three or more part stacks, a locked cell (`0x30AB`), the 192-step budget, a DB failure inside a run, `0x30AA` / `0x30AC`, the 5-s wait bracketed only by 0.4 s and 11.8 s, whether a cancelled drop menu consumes a lock index *(inferred)*, `0x300A {0x344}`, a newcomer's `0x1C0B` after the owner time or with several drop items (more than 28), the 6.25-unit block cell *(inferred)*, what the client shows for `0x0C17 {0x685}`, `0x1C02`, an upgraded weapon or a costume in the briefs | X05 (done: capture scenarios after batch 3); X07 (done: batch 4); X09 (done: batch-5 rows, capture-validation §15 "paths batch 5 did not reach"); X12 (not started: batch-6 rows, §15 "paths batch 6 did not reach"); X02 (§7.1) when X01 ran |
+| `confidence.md` §6 (X02) | ratings computed from recorded evidence; "superseded" verdicts not re-verified; latent bugs, scenario predictions and set-up SQL never run | X05 (done: re-run after batch 3); X07 (done: re-run after batch 4); X09 (done: re-run after batch 5); X12 (not started: re-run after batch 6) |
 | knowledge K01 §9 | `MHBasic<n>` string construction *(inferred)*; whether the client sees `MHBasic<n>`; 12-zone ring vs single-digit `MHBasic` suffix for zones 10–11; `WORLD_NAME` third field use | – |
 
 ### 7.4 Settled or added by the X01 sweep
@@ -3129,8 +3141,15 @@ About this file itself (the open points of the specification are §7):
   batch 5: the Evidence of P02-B41 … B44 (capture-validation §26–§28; P02-B44 stays `code`, found in the batch-5 review
   of §26.3), the batch-5 §s of P02-B33 (§28.2), P02-B35 (§28.1 / §28.4) and P02-B36 (§27.8) that X06's fixed Evidence
   hid (X04's reader joins the other ten second-table rows itself), the §5.9 mark of P02-B33 (Extended: the second
-  `0x1001` of the session) and the cross notes P02-B41 ↔ Z11-B6 and P02-B43 → W05-B6 / Z24-B17. Run X08's script, not
-  an older wrapper, to regenerate §6.1.
+  `0x1001` of the session) and the cross notes P02-B41 ↔ Z11-B6 and P02-B43 → W05-B6 / Z24-B17. Since X11 run X11's
+  script (next bullet), not this one, to regenerate §6.1.
+- **Register since X11.** `docs/plan/status/X11-register.py` runs X08's wrapper and post-processes its rows for P02's
+  batch 6: the Evidence of P02-B45 (*(captured)* §29.6; the repeat also in the server logs, the procedure body
+  *(db-backup)*) and P02-B46 (§29.6), the batch-6 §s of P02-B35 (§31.7), P02-B36 (§31.2 / §31.7) and D04-B13 (§31.7)
+  that the earlier wrappers' fixed Evidence hid (X04's reader joins the other eight second-table entries itself:
+  P02-B30, D03-B11, P02-B16, Z31-B29, Z18-B16, P02-B27, Z05-B2, Z18-B10) and the cross notes P02-B45 ↔ P02-B46 and
+  P02-B46 ↔ P02-B2. C01-B12 is a hand-written row of §6.2.2, extended by hand (the drop-menu cancel as second `0x3025`
+  sender, §30.4; §5.9). Run X11's script (`write`; idempotent), not an older wrapper, to regenerate §6.1.
 - **The X04 update (2026-11-16) copies P02, it does not re-read code.** Its §5 rows restate capture-validation §13
   (status "→ X01" / "→ X04") with the `@ FUN_…` of `docs/knowledge/P02.md` "Corrections"; its §3 rows restate §11; its
   register evidence is §12. Every §13 row of batches 1–3 is either in §5 or listed with its reason in
@@ -3146,6 +3165,13 @@ About this file itself (the open points of the specification are §7):
   `handlers.json`, not from reading the functions. Where an older row and an X08 row disagree (a rename onto a taken
   name refused by the CharDB, the SHN refusal's log line, `&mb`'s wall text), the X08 row (captured) wins; the older
   rows stay, superseded by §5.
+- **The X11 update (2026-12-07) copies P02 batch 6, it does not re-read code.** Its §5 rows restate the 2 §13 rows
+  "→ X11" and the Z04 §12.5 row ("superseded by Z31 §11.5") with the `@ FUN_…` of `docs/knowledge/P02.md`
+  "Corrections" (batch 6); its §3 marks restate §11's 16 batch-6 rows and §29–§31; its register evidence is §12.
+  Handler addresses in the new §3 rows come from P02's rows and `handlers.json`, not from reading the functions; the
+  body of `usp_GuildAcademy_setRanking` is *(db-backup)*. Where an older row and an X11 row disagree (the `0x9857`
+  retry "until `0x9858`", the link coordinates in `0x1809`, where the arrange run is documented), the X11 row
+  (captured) wins; the older rows stay, superseded by §5.
 - **`docs/plan/progress.md` item marks.** `coverage.py --overview` counts an item as done when any of its status
   file's first eight lines contains the word "done", so an item in progress whose State line reads
   `part <n> of <m> done` shows ✓ (X03 itself while parts 6–7 ran). §7.1 reads the State line instead.
@@ -3157,7 +3183,7 @@ shows no uncovered handler or function in any server (§7). What X01 found and d
 
 | Found | Covered by | Argument |
 |---|---|---|
-| Protocol README statements contradicted by the captures (seed on accept, server heartbeat, captured flows) | P04 (done since; plan "README §1.4, §1.5, §2 and the Unknowns list agree with capture-validation §2 / §7"; that §7 is today's §11); P05 and P06 for batches 4 and 5 | P04 owns `docs/protocol/README.md`, which X01 may not edit; §5.1 here warns readers until then |
+| Protocol README statements contradicted by the captures (seed on accept, server heartbeat, captured flows) | P04 (done since; plan "README §1.4, §1.5, §2 and the Unknowns list agree with capture-validation §2 / §7"; that §7 is today's §11); P05 and P06 for batches 4 and 5, P07 (not started) for batch 6 | P04 owns `docs/protocol/README.md`, which X01 may not edit; §5.1 here warns readers until then |
 | Every claim read in code only (gameplay features, bug effects marked *(inferred)*, the client-side points of §7.2) | X02 (done since; X03: its output `docs/review/confidence.md` / `docs/plan/capture-scenarios.md` covers this; plan: "for every claim still medium or low after the re-check, write a scenario … the prediction") | settling them needs captures, DB setups or targeted re-reads with an adversarial reviewer, which is X02's method; X01 indexes them (§7.2, §7.3) |
 | The per-document open points of §7.3 | the owning items' documents (each row's §) and X02 (same plan line) | the owners recorded them as open on purpose; none is an unread handler or function (progress 100 %); points that need evidence go to X02's scenarios |
 | Procedures without source, schema of 2016 (§7.2) | D06 §11 (done; documents the contracts and says what stays open) | no further source exists in the repository; only a 2016 database dump would settle them |
@@ -3175,13 +3201,14 @@ X03 (the update of 2026-11-16, no handler scope either) found and did not settle
 |---|---|---|
 | P02's capture batches 2 and 3: about 70 correction rows (capture-validation §13 "→ X04"), P02-B5 … B32 marks, the stale `capture-validation.md#8-…` links | X04 (done since; plan goal: "Batches 2 and 3 … added P02-B5 … B32, about 70 correction rows for done items … captured evidence") | X03's plan is X02 and its four follow-ups; the P02-B5 … B32 rows are already in §6.1.11 through the generator, their corrections and links are X04's |
 | Ratings of `docs/review/confidence.md` after capture batch 3, scenario texts that did not match the recordings | X05 (done since; plan goal: "re-run X02 to update the ratings"); X07 for batch 4 | `confidence.md` is X02's output; X03 copies its §3 / §5 results only |
-| Protocol README statements contradicted by the captures (§5.1) | P04 (done since; X01 row above); P05 (done) for batch 4, P06 (done) for batch 5 | P04 / P05 / P06 own the protocol README; §5.1 keeps the corrections that later items found in it (batch 5: the §2.6 rename row, added by X08); P05's batch-4 corrections went into the protocol README itself |
+| Protocol README statements contradicted by the captures (§5.1) | P04 (done since; X01 row above); P05 (done) for batch 4, P06 (done) for batch 5, P07 (not started) for batch 6 | P04 / P05 / P06 own the protocol README; §5.1 keeps the corrections that later items found in it (batch 5: the §2.6 rename row, added by X08); P05's batch-4 corrections went into the protocol README itself |
 | `AGENTS.md` / `CLAUDE.md` "Facts already established": "the 6-byte `ref` prefix …, which the PROTO struct does not include" | none (project instructions, kept by the maintainer outside the item system) | contradicted by X02 §0 row 1 (the header is a member of 211 2016 `PROTO_NC_*` structs; §5.4 here); reported in `docs/knowledge/X03.md` §0 for the maintainer |
 | `coverage.py` `state()` marks a multi-part item in progress as done (§8) | none needed beyond the note | the tool is shared (not X03's to edit); `docs/knowledge/X03.md` §0 gives the one-line fix; the mark is right again for X03 once its review part closes |
 
 No follow-up item was created: the open work fitted X04, X05 and P04 (X04 and X05 done since), the two remaining points are outside
 the item system and are reported in `docs/knowledge/X03.md` §0.
 
-X04, X06 and X08 (the updates for P02's batches 2–3, 4 and 5) keep their coverage boundaries in `docs/knowledge/X04.md`
-§5, `docs/knowledge/X06.md` §5 and `docs/knowledge/X08.md` §5; none created a follow-up item (P02 had already created
-P05, X06 and X07 for batch 4, and P06, X08 and X09 for batch 5).
+X04, X06, X08 and X11 (the updates for P02's batches 2–3, 4, 5 and 6) keep their coverage boundaries in
+`docs/knowledge/X04.md` §5, `docs/knowledge/X06.md` §5, `docs/knowledge/X08.md` §5 and `docs/knowledge/X11.md` §5; none
+created a follow-up item (P02 had already created P05, X06 and X07 for batch 4, P06, X08 and X09 for batch 5, and P07,
+X11 and X12 for batch 6). X10 (one §5.4 row from X09's code read) keeps its list of changes in `docs/knowledge/X10.md`.
