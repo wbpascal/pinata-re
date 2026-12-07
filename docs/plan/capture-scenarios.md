@@ -136,7 +136,7 @@ refusal code, an entry count, a field value and a client text, which the reach c
 | 12 | 17 | Friends and character titles | early: core gameplay | 2 clients | 4 | 40 | 38 | cheap; fills the WM social packets |
 | 13 | 20 | Trade and booth | early: core gameplay | 2 clients | 10 | 28 | 65 | not captured at all; item duplication if wrong |
 | 14 | 18 | Guild life cycle and guild storage | with its feature | 2 clients, GM | 12 | 158 | 242 | largest uncaptured area; log in again afterwards for the guild load blocks |
-| 15 | 19 | Guild academy | with its feature | 2 clients, GM | 6 | 98 | 145 | same session as 18 |
+| 15 | 19 | Guild academy | with its feature | 2 clients, GM | 6 | 97 | 145 | same session as 18 |
 | 16 | 16 | Raid | with its feature | 2 clients (3 better) | 6 | 37 | 66 | builds on party |
 | 17 | 25 | Pet | with its feature | GM | 8 | 29 | 19 | log in again afterwards for the pet load blocks |
 | 18 | 26 | Mounts and minimon | with its feature | GM | 5 | 27 | 23 | small, self-contained |
@@ -323,24 +323,34 @@ online owner, one short capture per step, the SQL window open next to the client
   `0x9874`. (6) `0x740C` → D `0x982F` → W `0x9830` → all Z `0x9879`, members `0x982E` (the 2016 client ignores
   it).
 - **Step 8, the weekly balance in a world with an academy (added by X12; W03 §6.4, D04 §9.1, capture-validation
-  §29.6):** record the WM ↔ Character DB link from the WM's start to at least three minutes after step 1, with
-  the WM and Character logs (`collect`), and note the capture day. Before the world's first academy exists, the WM
-  sends `0x9857 NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ` (one unwritten byte, P02-B46) every 60 s and gets `0x9858
-  {0x18B2}` (P02-B45; `s53`, 35 times). Predicted from the first minute tick after an academy row exists
-  (`usp_GuildAcademy_setRanking`'s `UPDATE tGuildAcademy SET nPoint = 0` then changes a row *(db-backup)*; whether
-  the guild of scenario 18 has that row from its creation or only from B's joining was not read: the capture says):
-  **`0x9858 {0x18B0}`**; `Recv_NC_GUILD_ACADEMY_DB_RANK_BALANCE_ACK` @ FUN_00442bf0 sets every guild's last rank
-  to its rank, its points to 0, its rank to 1 and moves the deadline by **7 days**; no "ERROR - … Error(6322)" line
-  for that minute. The deadline of `s53` was 1 795 726 800 (2026-11-26 22:00), so one success leaves it in the past
-  on any later capture day: the pair repeats **once a minute, each with `0x18B0`**, until the deadline has passed
-  the clock (n = weeks since that deadline, rounded up; the WM's DEBUG line "CurrentTime(…) >=
-  m_NextAcademyRankBalanceTime(…)" shows it growing by 604 800), then stops for a week *(inferred: where the WM
-  takes its first deadline from was not traced, capture-validation §14; if a WM restart sets a new one, the count
-  differs and the log says so)*. Each success zeroes the points step 4 earned: run step 4 after the pairs have
-  stopped, and note the next `0x987B` (the master's buff row is chosen by the last rank).
+  §29.6):** record the WM ↔ Character DB link from the WM's start, with the WM and Character logs (`collect`), and
+  note the server PC's clock at the start. The deadline is set at every WM start, in
+  `CGuildManager::Recv_NC_GUILD_ACADEMY_START_DB_GET_RANKING_LIST_ACK` @ FUN_00441aa0 (wm; the `0x9804` chunk with
+  `PartMask & 2`): **Thursday 22:00 server local time of the current Sunday–Saturday week** (`GuildAcademy.shn` row
+  0: `RankAggregationTime` 4 = `tm_wday`, hour 22), and with `dAggregationDate` 0, if that is not after the clock,
+  one week later. So a WM started on the capture day has its deadline ahead and sends **no `0x9857`** before it
+  (`s53`'s deadline 1 795 726 800 = Thursday 2026-11-26 22:00 UTC+1 was that of a WM started in the week before it
+  *(inferred)*; from then on it sent `0x9857 NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ` (one unwritten byte, P02-B46)
+  every 60 s and got `0x9858 {0x18B2}` (P02-B45), 35 times). Steps: (a) after step 1 (an academy row exists;
+  whether the guild of scenario 18 has it from its creation or only from B's joining was not read: the capture
+  says), set the server PC's clock to the coming Thursday 22:01 (or record across that time). Predicted at the next
+  minute tick: one `0x9857` → **`0x9858 {0x18B0}`** (`usp_GuildAcademy_setRanking`'s `UPDATE tGuildAcademy SET
+  nPoint = 0` changes a row *(db-backup)*); `Recv_NC_GUILD_ACADEMY_DB_RANK_BALANCE_ACK` @ FUN_00442bf0 sets every
+  guild's last rank to its rank, its points to 0, its rank to 1 and moves the deadline by **7 days** (604 800 s);
+  no "ERROR - … Error(6322)" line; **no second `0x9857`** in the following minutes. (b) Set the clock two more weeks
+  ahead: the pair repeats **once a minute, each with `0x18B0`**, twice (until the deadline has passed the clock; the
+  WM's DEBUG line "CurrentTime(…) >= m_NextAcademyRankBalanceTime(…)" shows it growing by 604 800), then stops.
+  (c) Restart the WM with that clock (after Thursday 22:00 of its week) and note the start: with a
+  `dAggregationDate` ≠ 0 more than 600 s before that Thursday 22:00, FUN_00441aa0 leaves the deadline in the past
+  and sets the Character-DB link state 0x17 (the start-up balance `0x9805` → `0x9806`, W03 §6.1); otherwise the
+  deadline is one week later. Whether a success stores a `dAggregationDate` the next start reads is an observation
+  (the procedure's 2016 source does not exist). Each success zeroes the points step 4 earned: run step 4 after
+  the pairs have stopped, and note the next `0x987B` (the master's buff row is chosen by the last rank). Set the
+  clock back after the capture.
 - **Disproved by:** a guild-join that uses `0x7469` for an academy member; `0x980E` with zeros for a member; step 8:
-  `0x18B2` with an academy row in `tGuildAcademy`, a second `0x9857` in the minute after a success that moved the
-  deadline past the clock, or a deadline step other than 604 800.
+  a `0x9857` before the clock passes the deadline of a freshly started WM, `0x18B2` with an academy row in
+  `tGuildAcademy`, a second `0x9857` in the minute after a success that moved the deadline past the clock, a
+  deadline step other than 604 800, or a first deadline that is not a Thursday 22:00 local time.
 
 ### 20. Trade and booth
 
@@ -1611,15 +1621,20 @@ The client-side refusals are test-client cases T23 / T24 (scenario 41); `0x243E`
   stone count (FUN_00558e00 / FUN_00558ed0). If the client never puts two `0x5001` within the round trip, note it:
   `0x5005` then stays test-client case T18. (`s53`: four purchases by hand, the closest pair 108 ms apart, each
   answered within 17–42 ms: a hand does not reach it on a local server.)
-  (7) **Which window sends the `0x200B` (added by X12; capture-validation §14, batch 6).** After step 3, with the
-  storage window open: open and close, one at a time and 10 s apart, each window the keeper and the character
+  (7) **Which window sends the `0x200B` (added by X12; capture-validation §14, batch 6).** After step 3. Known
+  senders in `s53`: the close of the storage window itself (`0x200B` + `0x304D` in one segment, 227.656 and
+  451.447) and the map login (three `0x200B`, 48.729). For each window below: **open the storage at the keeper
+  first** (only the first `0x200B` after an NPC was opened does anything on the zone: `sp_EndOfTrade` @ FUN_004c25b0
+  clears `AccountStorage_opened` inside `if (sp_NPCProcess.npc != 0)` and then zeroes `npc`), then, with the
+  storage window open, open and close, 10 s apart, the window the keeper and the character
   offer (the keeper's quest dialog, its menu a second time, the character window, the skill window, the mini-map,
   a shop NPC's window reached without closing the storage if the client allows it), note for each whether a C → Z
   `0x200B NC_ACT_ENDOFTRADE_CMD` leaves, and after each that sent one drag a storage item onto an empty inventory
   cell. Predicted: every window whose close runs the client's `NcActEndOfTrade` FUN_0049e300 (18 callers, not
   listed one by one; the quest dialog is *(inferred)*, capture-validation §29.3) sends `0x200B`; the drag after
   it gets `0x300C {0x246}` with the storage window still open, and the drag after reopening the storage at the
-  keeper goes through (`0x3428`). This step only names the windows: the zone side is captured.
+  keeper goes through (`0x3428`). This step only names the windows: the zone side is captured. A window tested without
+  reopening the storage after an earlier `0x200B` says nothing (the drag gets `0x246` either way).
 - **Disproved by:** (1) a `0x342B` exchange or a `0x3431` for the full target, or `0x300C {0x241}`; (2) any DB request
   or another code; (3) a `0x3431` / `0x342E`, the x20 landing in another cell than the lowest empty one, or the x40
   changing; (4) an item DB request in the logout, or a save pattern §23.3 does not list; (5) the client's text
@@ -1750,9 +1765,9 @@ login plus one crafted packet is enough). One connection per case: several end i
 | T26 | Z04 §2.5 (added by X09: the 2016 client refuses a buy-back it cannot pay with its own text 810 500 413, capture-validation §26.4) | at an item merchant (Merchant role "Item" / "Weapon"), after a sale (`0x305C` gives the entry handle `h`) and a purchase that leaves the purse below `SellPrice` × lot: `0x3059 {h}` (the 2016 client reaches it too for a stack with a purse between one unit's price and the stack's: scenario 53 step 5; T26 is the one-unit case) | `0x305A {0x366C}` "Not enough money to buy the item.", no DB request, the entry stays (`0x305D` absent); the level check comes first (capture-validation §26.4), so use an entry whose `BuyDemandLv` the character meets | a `0x34B9` / `0x34BB`; another code for the money case |
 | T27 | Z02 §4 (added by X09: no 2016 client path sends `0x2020 {6}`, §3.54 step 2) | B in A's sight: `0x2020 {6}` (`sit`); `0x2020 {31}` (a charged dance, `eActionType` 2); `0x2020 {200}` (no row) | `0x2021 {B, 6}` to B and to A (`includeSelf` 1, as for every free row); nothing for 31 and 200 | no `0x2021` for 6; a `0x2021` for 31 or 200 |
 | T28 | Z04 §4.1 / capture-validation §26.2 (added by X09; use only if the 2016 client sent no `0x300B` in scenario 53 steps 1–3) | S22's state, storage open: `0x300B {from = the storage x20, to = the inventory x50}`; inventory full: `{… to the x40}`; one cell free: the same | `0x300C {0x24A}`; `{0x20A}`; `0x3428` into the lowest empty cell → `0x3429` → two `0x3001`, `{0x241}` | as scenario 53 |
-| T29 | Z04 §3.3 (added by X12: the 2016 client walks into range before it sends `0x3009`, capture-validation §31.4; scenario 55 step 4) | A drops a Leather Boots and stands 200 units from it: `0x3009 {the item's handle}`; from 120 units; B (no right, inside the 20 s) from 200 units | `0x300A {0xFFFF, 0, 0x344, 0xFFFF}`, no DB request; the pick-up (`0x341C` → `0x341D`, `0x300A {0, 1, 0x341, 0xFFFF}`); B: `0x344` too (the distance is checked before the right, Z04 §3.3: handle `0x34B`, dimension `0x343`, farther than 125 units `0x344`, right `0x345`). Note the client's text for `0x344` (no row in `client-error-codes.json`) | a `0x341C` from 200 units; `0x345` for B's far request |
-| T30 | Z31 §11.5 (added by X12: codes of the arrange request no hand reaches on a local server, or that the client may pre-empt; scenario 56 steps 4 and 6) | inventory of scenario 56 step 1 before its press: (a) `0x300B {cell 7 → an empty cell}` and `0x304A` in one segment; (b) after 6 s: `0x304A` and, in the same segment behind it, `0x300B {cell 5 → an empty cell}`; (c) only for the cases of scenario 56 step 4 in which the client sent no `0x304A`: the same state (dead, riding, in a tent, booth open, trade open, drop menu open, upgrade window open), then `0x304A` | (a) `0x3428` for the move, then **`0x304B {0x30AB}`** (the lock list is busy at the request, `L.vt[0x18]`; no `0x30A8`, no run, and the 5-s stamp is not set: a `0x304A` right after the move's answer is accepted); (b) `0x304B {0x30A8}`, the first exchange `0x342B` (cells 0 ↔ 7), the move's `0x3428`, then **`0x304B {0x30AB}`** "Auto stack is stopped since there is non movable item existed." and no further relocation of the run *(inferred: in every order of the two DB answers. The move's answer also starts a step, which finds the cells of the run's own pending exchange locked; if the run's answers come first, its third step needs cell 5, which the move holds)*; the cells already exchanged stay exchanged; (c) riding `0x30AB`, the upgrade window `0x30AC`, every other state `0x30AA` | a run started in (a); a relocation request for a locked cell in (b); another code in (c) |
-| T31 | Z31 §11.5, the 192-step budget (added by X12; **no hand path**: the worst pattern found, one item that sorts last in front of part stacks one below `MaxLot`, takes two steps per stack, 93 steps for the 48 cells of an inventory without extension *(inferred: X12's simulation of Z31 §11.5's pseudocode, `docs/knowledge/X12.md` §2)*) | S8 with `MOREINVENTORY` rows for three or more extensions (120 cells, Z24: 8 × (6 + 3 × `cec_MoreInven`)); `&cleariv`, scripted `&makeitem LeatherBoots` (cell 0) and 119 × `&makeitem BestLowHpPotion -l49`; `0x304A`; 6 s after the last relocation answer `0x304A` again | `0x304B {0x30A8}`, then exactly **192** relocations, in turn an exchange `0x342B` (the boots one cell back) and a split-and-merge `0x3431 {MoveLot 1}` (the last stack onto the one just placed), and the run stops with no packet to the client (`sp_ArrangeInvenCnt` 0xC0 used up) with 96 stacks of 50 in front; the second `0x304A` gets `0x30A8` and the remaining 41 relocations | a 193rd relocation in the first run; a `0x304B` at its end; a run that ends before 192 with cells out of order |
+| T29 | Z04 §3.3 (added by X12: the 2016 client walks into range before it sends `0x3009`, capture-validation §31.4; scenario 55 step 4) | A drops a Leather Boots and stands 200 units from it: `0x3009 {the item's handle}`; from 120 units; B (no right, inside the 20 s) from 200 units | `0x300A {0xFFFF, 0, 0x344, 0xFFFF}`, no DB request; the pick-up (`0x341C` → `0x341D`, `0x300A {0, 1, 0x341, 0xFFFF}`); B: `0x344` too (the distance is checked before the right, Z04 §3.3: handle `0x34B`, dimension `0x343`, farther than 125 units `0x344`, right `0x345`). The client shows "The item is too far away from your location." for `0x344` (Z04 §3.3, client `On_NC_ITEM_PICK_ACK` FUN_004aba00; the handler has its own texts, so no row in `client-error-codes.json`) | a `0x341C` from 200 units; `0x345` for B's far request; another text |
+| T30 | Z31 §11.5 (added by X12: codes of the arrange request no hand reaches on a local server, or that the client may pre-empt; scenario 56 steps 4 and 6) | inventory of scenario 56 step 1 before its press: (a) `0x300B {cell 7 → an empty cell}` and `0x304A` in one segment; (b) after 6 s: `0x304A` and, in the same segment behind it, `0x300B {cell 5 → an empty cell}`; (c) only for the cases of scenario 56 step 4 in which the client sent no `0x304A`: the same state (dead, riding, in a tent, booth open, trade open, drop menu open), then `0x304A`; (d) at the blacksmith, a valid upgrade laid in: `0x3017 NC_ITEM_UPGRADE_REQ` and `0x304A` in one segment | (a) `0x3428` for the move, then **`0x304B {0x30AB}`** (the lock list is busy at the request, `L.vt[0x18]`; no `0x30A8`, no run, and the 5-s stamp is not set: a `0x304A` right after the move's answer is accepted); (b) `0x304B {0x30A8}`, the first exchange `0x342B` (cells 0 ↔ 7), the move's `0x3428`, then **`0x304B {0x30AB}`** "Auto stack is stopped since there is non movable item existed." and no further relocation of the run *(inferred: in every order of the two DB answers. The move's answer also starts a step, which finds the cells of the run's own pending exchange locked; if the run's answers come first, its third step needs cell 5, which the move holds)*; the cells already exchanged stay exchanged; (c) riding `0x30AB`, every other state `0x30AA`; (d) the upgrade's DB request `0x3447`, then **`0x304B {0x30AC}`** "You can't use auto-sort feature with this function." (`dmc_Control` bit 6 is set from the upgrade's DB request to its answer only, Z31 §9.4; the 5-s stamp is not set), then the upgrade's `0x3018` | a run started in (a) or (d); a relocation request for a locked cell in (b); another code in (c); `0x30A8` in (d) |
+| T31 | Z31 §11.5, the 192-step budget (added by X12; **no hand path**: the worst pattern found, one item that sorts last in front of part stacks one below `MaxLot`, takes two steps per stack, 93 steps for the 48 cells of an inventory without extension *(inferred: X12's simulation of Z31 §11.5's pseudocode, `docs/knowledge/X12.md` §2)*) | S8 with a `goodsNo` of an inventory extension (`ItemShop.shn` `AddInventory*` rows, e.g. 10075 `AddInventory01_1`; the SQL of §8.9 as written inserts 10002 `HPIncrease1`), the items taken out of the premium storage and used until the inventory has 120 cells (Z24: 8 × (6 + 3 × `cec_MoreInven`), a use passes while the sum stays below 7; what one item adds was not read: count the cells); `&cleariv`, scripted `&makeitem LeatherBoots` (cell 0) and 119 × `&makeitem BestLowHpPotion -l49`; `0x304A`; 6 s after the last relocation answer `0x304A` again | `0x304B {0x30A8}`, then exactly **192** relocations, in turn an exchange `0x342B` (the boots one cell back) and a split-and-merge `0x3431 {MoveLot 1}` (the last stack onto the one just placed; a plain merge `0x342E` → `0x342F` instead where the last stack is down to exactly what the placed one lacks, the 49th merge of a run: 1 + 49, capture-validation §26.2's branch `a + b ≤ MaxLot`), and the run stops with no packet to the client (`sp_ArrangeInvenCnt` 0xC0 used up) with 96 stacks of 50 in front; the second `0x304A` gets `0x30A8` and the remaining 41 relocations | a 193rd relocation in the first run; a `0x304B` at its end; a run that ends before 192 with cells out of order |
 
 ### 42. Races: drop menu, two money pick-ups, link with a dead WM session
 
@@ -1961,10 +1976,14 @@ login plus one crafted packet is enough). One connection per case: several end i
   second half). (b) dead (killed by a mob, before the revive; mode 3), (c) resting in a tent (mode 4), (d) with the
   own booth open (mode 5): **`0x30AA`** "Only the inventory window should be open for using auto stack." (e) the
   trade window with B open (`sp_tradeboard.tb_opposit`): `0x30AA`. (f) a drop menu open (drag an item out, do not
-  answer the `0x3C01`; `sma_IsReady` false): `0x30AA`; then Cancel. (g) the upgrade window of a blacksmith open
-  (`dmc_Control` bit 6, Z31 §9.4): **`0x30AC`** "You can't use auto-sort feature with this function." (h) a shop
+  answer the `0x3C01`; `sma_IsReady` false): `0x30AA`; then Cancel. (g) the upgrade window of a blacksmith open,
+  an item and a stone laid in, not started: **`0x30A8` and the run**, as (h) (`dmc_Control` bit 6 is set only by
+  the three upgrade requests `0x3017` / `0x306D` / `0x306F` once their DB request is out, `so_ply_dupmenu_Set(6)`
+  in FUN_0053d220 / FUN_0053e360 / FUN_0053ec40, and cleared by their DB answers, Z31 §9.4: an open window sets
+  nothing; `0x30AC` "You can't use auto-sort feature with this function." needs a press inside that round trip,
+  test-client case T30 (d)). (h) a shop
   window, the storage window, the skill window open: not refused by these checks (no bit of them is tested):
-  `0x30A8` and the run. None starts a run or sends a DB request, except (h). Where the client sends no `0x304A`
+  `0x30A8` and the run. None starts a run or sends a DB request, except (g) and (h). Where the client sends no `0x304A`
   (button disabled or the inventory not reachable; its side was not read), note it: the code is then test-client
   case T30 (c).
   (5) **A DB failure inside a run (S18).** `&cleariv`; `&makeitem LeatherBoots`, `BestLowHpPotion`, `LeatherBoots`,
@@ -1985,11 +2004,11 @@ login plus one crafted packet is enough). One connection per case: several end i
   (an `0x342B` between cells 0 and 1 repeated), another step count, or a final layout other than 50 / 20 / 30;
   (3) `0x30A9` more than 5.2 s after an accepted press, `0x30A8` less than 4.9 s after one, or `0x30A9` 6 s after
   the first press of the three-press test (then a refused press restarts the wait); (4) a run or a DB request in
-  (a)–(g), another code, `0x30AA` for riding, or `0x30A9` for the press 6 s after a refusal; (5) any relocation
+  (a)–(f), `0x30AC` in (g), another code, `0x30AA` for riding, or `0x30A9` for the press 6 s after a refusal; (5) any relocation
   request after the `0x342A`, or a `0x304B` at the end of the run; (6) is an observation: n + 1 corrects the
   *(inferred)* reading.
 - Not reachable by a hand (test-client cases): the lock list busy at the request and a locked cell inside a run
-  (`0x30AB`, T30: a run of `s53` took 89 ms), the 192-step budget (T31: it needs an extended inventory).
+  (`0x30AB`, T30: a run of `s53` took 89 ms), a press inside an upgrade's DB round trip (`0x30AC`, T30 (d)), the 192-step budget (T31: it needs an extended inventory).
 
 ### 57. Second client in sight III: several drop items in a newcomer's burst, the stored pick-up bit after the owner time, briefs of a costume and of upgraded equipment, the text of the `0x685` kick (added by X12)
 
@@ -2036,8 +2055,10 @@ login plus one crafted packet is enough). One connection per case: several end i
   {handle, 250, upgrade 3, nSlotNum = an unwritten byte (Z18-B10), 0xFFFF, 0xFF}`**; **`0x1C03 {handle, 200,
   upgrade 2, 10}`**; A's entry in B's `0x1C07` burst: `Equ_RightHand` 250, `Equ_LeftHand` 200 and the two upgrade
   values non-zero where `s53` had 0 (note the offsets). A's own answers as in scenario 55 step 6 (`0x3410` →
-  `0x3411`, `0x3011 {0x281}`). Whether `nSlotNum` of `0x1C02` is written (Z18 §4.3 gives the field, the client
-  stores it) and whether the costume weapon hides the real weapon in `0x1C07` is noted, not predicted.
+  `0x3411`, `0x3011 {0x281}`). `nSlotNum` of `0x1C02` is written (`ItemAttrCls_Decoration::iac_equipbriefinfo` @
+  FUN_0063f910 stores the slot byte at payload +4, as the armour variant FUN_0063f8d0 whose `nSlotNum 10` is in
+  `s53`; the vtables of classes 26 CostumWeapon and 37 CostumShield hold the same function). Whether the costume
+  weapon hides the real weapon in `0x1C07` is noted, not predicted.
   (5) **The text of the kick.** B types `&linkto RouN 9000 7450` (no free cell within 400 units). Predicted on the
   wire as `s53`, five of five: Z → WM `0x0C1A {…, reason 0x685}`, WM → B **`0x0C17 {0x685}`** within 30 ms, both
   connections closed, A gets `0x1805` for B; the save is the link's own, with the old position. Note **exactly what

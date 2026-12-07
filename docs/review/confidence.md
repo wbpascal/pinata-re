@@ -3807,7 +3807,7 @@ Knowledge files (`docs/knowledge/`):
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
 | 1. Batch 6: result lines, corrected notes, scenario texts | medium | cap 14/14 | capture (class U) |
-| 2. What batch 6 left open → scenario | medium | cap 19/22; weak inf1 | capture 0x5005 |
+| 2. What batch 6 left open → scenario | medium | cap 20/22; client×1; pdb 1/1; weak inf2 | capture 0x5005 |
 | 3. Ratings after batch 6 | medium | cap 6/9; weak inf1 | capture 0x1829, 0x5005 |
 | 4. Order of work and reach after batch 6 (`capture-scenarios.md… | medium | cap 39/40 | capture (class U) |
 | 5. Left open, uncertain | – | open points / boundary list, no claim to rate |  |
