@@ -147,15 +147,16 @@ absence means "not re-read by anyone", not "confirmed": P02 lists what the captu
 
 ## 2. Ratings per document
 
-State: re-run after capture batch 5 (X09 parts 3–5; part 5 = the review's fixes, totals unchanged). 49 pseudocode documents (2 249 headings: 149 high, 1 565
-medium, 209 low, 326 not rated) and 65 knowledge files (342 headings: 13 high, 253 medium, 28 low, 48 not rated; rated
-for the first time: `P05.md`, `X06.md` and `X09.md` §1–§7); 130 hand rows (125 + 5 of X09; Z01 §3.2's reason
-rewritten in part 4 after the code read of `docs/knowledge/X09.md` §4). Hand passes: Login, WM, the
+State: re-run after capture batch 6 (X12 part 3). 49 pseudocode documents (2 249 headings: 153 high, 1 565
+medium, 205 low, 326 not rated) and 69 knowledge files (361 headings: 13 high, 266 medium, 28 low, 54 not rated; rated
+for the first time: `P06.md`, `X08.md`, `X10.md` and `X12.md` §1–§3); 137 hand rows (130 + 7 of X12; 5 older rows
+rewritten, among them W04 §17.2, now high). Hand passes: Login, WM, the
 shared library and the DB servers (X02 part 2), the zone documents and the knowledge files (part 3), 4 rows set by
 the re-check of §3.2 (part 4: `Z01.md` §3 → high, §4 and §6 low → medium, `Z03.md` §2 stays medium), the passes
-after batch 3 (X05), batch 4 (X07) and batch 5 (X09), all at the end of §2.2. Before the batch-5 re-run: 150 high,
-1 561 medium, 212 low, 326 not rated over the same 49 documents; knowledge 13 / 241 / 28 / 42 over 62 files; 125
-hand rows. The ratings are the input of §3; §3 and new captures change them (re-run the generator).
+after batch 3 (X05), batch 4 (X07), batch 5 (X09) and batch 6 (X12), all at the end of §2.2. Before the batch-6
+re-run (the state X09 left): 149 high, 1 565 medium, 209 low, 326 not rated over the same 49 documents; knowledge
+13 / 253 / 28 / 48 over 65 files (342 headings); 130 hand rows. The ratings are the input of §3; §3 and new captures
+change them (re-run the generator).
 
 ### 2.1 Method
 
@@ -170,7 +171,7 @@ What the generator reads:
 
 | Signal | Source | Use |
 |---|---|---|
-| `cap n/m` | the opcodes written in the section (`0x…`, known to `opcodes.json`) that have an evidence entry in `annotations/P02.json` or a row with "Seen" > 0 in an "Opcodes" table of `capture-validation.md` (`n`), of all its opcodes (`m`). The second source was added by X05: 102 captured opcodes have a table row and no evidence entry (73 of batches 1–2, 29 of batch 3, e.g. `0x0804`, `0x1802`, `0x240E`, `0x3441` / `0x3442`); the batch-4 tables (§22.6, §23.8, §24.9, §25.10) and the batch-5 tables (§26.7, §27.9, §28.8) are read the same way. X07 widened the row form to cells with several opcodes (`0x9007 / 0x9008`, "Seen" `1 / 2`, `2 + 2`, `5 each`): 78 more opcodes, most of them the WM / zone login lists of batch 2 | capture evidence |
+| `cap n/m` | the opcodes written in the section (`0x…`, known to `opcodes.json`) that have an evidence entry in `annotations/P02.json` or a row with "Seen" > 0 in an "Opcodes" table of `capture-validation.md` (`n`), of all its opcodes (`m`). The second source was added by X05: 102 captured opcodes have a table row and no evidence entry (73 of batches 1–2, 29 of batch 3, e.g. `0x0804`, `0x1802`, `0x240E`, `0x3441` / `0x3442`); the batch-4 tables (§22.6, §23.8, §24.9, §25.10) the batch-5 tables (§26.7, §27.9, §28.8) and the batch-6 tables (§29.7, §30.5, §31.8) are read the same way. X07 widened the row form to cells with several opcodes (`0x9007 / 0x9008`, "Seen" `1 / 2`, `2 + 2`, `5 each`): 78 more opcodes, most of them the WM / zone login lists of batch 2 | capture evidence |
 | `cv ok` | the § is named in a **confirmed** row of `capture-validation.md` (§11) or in its list of orders confirmed in full (end of §11) | capture evidence |
 | `cv corr` | the § is named in `capture-validation.md` §13 (corrected / contradicted / extended by a capture); the correct statement is in `docs/knowledge/P02.md` "Corrections" | class applies |
 | `sup×n (README §5.x)` | `n` rows of README §5 name this item and § as "Older place" (a § that is no heading counts for its nearest parent) | class applies |
@@ -445,6 +446,60 @@ applies; its open point, the lookups by a shared name, is scenario 54). As in th
 section titles, their opcode lists (`X02-rate.py sig`) and the capture-validation text; no section body was re-read
 except W04 §17.2 and Z01 §3.2, so "high" is the path the captures took, not "re-verified".
 
+**Hand pass after capture batch 6 (X12 part 3).** The batch-3, batch-4 and batch-5 blocks above are kept as
+written. The re-run reads the batch-6 evidence (the one capture `s53`: the "Opcodes" tables §29.7, §30.5, §31.8 of
+`capture-validation.md` and the batch-6 entries of `annotations/P02.json`) and the batch-6 rows of §11 (from "KQ
+items removed at the map login" on) and §13 (the two rows "→ X11"; the three "→ X12" rows correct scenario texts,
+which have no rating). Batch 6 adds to the capture set: `sp_RemoveKQItem` at a map login; a move out of the account
+storage refused with the storage closed (`0x246`) and with a full inventory (`0x20A`), and `irm_Move` into the first
+empty cell (`0x3428`); a stack sold in two parts and both entries bought back (`0x34B9`, then `0x34BB`); soul stones
+bought one at a time; the spam-filter load `0x0844` and push `0x0845`; the weekly academy balance without an academy
+(`0x9857` → `0x9858 {0x18B2}` every minute, P02-B45 / B46); a whole auto-arrange run (`0x304A` → `0x304B {0x30A8}`,
+five steps, `0x30A9` inside the wait); a cancelled drop menu (`0x3025 {0x1829}`); `&linkto` onto blocked ground
+(the marked position in `0x1809`, the kick `0x685`); a map entry with a drop item in sight (`0x1C0B`, Z18-B16 on the
+wire, `0x300A {0x345}`); a drop beside a second player (owner time, vanish), the pick-up after the owner time and
+from another dimension (`0x343`); equipment briefs `0x1C03` / `0x1C04` / `0x1C05`; both quit orders in one capture.
+Still in no capture: party, raid, guild, pet, silver wing, quest step, KQ play, scripted map, booth, mini-house, mob
+skills, `0x243E`, `0x366C`, `0x5005`, `0x3443`, `0x24A`, `irm_Move` with several empty cells, `0x344`, the arrange
+refusals `0x30AA` / `0x30AB` / `0x30AC` and its other merge forms, a `0x1C0B` with several entries, a `0x1C02`-class
+brief, `0x9858 {0x18B0}`, `0x2073`, `0x2022` / `0x2023`, `0x2020 {6}` (capture-scenarios 53 (rerun, step 7), 54, 56,
+57, 19 step 8, 47, T18, T26–T31).
+
+Of the sections that existed before, 8 changed their rating (`P06.md`, `X08.md`, `X10.md`, `X12.md` are rated for
+the first time; the generator alone changed 8, two of which the hand rows below set back, and the hand rows changed
+two more):
+
+| Change | Rows | Why |
+|---|---|---|
+| medium → high | 4 | Z09 §11.3 (the drop object: on the dropper's position, `0x1C0A {attr 0}` to the other, owner time 19.92–19.99 s, vanish at 60.04 s; §31.4), Z09 §11.7 (the spiral of `DropLocationManager`: a blocked `&linkto` target moved 12 and 245 units, none found past 400; §31.2), Z18 §2.1 (the batched exchange: `0x1C0B` as a new type, `0x1C09` flushed at 28 entries, Z18-B16; §31.3), W04 §17.2 (by hand: load and push captured, §29.6) |
+| low → medium | 4 | a section with a class that batch 6 now covers: W03 §6.4 and D04 §9.1 (`0x9857` / `0x9858 {0x18B2}`, §29.6; corrected, → X11), Z11 §3.1 (`&linkto` marking and its failure, §31.2), Z04 §1.5 (by hand: the cancelled drop menu, §30.4) |
+| medium, unchanged (the generator's rise set back) | 2 | Z02 §6.4 and Z09 §5.7, raised by the generator on a confirmed §11 row alone (hand rows below) |
+
+Hand rows of this pass (`X02-rate-hand.py`, block "X12 part 3": 7 new rows, 5 rewritten):
+
+| Row(s) | Hand rating | Reason |
+|---|---|---|
+| Z02 §6.4 | medium (baseline: high) | the capture shows what a lone `0x200B` does to the storage state (the next `0x300B` gets `0x246`, §29.3); `0x2073` is in no capture and the client window that sent the `0x200B` is unknown. Raise by: scenario 53 step 7, an NPC with a script menu |
+| Z09 §5.7 | medium (baseline: high, `cv ok` and no opcode) | `fm_Marking` is captured for a player link and for drops (§31.2, §31.4), not for the section's subject: mob placement with `RegenInterval` as spacing and the collision test. Raise by: the appear positions of one breeder's mobs against `RegenInterval` |
+| Z04 §1.5 | medium (baseline: low, class N) | the drop menu is captured confirmed (batch 3) and cancelled (`0x3C02 {1}` → `0x3025 {0x1829}`, §30.4): a captured section in which a class applies; the destroy menu is in no capture |
+| Z31 §11.5 | high (as the baseline) | the reason lists what the one run of `s53` showed (five steps, `0x30A8` alone, `0x30A9`) and what stays code only: two items of one `ItemSort` row, a merge over `MaxLot`, three part stacks, `0x30AA` / `0x30AB` / `0x30AC`, the 192-step budget, a DB failure, the end of the wait (scenario 56, T30, T31) |
+| W03 §6.4, D04 §9.1 | medium (as the baseline) | the reason names the captured error path and the open one: a balance that succeeds (`0x9858 {0x18B0}`) and everything else of the academy (scenario 19 step 8, 23) |
+| Z09 §19.4 | medium (as the baseline) | the baseline's `cv ok` is a false reference: the §11 row "Drop beside a second player" names "Z09 §11.3 / §11.4; §19.4" and means capture-validation's own §19.4; nothing of camera, top view or fog is captured |
+| W04 §17.2 (rewritten) | **high** (baseline: high; X09's row: medium) | X09's reason ("the load `0x0844` and the push `0x0845` appeared in no capture") no longer holds: `s53` has both, with the values another character of the account stored, and no packet for an account without a row (§29.6). W04-B60 stays a deduction |
+| Z04 §4.1 (rewritten) | medium | `0x246`, `0x20A` and `irm_Move` out of the storage are captured (§29.3, §29.4); open: `0x24A` and `irm_Move` with several empty cells (scenario 53 steps 1 and 3, rerun as written) |
+| Z16 §2.6 (rewritten) | medium | `sp_RemoveKQItem` is captured (§29.2); `sp_KQItemDrop`, the `KQItem.shn` stats, the pick-up limit and the KQ-map branch are not (scenario 31) |
+| Z27 §7.2 (rewritten) | medium | one consumer is captured (`ItemSortOrder` in the arrange run, §30.2); the captured `0x3459` / `0x345A` are the expiry and `sp_RemoveKQItem`, not this section's `sp_ItemInvenDelete` |
+| Z05 §2.4 (rewritten) | medium | four single purchases in `s53`, each answered before the next (§29.5): `0x5005 {0x741}` stays test-client case T18 (scenario 53 step 6 is the 2016-client attempt), `0x3443` scenario 47 step 3 (S17) |
+
+Kept as the baseline rates them after the check: Z09 §11.4 (loot rights), Z05 §2.2 / §3.2 / §6.4, Z04 §13.1 and Z18
+§4.3 (view slots, the briefs per changed slot) were high and stay high. The other sections batch 6 names stay medium
+because a class applies (Z04 §2.4 / §2.5 / §3.1 / §3.3 / §5.1, Z04 §12.5 (superseded by Z31 §11.5), Z01 §6 / §8.1,
+W01 §5.1, D02 §4, D03 §2.2: README §5 rows or §13 corrections) or batch 6 corrected them: Z01 §7.1 (the position in
+`0x1809` is the marked one, a failed marking kicks; "partial → X11"). "High" is the path the capture took: Z31 §11.5
+one run, Z18 §2.1 one `0x1C0B` entry, Z09 §11.7 two found points. Section bodies re-read for this pass: Z02 §6.4,
+Z09 §5.7 / §11.3 / §11.7, Z04 §1.5, Z16 §2.6 and the heads of Z18 §2.1 and Z27 §7.2; the rest was checked by section
+title, opcode list (`X02-rate.py sig`) and the capture-validation text (`docs/knowledge/X12.md` §3).
+
 <!-- X02-RATINGS:BEGIN (generated by docs/plan/status/X02-rate.py write; do not edit) -->
 
 ### 2.3 Summary per file (generated)
@@ -457,28 +512,28 @@ Pseudocode documents (`docs/pseudocode/`):
 | `login/L01-process.md` | L01 | 27 | 8 | 13 | 1 | 5 | 2 |
 | `wm/W01-core.md` | W01 | 33 | 4 | 22 | 2 | 5 | 0 |
 | `wm/W02-party-raid.md` | W02 | 45 | 1 | 29 | 8 | 7 | 0 |
-| `wm/W03-guild.md` | W03 | 63 | 1 | 42 | 12 | 8 | 1 |
-| `wm/W04-social-misc.md` | W04 | 70 | 11 | 38 | 9 | 12 | 4 |
+| `wm/W03-guild.md` | W03 | 63 | 1 | 43 | 11 | 8 | 2 |
+| `wm/W04-social-misc.md` | W04 | 70 | 12 | 37 | 9 | 12 | 4 |
 | `wm/W05-process.md` | W05 | 42 | 11 | 22 | 1 | 8 | 0 |
 | `wm/W06-leftovers.md` | W06 | 21 | 0 | 16 | 0 | 5 | 0 |
 | `zone/Z01-core.md` | Z01 | 33 | 2 | 16 | 12 | 3 | 1 |
-| `zone/Z02-actions.md` | Z02 | 36 | 5 | 20 | 7 | 4 | 4 |
+| `zone/Z02-actions.md` | Z02 | 36 | 5 | 20 | 7 | 4 | 5 |
 | `zone/Z03-combat.md` | Z03 | 52 | 10 | 19 | 17 | 6 | 2 |
-| `zone/Z04-items.md` | Z04 | 72 | 5 | 44 | 10 | 13 | 6 |
+| `zone/Z04-items.md` | Z04 | 72 | 5 | 45 | 9 | 13 | 7 |
 | `zone/Z05-itemdb.md` | Z05 | 61 | 8 | 38 | 7 | 8 | 3 |
 | `zone/Z06-economy.md` | Z06 | 29 | 1 | 16 | 7 | 5 | 0 |
 | `zone/Z07-character.md` | Z07 | 52 | 6 | 25 | 14 | 7 | 1 |
 | `zone/Z08-content.md` | Z08 | 30 | 2 | 14 | 9 | 5 | 0 |
-| `zone/Z09-world.md` | Z09 | 268 | 11 | 207 | 10 | 40 | 23 |
+| `zone/Z09-world.md` | Z09 | 268 | 13 | 205 | 10 | 40 | 25 |
 | `zone/Z10-certification.md` | Z10 | 38 | 0 | 28 | 3 | 7 | 1 |
-| `zone/Z11-gm-commands.md` | Z11 | 62 | 3 | 52 | 3 | 4 | 5 |
+| `zone/Z11-gm-commands.md` | Z11 | 62 | 3 | 53 | 2 | 4 | 5 |
 | `zone/Z12-stats.md` | Z12 | 46 | 7 | 28 | 4 | 7 | 2 |
 | `zone/Z13-objects.md` | Z13 | 87 | 10 | 67 | 1 | 9 | 5 |
 | `zone/Z14-instances.md` | Z14 | 28 | 0 | 24 | 0 | 4 | 0 |
 | `zone/Z15-quest-engine.md` | Z15 | 51 | 0 | 45 | 1 | 5 | 7 |
 | `zone/Z16-events.md` | Z16 | 47 | 1 | 42 | 1 | 3 | 1 |
 | `zone/Z17-item-actions.md` | Z17 | 38 | 2 | 31 | 0 | 5 | 4 |
-| `zone/Z18-leftovers.md` | Z18 | 50 | 12 | 33 | 0 | 5 | 6 |
+| `zone/Z18-leftovers.md` | Z18 | 50 | 13 | 32 | 0 | 5 | 6 |
 | `zone/Z19-config-script.md` | Z19 | 22 | 0 | 17 | 0 | 5 | 0 |
 | `zone/Z20-skill-data.md` | Z20 | 26 | 0 | 20 | 0 | 6 | 1 |
 | `zone/Z21-set-items.md` | Z21 | 32 | 0 | 27 | 0 | 5 | 3 |
@@ -491,18 +546,18 @@ Pseudocode documents (`docs/pseudocode/`):
 | `zone/Z28-card-tables.md` | Z28 | 29 | 0 | 24 | 0 | 5 | 1 |
 | `zone/Z29-exp-tables.md` | Z29 | 15 | 0 | 11 | 0 | 4 | 0 |
 | `zone/Z30-leftovers.md` | Z30 | 17 | 3 | 11 | 0 | 3 | 1 |
-| `zone/Z31-class-remainder.md` | Z31 | 95 | 5 | 77 | 1 | 12 | 3 |
+| `zone/Z31-class-remainder.md` | Z31 | 95 | 5 | 77 | 1 | 12 | 4 |
 | `zone/Z32-gamble-internals.md` | Z32 | 48 | 1 | 40 | 0 | 7 | 1 |
 | `db/D01-account.md` | D01 | 18 | 0 | 8 | 9 | 1 | 0 |
 | `db/D02-character.md` | D02 | 27 | 1 | 11 | 13 | 2 | 0 |
 | `db/D03-character-items.md` | D03 | 50 | 2 | 30 | 14 | 4 | 0 |
-| `db/D04-character-social.md` | D04 | 29 | 0 | 11 | 14 | 4 | 0 |
+| `db/D04-character-social.md` | D04 | 29 | 0 | 12 | 13 | 4 | 1 |
 | `db/D05-gamelog.md` | D05 | 31 | 0 | 12 | 13 | 6 | 0 |
 | `db/D06-db-inferred.md` | D06 | 59 | 0 | 47 | 2 | 10 | 0 |
 | `db/D07-character-reward-items.md` | D07 | 18 | 0 | 15 | 0 | 3 | 0 |
 | `db/D08-db-process.md` | D08 | 54 | 0 | 47 | 0 | 7 | 0 |
 | `shared/S02-library.md` | S02 | 44 | 2 | 32 | 0 | 10 | 3 |
-| **total** | | 2249 | 149 | 1565 | 209 | 326 | 120 |
+| **total** | | 2249 | 153 | 1565 | 205 | 326 | 127 |
 
 Knowledge files (`docs/knowledge/`):
 
@@ -564,6 +619,7 @@ Knowledge files (`docs/knowledge/`):
 | `P03.md` | P03 | 5 | 0 | 5 | 0 | 0 | 0 |
 | `P04.md` | P04 | 4 | 0 | 2 | 0 | 2 | 0 |
 | `P05.md` | P05 | 5 | 0 | 3 | 0 | 2 | 0 |
+| `P06.md` | P06 | 5 | 0 | 3 | 0 | 2 | 0 |
 | `X01.md` | X01 | 4 | 0 | 4 | 0 | 0 | 0 |
 | `X02.md` | X02 | 6 | 0 | 3 | 1 | 2 | 0 |
 | `X03.md` | X03 | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -571,9 +627,12 @@ Knowledge files (`docs/knowledge/`):
 | `X05.md` | X05 | 7 | 0 | 7 | 0 | 0 | 0 |
 | `X06.md` | X06 | 6 | 0 | 4 | 0 | 2 | 0 |
 | `X07.md` | X07 | 6 | 0 | 4 | 0 | 2 | 0 |
+| `X08.md` | X08 | 6 | 0 | 4 | 0 | 2 | 0 |
 | `X09.md` | X09 | 7 | 0 | 5 | 0 | 2 | 0 |
+| `X10.md` | X10 | 5 | 0 | 3 | 0 | 2 | 0 |
+| `X12.md` | X12 | 3 | 0 | 3 | 0 | 0 | 0 |
 | `K01.md` | K01 | 19 | 0 | 15 | 0 | 4 | 0 |
-| **total** | | 342 | 13 | 253 | 28 | 48 | 10 |
+| **total** | | 361 | 13 | 266 | 28 | 54 | 10 |
 
 ### 2.4 L00: `login-server.md`
 
@@ -652,7 +711,7 @@ Knowledge files (`docs/knowledge/`):
 | 6. Character DB link (CParserCharDB) | medium | read in code | second reading / client check |
 | · 6.1 AVATAR (0x82 bytes; char-select list entry) | medium | cap 5/5; sup×2 (README §5.3); cv corr; weak inf6 p172; ours×1 | re-read the rest (§3); read with P02 "Corrections"; code or capture for the marked statements |
 | · 6.2 Avatar and character replies | medium | cap 6/17; cv ok; sup×4 (README §5.3); cv corr | re-read the rest (§3); read with P02 "Corrections"; capture 0x086F, 0x1079, 0x107D |
-| · 6.3 Character blob cache (CharDB → WM → zone) | medium | cap 73/96; sup×2 (README §5.3); cv corr | re-read the rest (§3); read with P02 "Corrections"; capture 0x1010, 0x1011, 0x102A |
+| · 6.3 Character blob cache (CharDB → WM → zone) | medium | cap 74/96; sup×2 (README §5.3); cv corr | re-read the rest (§3); read with P02 "Corrections"; capture 0x1010, 0x1011, 0x102A |
 | 7. Zone links (CParserZone) | – | container (see its subsections) |  |
 | · 7.1 Zone registration and map table | medium | cap 4/5; sup×2 (README §5.3); cv corr | re-read the rest (§3); read with P02 "Corrections" |
 | · 7.2 Character data for a zone (map login and map change) | medium | cap 12/13; cv ok; sup×1 (README §5.3); cv corr; weak p172 | re-read the rest (§3); read with P02 "Corrections" |
@@ -726,7 +785,7 @@ Knowledge files (`docs/knowledge/`):
 | · 1.3 Member table `M` (entry+0x7A0) | medium | cap 0/2; weak p172 | capture (class U) |
 | · 1.4 Academy member table `A` (entry+0x17BA4) | medium | weak p172 | second reading / client check |
 | · 1.5 Client-session fields used here | medium | cap 2/9; ours×1 | capture (class U) |
-| · 1.6 Helper index (small callees, named here so other items can … | medium | cap 2/44 | capture 0x7432, 0x7480, 0x74FE, 0x9825 … |
+| · 1.6 Helper index (small callees, named here so other items can … | medium | cap 3/44 | capture 0x7432, 0x7480, 0x74FE, 0x9825 … |
 | 2. Guild: client handlers (CParserClient, dept 29) and their Ch… | medium | cap 0/10 | capture (class U) |
 | · 2.1 0x7403 NC_GUILD_LIST_REQ (no payload) | medium | cap 0/3 | capture 0x7404 |
 | · 2.2 0x7405 NC_GUILD_MAKE_REQ { Name4 Name; Name3 Password; u8 T… | medium | cap 0/8; client×1 | capture 0x7406, 0x7436 |
@@ -765,7 +824,7 @@ Knowledge files (`docs/knowledge/`):
 | · 6.1 Start-up (states 0x11–0x18 of §9.1) | medium | cap 2/7 | capture 0x980E |
 | · 6.2 Membership answers | medium | cap 0/23 | capture 0x7436, 0x9812, 0x9813, 0x9817 … |
 | · 6.3 Notice, chat ban, rewards, ranking (DB answers relayed to t… | **low** | cap 0/28; sup×1 (README §5.3) | re-read the rest (§3); capture 0x9822, 0x9823, 0x9825, 0x9826 … |
-| · 6.4 Academy points, level-up and the weekly balance | **low** | cap 2/6; sup×1 (README §5.3); cv corr | re-read the rest (§3); read with P02 "Corrections" |
+| · 6.4 Academy points, level-up and the weekly balance | medium | captured: the weekly balance in a world without an academy (0x9857 -> 0x9858 {0x18B2}, every 60 s, 35 pairs; capture-validation §29.6), and the capture corrected the section (the request carries 1 unwritten byte, the repeat never ends: P02-B45 / B46; §13 -> X11); academy points, the level-up rewards and a balance that succeeds (0x9858 {0x18B0}) are in no capture (hand; baseline: medium) | capture-scenarios 19 step 8 (a world with a guild academy), 23 |
 | 7. Guild manager tick (`GuildManager_Tick` FUN_0044fd60, called… | medium | cap 0/4 | capture 0x750A |
 | 8. Guild tournament (WM side) | – | container (see its subsections) |  |
 | · 8.1 Data | **low** | cap 1/3; sup×2 (README §5.3); weak p171 | re-read the rest (§3) |
@@ -780,7 +839,7 @@ Knowledge files (`docs/knowledge/`):
 | · 9.4 Retype (guild type / combat propensity, item, zone-driven) | medium | cap 0/6 | capture 0x74B6 |
 | · 9.5 Storage withdraw rights (zone asks for the member grade) | medium | cap 0/6 | capture (class U) |
 | 10. Messages to the zones and the client-bound broadcasts (summ… | medium | cap 4/29 | capture 0x74AE, 0x74ED, 0x750B |
-| 11. Original-server bugs | **low** | cap 2/51; client×2; R×1; bug table (class X: effects are deductions) | callers incl. vtable slots; senders in every `handlers.json`; capture 0x7406, 0x742F, 0x7434, 0x7435 … |
+| 11. Original-server bugs | **low** | cap 3/51; client×2; R×1; bug table (class X: effects are deductions) | callers incl. vtable slots; senders in every `handlers.json`; capture 0x7406, 0x742F, 0x7434, 0x7435 … |
 | 12. Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
 | 13. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
@@ -841,7 +900,7 @@ Knowledge files (`docs/knowledge/`):
 | · 13.3 Instance ranking (`g_IndunRank`, DAT_006c5568, all names *… | medium | cap 2/16; client×6 | capture 0xA421, 0xA422, 0xA423, 0xA424 … |
 | 14. Chat block list (dept 42 CHAT_RESTRICT) | **high** | client×1 |  |
 | · 14.1 The list in the session (`CR` = session +0x1E290, all name… | **high** | cap 2/4; client×1 |  |
-| · 14.2 Client requests and the CharDB answers | medium | cap 9/27; client×2 | capture 0x1C07, 0x1C10, 0x1C11, 0x1C12 … |
+| · 14.2 Client requests and the CharDB answers | medium | cap 10/27; client×2 | capture 0x1C10, 0x1C11, 0x1C12, 0x1C13 … |
 | 15. Gamble house: daily coin reset and the return map (dept 47) | – | container (see its subsections) |  |
 | · 15.1 `CGambleSystemServer` (daily reset of the exchanged-coin c… | medium | cap 1/2 | capture (class U) |
 | · 15.2 Return map (CParserZone) | medium | cap 2/2; B×1 | follow the return value to the parser |
@@ -850,12 +909,12 @@ Knowledge files (`docs/knowledge/`):
 | · 16.2 Handlers | medium | cap 0/12 | capture (class U) |
 | 17. Dept-2 MISC relays, attendance event, NPC schedule (W01 han… | – | container (see its subsections) |  |
 | · 17.1 Account-server event relay 0x083A (C01 open item) | medium | cap 1/5; weak p171 | capture (class U) |
-| · 17.2 Chat spam filter settings (0x0844 / 0x0845 / 0x0846) | medium | only the set path is captured (0x0846 -> CDB 0x0847, no reply; capture-validation §27.4); the load 0x0844 and the push 0x0845 appeared in no capture (no usp_SpamFilter_get row for any captured character, §7.4), so W04-B60 (the session copy not updated) could not show (hand; baseline: high) | set the filter, then a new character login and map login of the same account (0x0844 -> 0x0845 with the set values or the old ones: W04-B60) |
+| · 17.2 Chat spam filter settings (0x0844 / 0x0845 / 0x0846) | **high** | all three packets are captured: the set 0x0846 -> CDB 0x0847 (s45, capture-validation §27.4), the load 0x0844 at the character login and the push 0x0845 after each map login with the values another character of the account stored (s53, §29.6); no row, no packet (six logins of B). W04-B60 (the session copy not updated by a set) is still a deduction: no capture sets the filter and then enters a map in the same session (hand; baseline: high) |  |
 | · 17.3 Client loading-failure report (0x0840 → CharDB 0x0841) | medium | cap 0/2 | capture (class U) |
 | · 17.4 Gold-spammer report and GM chat ban (0x085F … 0x0869) | medium | cap 2/13 | capture 0x0860, 0x0862, 0x0867 |
 | · 17.5 Attendance event (`cEvent_Attendance`, `g_Attendance` DAT_… | medium | cap 4/14; cv ok; ours×2 | capture 0x10ED, 0x10F0, 0x10F2, 0x10F5 … |
 | · 17.6 NPC schedule (`CNpcScheduleServer`, DAT_006c536c = WM +0x2… | medium | cap 0/4 | capture 0x086C, 0x086D |
-| 18. Original-server bugs | medium | cap 17/106; weak inf1; bug table (class X: effects are deductions) | capture 0x0845, 0x10ED, 0x10F0, 0x10F2 … |
+| 18. Original-server bugs | medium | cap 18/106; weak inf1; bug table (class X: effects are deductions) | capture 0x10ED, 0x10F0, 0x10F2, 0x1C11 … |
 | 19. Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
 | 20. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
@@ -891,11 +950,11 @@ Knowledge files (`docs/knowledge/`):
 | · 5.1 Handler return value and `fc_dummyfunction` (corrects W01 §… | medium | read in code | second reading / client check |
 | · 5.2 Zone registration 0x0802 (completes W01 §7.1) | medium | cap 3/4; cv ok; sup×1 (README §5.3) | re-read the rest (§3) |
 | · 5.3 World-login entry (0x0C0D / 0x0C0F helpers; corrects W01 §3… | **high** | cap 8/8 |  |
-| · 5.4 Character blob cache: CharDB pushes (W01 §6.3 per handler) | **high** | cap 30/45 |  |
+| · 5.4 Character blob cache: CharDB pushes (W01 §6.3 per handler) | **high** | cap 31/45 |  |
 | · 5.5 Zone state saves (W01 §7.4 per handler) | **high** | cap 17/21 |  |
 | · 5.6 Ping-test relay (OPTool ↔ WM ↔ client / CharDB / zone) | medium | cap 0/8; client×2 | capture 0x0813 |
 | · 5.7 Small helpers and the log systems | **high** | cap 7/9 |  |
-| · 5.8 Triage of the W01 handlers `coverage.py` lists as undocumen… | medium | cap 25/63; client×1 | capture 0x0813, 0x1010 |
+| · 5.8 Triage of the W01 handlers `coverage.py` lists as undocumen… | medium | cap 26/63; client×1 | capture 0x0813, 0x1010 |
 | · 5.9 Uncertain (part 4) | – | open points / boundary list, no claim to rate |  |
 | 6. Construction, service shell and small helpers (sweep) | – | container (see its subsections) |  |
 | · 6.1 Parser handler tables (`PROTOCOLFUNCTIONTEMPLETE<T>`) | medium | cap 1/1 | capture (class U) |
@@ -943,7 +1002,7 @@ Knowledge files (`docs/knowledge/`):
 | · 2.3 Data tables and their loaders | **low** | sup×1 (README §5.4) | re-read the rest (§3) |
 | 3. Network layer | **low** | no function cited; sup×2 (README §5.4) | re-read the rest (§3) |
 | · 3.1 Packet buffer and send primitives | medium | weak inf1 | second reading / client check |
-| · 3.2 Broadcast (who receives a packet) | medium | sight delivery to a bystander is captured (walk relay, swings, casts, 0x1805; capture-validation §27.2, §27.6, §27.7) and so is a whole-map shout to a player out of sight (§27.4); the section is too general there (code read in X09 part 4, docs/knowledge/X09.md §4): so_AllInMap FUN_0054b8c0 -> so_AllInMapNomal FUN_0054be00 walks the whole map list with a layer filter only, and FUN_0049ac70 in ali_Work is so_SubLayer_CanSee, not a sight check; the sight radius is so_AllOfRange FUN_0054baf0 / FUN_0054bc80 (hand; baseline: medium) | the README §5 superseded-statement row (X10) and a capture of a so_AllOfRange broadcast not reaching a player just outside MapInfo.Sight |
+| · 3.2 Broadcast (who receives a packet) | medium | sight delivery to a bystander is captured (walk relay, swings, casts, 0x1805; capture-validation §27.2, §27.6, §27.7) and so is a whole-map shout to a player out of sight (§27.4); the section is too general there (code read in X09 part 4, docs/knowledge/X09.md §4): so_AllInMap FUN_0054b8c0 -> so_AllInMapNomal FUN_0054be00 walks the whole map list with a layer filter only, and FUN_0049ac70 in ali_Work is so_SubLayer_CanSee, not a sight check; the sight radius is so_AllOfRange FUN_0054baf0 / FUN_0054bc80 (hand; baseline: low) | the README §5 superseded-statement row (X10) and a capture of a so_AllOfRange broadcast not reaching a player just outside MapInfo.Sight |
 | · 3.3 Server-to-server handshake and heartbeat | medium | cap 7/9; cv ok; sup×1 (README §5.4); cv corr; B×3 | re-read the rest (§3); read with P02 "Corrections"; follow the return value to the parser |
 | 4. Objects | **low** | no function cited; sup×7 (README §5.4) | re-read the rest (§3) |
 | · 4.1 Class hierarchy (RTTI) | **low** | no function cited; pre-S01 prose without a function | cite and re-read the function |
@@ -951,11 +1010,11 @@ Knowledge files (`docs/knowledge/`):
 | · 4.3 Player mode | **low** | cap 4/11; sup×1 (README §5.4) | re-read the rest (§3); capture 0x181F |
 | 5. Map login | **high** | cap 12/13 |  |
 | · 5.1 Seed | **low** | cap 1/2; sup×1 (README §5.4) | re-read the rest (§3) |
-| · 5.2 0x1801 NC_MAP_LOGIN_REQ | medium | cap 3/3; cv ok; client×2; sup×1 (README §5.4); cv corr | re-read the rest (§3); read with P02 "Corrections" |
+| · 5.2 0x1801 NC_MAP_LOGIN_REQ | medium | cap 3/3; cv ok; client×2; sup×2 (README §5.4); cv corr | re-read the rest (§3); read with P02 "Corrections" |
 | · 5.3 WM answers | medium | cap 11/12; cv ok; sup×1 (README §5.4) | re-read the rest (§3) |
 | 6. 0x1803 NC_MAP_LOGINCOMPLETE_CMD (login burst) | medium | cap 9/15; cv ok; client×2; sup×7 (README §5.4); cv corr; weak inf1 | re-read the rest (§3); read with P02 "Corrections"; capture 0x0810, 0x182C, 0x7C05 |
 | 7. Moving between maps | – | container (see its subsections) |  |
-| · 7.1 so_LinkTo (gate, NPC, script, skill teleport) | medium | cap 9/10; cv ok; client×2; sup×1 (README §5.4); weak inf2 | re-read the rest (§3) |
+| · 7.1 so_LinkTo (gate, NPC, script, skill teleport) | medium | cap 9/10; cv ok; client×2; sup×1 (README §5.4); cv corr; weak inf2 | re-read the rest (§3); read with P02 "Corrections" |
 | · 7.2 Wing (saved locations) | **low** | cap 0/4; sup×1 (README §5.4); R×1; weak inf1 | re-read the rest (§3); callers incl. vtable slots; senders in every `handlers.json`; capture 0x1815, 0x1817 |
 | · 7.3 Town portal and multi-link NPC | medium | cap 2/9; client×1 | capture 0x181F, 0x1820, 0x2028, 0x2029 … |
 | · 7.4 0x181C NC_MAP_TONORMALCOORD_CMD and so_ply_ToNormalLoc | medium | cap 1/4; weak inf1 | capture (class U) |
@@ -989,12 +1048,12 @@ Knowledge files (`docs/knowledge/`):
 | 4. Emotes | medium | captured: Sit 0x2020 {7} -> 0x2021, the step that ends an emote, jump (capture-validation §27.3), and the client side was extended (Stand and Esc send nothing; §13 -> X08); 0x2022 / 0x2023 and 0x2020 {6} are in no capture (hand; baseline: medium) | capture-scenarios 54 (key function 0x6F; /stand), test-client case T27 (0x2020 {6}) |
 | 5. Sight and brief info (what other players see) | medium | cap 1/2; cv ok; sup×1 (README §5.4) | re-read the rest (§3); capture 0x748D |
 | · 5.1 0x1C01 NC_BRIEFINFO_INFORM_CMD `{ u16 nMyHnd, u16 ReceiveNe… | **high** | cap 2/2; cv ok |  |
-| · 5.2 Brief-info exchange (login, regen, teleport) | medium | cap 3/4; cv ok; sup×3 (README §5.4); cv corr; weak inf1 | re-read the rest (§3); read with P02 "Corrections"; capture 0x1C07 |
+| · 5.2 Brief-info exchange (login, regen, teleport) | medium | cap 4/4; cv ok; sup×3 (README §5.4); cv corr; weak inf1 | re-read the rest (§3); read with P02 "Corrections" |
 | 6. NPC click, NPC roles and server menus | – | container (see its subsections) |  |
 | · 6.1 Data | **low** | B×1 | follow the return value to the parser |
 | · 6.2 0x200A NC_ACT_NPCCLICK_CMD `{ u16 npchandle }` | medium | cap 3/3; sup×1 (README §5.4); cv corr; weak inf1 | re-read the rest (§3); read with P02 "Corrections" |
 | · 6.3 0x201D NC_ACT_NPCMENUOPEN_ACK `{ u8 ack }` | **high** | cap 1/1 |  |
-| · 6.4 0x200B NC_ACT_ENDOFTRADE_CMD, 0x2073 NC_ACT_NPC_MENU_CMD | medium | cap 1/3 | capture 0x3C0F |
+| · 6.4 0x200B NC_ACT_ENDOFTRADE_CMD, 0x2073 NC_ACT_NPC_MENU_CMD | medium | captured: the effect of a lone 0x200B on the storage state (the next 0x300B out of the storage gets 0x300C {0x246}; capture-validation §29.3) and 0x200B in every shop close; 0x2073 is in no capture, and which client window sent the lone 0x200B of s53 is not known (18 callers of the client sender FUN_0049e300) (hand; baseline: high) | capture-scenarios 53 step 7 (which window sends 0x200B); an NPC with a script menu (0x2073) |
 | · 6.5 Role actions | **low** | cap 4/12; sup×1 (README §5.4) | re-read the rest (§3); capture 0x181F, 0x3C03, 0x3C04, 0x3C06 … |
 | · 6.6 Server menus (generic yes/no dialogs) and 0x3C02 NC_MENU_SE… | medium | cap 2/3; sup×1 (README §5.4); N: `sma_Reset` | re-read the rest (§3); README §4.8; capture 0x3C0F |
 | 7. Tents (mini-house rest mode) | medium | cap 0/6; client×1; weak inf1 | capture 0x2028, 0x2029, 0x202B, 0x202C |
@@ -1007,7 +1066,7 @@ Knowledge files (`docs/knowledge/`):
 | 11. 0x2070 NC_ACT_AUTO_WAY_FINDING_USE_GATE_REQ (no payload) | medium | the captured opcodes are only mentioned here (0x2401 / 0x2402 targeting); the subject of the section (0x2070 / 0x2071 auto way-finding gate use) is in no capture (hand; baseline: high) | capture 0x2070, 0x2071 |
 | 12. Scenario areas and script interrupts | **low** | cap 0/4; client×1; sup×1 (README §5.4) | re-read the rest (§3); capture 0x6C05, 0x6C07 |
 | 13. Field (map) permissions used here | medium | cap 2/5 | capture (class U) |
-| 14. Client cross-check (summary) | medium | cap 17/44 | capture 0x0848, 0x1C07, 0x2004, 0x2006 … |
+| 14. Client cross-check (summary) | medium | cap 18/44 | capture 0x0848, 0x2004, 0x2006, 0x2023 … |
 | Original-server bugs | **low** | cap 7/30; R×1; bug table (class X: effects are deductions) | callers incl. vtable slots; senders in every `handlers.json`; capture 0x202E, 0x204C, 0x2052, 0x2054 … |
 | 15. Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
 
@@ -1077,7 +1136,7 @@ Knowledge files (`docs/knowledge/`):
 | · 1.2 Item cell and item | medium | weak p171 | second reading / client check |
 | · 1.3 Belong types (`BelongTypeInfo.shn`, `g_BelongType` DAT_150b… | medium | ours×1 | second reading / client check |
 | · 1.4 Inventory locking and DB requests | medium | ours×1 | second reading / client check |
-| · 1.5 Server-menu confirmations | **low** | cap 0/1; N: `ItemMenu_Open`; ours×1 | README §4.8; capture 0x1829 |
+| · 1.5 Server-menu confirmations | medium | captured: the drop menu cancelled (0x3C02 {1} -> 0x3025 {0x1829}, no DB request, no 0x3001; capture-validation §30.4) and confirmed (batch 3, §19.4); the destroy menu is in no capture and `ItemMenu_Open` is our name (README §4.8): a captured section in which a class applies (hand; baseline: low) | capture a destroy menu confirmed and cancelled; the lock index of a cancelled drop menu is capture-scenarios 56 step 6 |
 | 2. Shop: buy and sell | – | container (see its subsections) |  |
 | · 2.1 NC_ITEM_BUY_REQ `0x3003` (C→Z) @ FUN_00524a60 | medium | cap 3/5; sup×4 (README §5.4, §5.6); cv corr; N: `NPCRangeCheck_Check`; weak inf1 | re-read the rest (§3); read with P02 "Corrections"; README §4.8 |
 | · 2.2 Buying with items ("item money") @ FUN_00526ac0 `so_ply_Ite… | medium | cap 0/2 | capture (class U) |
@@ -1089,10 +1148,10 @@ Knowledge files (`docs/knowledge/`):
 | · 3.2 Destroying an item (ItemBreaker) | **low** | cap 1/4; sup×1 (README §5.6); S: p+0xaad8; N: `ItemMenu_Open` | re-read the rest (§3); PDB member (`pdb.py` ShinePlayer); README §4.8; capture 0x1829, 0xD411 |
 | · 3.3 NC_ITEM_PICK_REQ `0x3009` (C→Z) @ FUN_00530a50 | medium | cap 6/7; cv ok; client×1; sup×3 (README §5.6); cv corr; weak inf1 | re-read the rest (§3); read with P02 "Corrections" |
 | 4. Moving items | – | container (see its subsections) |  |
-| · 4.1 NC_ITEM_RELOC_REQ `0x300B` (C→Z) @ FUN_00537170 → FUN_00536… | medium | captured: split-and-merge and the exchange onto a stack at MaxLot (capture-validation §26.2), and the capture extended the branch list (b >= MaxLot -> irm_Exchange; §13 -> X08); the 0x24A refusal and the irm_Move / 0x20A branch are in no capture (hand; baseline: medium) | capture-scenarios 53 (S22: a character-bound stack in the account storage) |
+| · 4.1 NC_ITEM_RELOC_REQ `0x300B` (C→Z) @ FUN_00537170 → FUN_00536… | medium | captured: split-and-merge and the exchange onto a stack at MaxLot (capture-validation §26.2), the storage-closed refusal 0x246, the full-inventory refusal 0x20A and irm_Move out of the storage into the first empty cell (0x3428, GL 0x044C; s53, §29.3, §29.4); batch 5 extended the branch list (b >= MaxLot -> irm_Exchange; §13 -> X08); the 0x24A refusal and irm_Move with several empty cells are in no capture (hand; baseline: medium) | capture-scenarios 53 steps 1 and 3, rerun as written (no NPC window closed before the drag) |
 | · 4.2 NC_ITEM_SPLIT_REQ `0x300D` (C→Z) @ FUN_00539a40 | medium | cap 3/3; cv ok; client×1; sup×2 (README §5.6); cv corr | re-read the rest (§3); read with P02 "Corrections" |
 | 5. Equipment | – | container (see its subsections) |  |
-| · 5.1 NC_ITEM_EQUIP_REQ `0x300F` (C→Z) @ FUN_0052b8d0 | medium | cap 3/3; client×1; sup×2 (README §5.6); cv corr | re-read the rest (§3); read with P02 "Corrections" |
+| · 5.1 NC_ITEM_EQUIP_REQ `0x300F` (C→Z) @ FUN_0052b8d0 | medium | cap 3/3; cv ok; client×1; sup×2 (README §5.6); cv corr | re-read the rest (§3); read with P02 "Corrections" |
 | · 5.2 NC_ITEM_RINGEQUIP_REQ `0x3010` (C→Z) @ FUN_0052c5b0 | medium | the captured opcodes are only mentioned here (0x3011 / 0x3410 of the normal equip, §5.1); the 2016 client equipped both rings of batch 3 with 0x300F (capture-validation §19.7), so the subject of the section (0x3010 ring equip) is in no capture (hand; baseline: high) | test client: send 0x3010 |
 | · 5.3 NC_ITEM_MINIMON_EQUIP_REQ `0x3050` (C→Z) @ FUN_0052d020 | medium | the captured opcodes are only mentioned here (0x3011 / 0x3410 of the normal equip, §5.1); the subject of the section (0x3050 mini-monster equip) is in no capture (hand; baseline: high) | capture 0x3050 |
 | · 5.4 NC_ITEM_UNEQUIP_REQ `0x3012` (C→Z) @ FUN_0053a990 | **high** | cap 3/3; client×1 |  |
@@ -1131,7 +1190,7 @@ Knowledge files (`docs/knowledge/`):
 | · 12.2 NC_ITEM_WEAPONENDURE_CHARGE_REQ `0x3035` / NC_ITEM_SHIELDE… | **low** | cap 0/8; client×1; sup×1 (README §5.6) | re-read the rest (§3); capture 0x3036, 0x3037, 0x3065, 0x3066 |
 | · 12.3 NC_ITEM_REVIVEITEMUSE_CMD `0x3039` (C→Z) @ FUN_00417580 | medium | cap 0/3 | capture 0x303A, 0x482B |
 | · 12.4 NC_ITEM_DICE_GAME_START_REQ `0x303C` (C→Z) @ FUN_00517d70 | medium | cap 0/6 | capture 0x2004, 0x303B, 0x303D, 0x303E … |
-| · 12.5 NC_ITEM_AUTO_ARRANGE_INVEN_REQ `0x304A` (C→Z) @ FUN_0051c3… | medium | cap 2/2; sup×1 (README §5.6) | re-read the rest (§3) |
+| · 12.5 NC_ITEM_AUTO_ARRANGE_INVEN_REQ `0x304A` (C→Z) @ FUN_0051c3… | medium | cap 2/2; cv ok; sup×1 (README §5.6); cv corr | re-read the rest (§3); read with P02 "Corrections" |
 | · 12.6 NC_ITEM_EQUIP_BELONGED_CANCEL_USE_REQ `0x3048` (C→Z) @ FUN… | **low** | cap 0/3; sup×1 (README §5.6); weak inf2 | re-read the rest (§3); capture 0x3049 |
 | · 12.7 NC_ITEM_USE_ACTIVESKILL_REQ `0x304E` (C→Z) @ FUN_00540b90 | **low** | cap 0/2; sup×1 (README §5.6) | re-read the rest (§3); capture 0x304F |
 | · 12.8 NC_ITEM_CHAT_COLOR_CHANGE_REQ `0x3055` (C→Z) @ FUN_0051e580 | medium | cap 0/4; client×1 | capture 0x3056 |
@@ -1161,7 +1220,7 @@ Knowledge files (`docs/knowledge/`):
 | · 2.1 Buy: `0x340B`/`0x340E` BUYALLSUC/BUYLOTSUC, `0x340C`/`0x340… | **high** | cap 5/10; cv ok; client×1; ours×1 |  |
 | · 2.2 Sell and repurchase | **high** | cap 8/10; cv ok |  |
 | · 2.3 Guild-token buy: `0x3491`/`0x3494` and fails | **low** | cap 1/6; B×1 | follow the return value to the parser |
-| · 2.4 Soul stones: `0x3442` / `0x3443` | medium | captured (two purchases, capture-validation §20.3), and the 0x3441 / 0x3442 layouts were corrected by that capture (§20.5: `{ref, lock}`); 0x3443 / 0x5005 are in no capture: in batch 5 the 2016 client refused both soul-stone cases itself (0 cen, at the limit; no 0x5001 sent, capture-validation §26.5) (hand; baseline: high) | capture-scenarios 53 step 6 (0x5005 {0x741}, a second purchase in flight); test-client case T18 (0x5005 {0x742} / {0x743}); capture-scenarios 47 step 3 with S17 (0x3443, the DB-side refusal) |
+| · 2.4 Soul stones: `0x3442` / `0x3443` | medium | captured (two purchases in batch 3, capture-validation §20.3; four single purchases in s53, §29.5), and the 0x3441 / 0x3442 layouts were corrected by the batch-3 capture (§20.5: `{ref, lock}`); 0x3443 / 0x5005 are in no capture: the 2016 client refused both soul-stone cases itself in batch 5 (§26.5) and never sent two 0x5001 inside one round trip in s53 (four requests 108 ms apart at best, each answered first) (hand; baseline: high) | test-client case T18 (0x5005 {0x741} / {0x742} / {0x743}; capture-scenarios 53 step 6 is the 2016-client attempt); capture-scenarios 47 step 3 with S17 (0x3443, the DB-side refusal) |
 | · 2.5 Capsule buy: `0x34A1` | medium | the captured opcodes are only mentioned here (the shared buy answer 0x3004); the subject of the section (0x34A1 capsule buy) is in no capture (hand; baseline: high) | capture 0x34A1 |
 | · 2.6 Item-money buy: `0x34B2` | medium | the captured opcodes are only mentioned here (the shared buy answer 0x3004); the subject of the section (0x34B2 item-money buy) is in no capture (hand; baseline: high) | capture 0x34B2 |
 | 3. Drop, pick-up, money (style 2: applied before the DB answer) | – | container (see its subsections) |  |
@@ -1364,7 +1423,7 @@ Knowledge files (`docs/knowledge/`):
 | · 5.4 `ShineMob::so_Routine` (every tick) | **high** | cap 1/1; cv ok; client×1 |  |
 | · 5.5 `ShineMobileObject::so_Routine`: the part before the cast (… | medium | read in code | second reading / client check |
 | · 5.6 MobConditionServer: animation levels | medium | cap 0/1; client×1; weak p171 | capture 0x2076 |
-| · 5.7 Placing the mob: `so_MapMarking` → `FieldMap::fm_Marking` | medium | read in code | second reading / client check |
+| · 5.7 Placing the mob: `so_MapMarking` → `FieldMap::fm_Marking` | medium | fm_Marking is captured for a player link and for drops only (`&linkto` onto blocked ground: the target moved 12 and 245 units, none within 400 units -> kick 0x685, capture-validation §31.2; drops lie on the dropper's position, §31.4); the subject of the section, mob placement with `RegenInterval` as spacing and the collision test, was not checked in any capture, and the section has no opcode (hand; baseline: high) | compare the appear positions (0x1C08 / 0x1C09) of the mobs of one breeder with `RegenInterval` |
 | · 5.8 Small mob services | medium | cap 0/1; client×1; weak inf1 | capture 0x748D |
 | · 5.9 `ShineNPC` and `NPCManager` | medium | the captured opcodes are only mentioned here (0x244A, 0x3004); the subject of the section (NPC object internals and the scheduled NPCs of 0x086A) is in no capture (hand; baseline: high) | capture 0x086A (event NPC schedule) |
 | · 5.10 `ShineBandit` (scenario objects that switch between NPC an… | medium | cap 0/1; client×1 | capture 0x6C0B |
@@ -1425,11 +1484,11 @@ Knowledge files (`docs/knowledge/`):
 | 11. Drops: mob drop tables, drop items, loot rights, party/raid… | medium | cap 1/2 | capture (class U) |
 | · 11.1 Data files | medium | cap 0/1 | capture (class U) |
 | · 11.2 The drop roll | **low** | cap 0/3; sup×3 (README §5.6); weak inf3 | re-read the rest (§3); code or capture for the marked statements; capture 0x202E |
-| · 11.3 Creating the drop object | medium | cap 1/2; weak p171 | capture (class U) |
+| · 11.3 Creating the drop object | **high** | cap 1/2; cv ok; weak p171 |  |
 | · 11.4 `ShineDropItem` object and loot rights | **high** | cap 2/2; cv ok |  |
 | · 11.5 Party / raid distribution (loot rule 1, and money) | medium | cap 0/1 | capture 0x301B |
 | · 11.6 Dice game on a drop (loot rule 3) | medium | cap 5/12; client×1; weak inf2 | capture 0x303B, 0x303D, 0x303E, 0x303F |
-| · 11.7 `DropLocationManager` (spiral placement) | medium | weak inf1 | second reading / client check |
+| · 11.7 `DropLocationManager` (spiral placement) | **high** | cv ok; weak inf1 |  |
 | · 11.8 Other drop entry points (owned elsewhere) | **high** | cap 2/2 |  |
 | · 11.9 Open points of this section | – | open points / boundary list, no claim to rate |  |
 | 12. Other world objects 1: magic fields and axial flags | medium | cap 1/1 | capture (class U) |
@@ -1499,7 +1558,7 @@ Knowledge files (`docs/knowledge/`):
 | · 19.1 Script messages from `ScriptMsg.shn` | medium | cap 2/5; client×2 | capture 0x6C11, 0x6C12, 0x6C15 |
 | · 19.2 Dialog windows and face cuts | medium | cap 0/2; client×1 | capture 0x6C0C, 0x6C19 |
 | · 19.3 Notices, system messages, NPC chat and shouts | medium | the captured opcodes are only mentioned here (0x2011, 0x201F, 0x2020 / 0x2021 from players); the subject of the section (the Lua notice, system-message, NPC chat and shout functions) is in no capture (hand; baseline: high) | a scripted map in a capture |
-| · 19.4 Camera, top view, fog | medium | cap 0/3; client×1 | capture 0x6C0E, 0x6C14, 0x6C1A |
+| · 19.4 Camera, top view, fog | medium | read in code (0 of its 3 opcodes captured; one client function cited); the baseline's `cv ok` is a false reference: the batch-6 row "Drop beside a second player" of capture-validation §11 names "Z09 §11.3 / §11.4; §19.4" and means its own §19.4 (drop, pick-up) (hand; baseline: medium) | capture `&topview` or a Lua camera / fog call |
 | · 19.5 Screen effects, timers, sounds, emotions, NPC menu | **low** | cap 4/14; client×1; sup×1 (README §5.6); weak inf1 p172 fh1 | re-read the rest (§3); code or capture for the marked statements; capture 0x2077, 0x2078, 0x2082, 0x2083 … |
 | · 19.6 Answers and open points | – | open points / boundary list, no claim to rate |  |
 | 20. Scripts 7: the Pine map-script language 1 — files, tokens, … | – | container (see its subsections) |  |
@@ -1666,7 +1725,7 @@ Knowledge files (`docs/knowledge/`):
 | · 1.6 Helpers | medium | read in code | second reading / client check |
 | 2. All commands | medium | cap 32/81; B×3 | capture 0x0810, 0x0867, 0x1812, 0x1813 … |
 | 3. Commands, part 1 (handlers FUN_004194f0 … FUN_0041b030) | medium | read in code | second reading / client check |
-| · 3.1 Visibility, layers and teleports | **low** | cap 1/1; sup×3 (README §5.6); cv corr; weak inf2 fh1 | re-read the rest (§3); read with P02 "Corrections"; code or capture for the marked statements |
+| · 3.1 Visibility, layers and teleports | medium | cap 1/1; cv ok; sup×3 (README §5.6); cv corr; weak inf2 fh1 | re-read the rest (§3); read with P02 "Corrections"; code or capture for the marked statements |
 | · 3.2 Information | medium | read in code | second reading / client check |
 | · 3.3 Map, script and instance tools | medium | cap 1/2; weak fh1 | capture 0x0810 |
 | · 3.4 Debug wrappers around other handlers | **low** | README §5.6 row; 0x304A is captured from the client's own auto-arrange (capture-validation §24.8), not from a debug wrapper; `&queststart` / `&questread` / `&viewaggrolist` are in no capture (hand; baseline: medium) | the wrapper commands in a capture |
@@ -1677,7 +1736,7 @@ Knowledge files (`docs/knowledge/`):
 | · 4.2 Mobs: `&mobbreed`, `&mb` | medium | captured: `&mobbreed` and `&mb` in s45 (the wall "Mob : 5989", capture-validation §27.6), and the capture corrected the section (the value is the zone's mob count, not the mob ID; §13 -> X08): a captured section in which a class applies (hand; baseline: low) | re-read the rest (§3); read with P02 "Corrections" |
 | · 4.3 Items: `&makeitem`, `&cleariv` | **high** | cap 4/4; weak inf3 |  |
 | · 4.4 Character state: `&fullpoint`, `&sethp`, `&setsp`, `&learns… | medium | cap 6/8; sup×2 (README §5.6); cv corr; weak inf2 | re-read the rest (§3); read with P02 "Corrections"; capture 0x4805 |
-| · 4.5 Players and information | medium | cap 1/3; cv ok; cv corr; weak inf1 | read with P02 "Corrections" |
+| · 4.5 Players and information | medium | cap 1/3; cv ok; sup×1 (README §5.6); cv corr; weak inf1 | re-read the rest (§3); read with P02 "Corrections" |
 | · 4.6 Empty quest and cool-time words | medium | read in code | second reading / client check |
 | 5. Commands, part 3 (handlers FUN_0041cf90 … FUN_0041e880) | medium | read in code | second reading / client check |
 | · 5.1 Finding and summoning: `&mfind`, `&pfind`, `&psummon` | medium | cap 1/3; weak fh1 | capture (class U) |
@@ -1968,7 +2027,7 @@ Knowledge files (`docs/knowledge/`):
 | · 2.3 Pull-in: the gate keeper and the client's entry answer | medium | cap 2/6 | capture 0x181D, 0x5819 |
 | · 2.4 Playing: what the zone does on a KQ map | medium | cap 1/6; client×1; weak inf1 | capture 0x1812, 0x1818, 0x1828, 0x5818 … |
 | · 2.5 Removing joiners, bans, end and destroy | medium | cap 1/4 | capture (class U) |
-| · 2.6 KQ items | medium | the captured opcodes are only mentioned here (0x3459 / 0x345A of the destroy and the expiry in batch 3); the subject of the section (KQ items) is in no capture (hand; baseline: high) | a KQ played in a capture (scenario 31) |
+| · 2.6 KQ items | medium | captured: `sp_RemoveKQItem` at a map login outside a KQ map (0x3459 with two keys -> 0x345A {0xB81} -> two empty cells, the storage stack stays; s53, capture-validation §29.2); `sp_KQItemDrop`, the `KQItem.shn` stats, the pick-up limit (0x34A) and the KQ-map branch (`KQ_Item_Drop`) are in no capture (hand; baseline: high) | a KQ played in a capture (scenario 31) |
 | 3. KQ scoring, end, results and rewards | medium | cap 0/2 | capture 0x5814, 0x5821 |
 | · 3.1 Battle statistics: `BattleStat` | medium | cap 0/2 | capture (class U) |
 | · 3.2 End: `cEndOfKingdomQuest` | medium | cap 1/2 | capture (class U) |
@@ -2061,7 +2120,7 @@ Knowledge files (`docs/knowledge/`):
 | · 1.7 SHN boxes and fixed-length strings | medium | read in code | second reading / client check |
 | · 1.8 Sweep additions: packet path helpers, profiler line, crash-… | medium | cap 0/1; weak inf1 | capture (class U) |
 | 2. Z02: brief info, server menus, chat ban | – | container (see its subsections) |  |
-| · 2.1 The batched brief-info exchange: `BriefInfoExchanger` | medium | cap 3/8; client×1 | capture 0x1C07, 0x1C0B, 0x1C14, 0x1C1B … |
+| · 2.1 The batched brief-info exchange: `BriefInfoExchanger` | **high** | cap 5/8; cv ok; client×1 |  |
 | · 2.2 The abstate batch: one 0x1C19 per object | **high** | cap 1/1 |  |
 | · 2.3 Brief packet objects and the tent view backup | **high** | cap 2/2 |  |
 | · 2.4 Server menus: building the menu, the summon flag | **high** | cap 2/2 |  |
@@ -2081,7 +2140,7 @@ Knowledge files (`docs/knowledge/`):
 | 4. Z04: items, equipment, set items, random options | – | container (see its subsections) |  |
 | · 4.1 Item tables and `ItemDataBox` accessors | medium | cap 1/1 | capture (class U) |
 | · 4.2 Equipment slot rules: `EquipEnumChanger` and `ItemServerEqu… | medium | read in code | second reading / client check |
-| · 4.3 View slots and `so_ply_EquipmentChange` | **high** | cap 6/6; client×1; weak p171 |  |
+| · 4.3 View slots and `so_ply_EquipmentChange` | **high** | cap 6/6; cv ok; client×1; weak p171 |  |
 | · 4.4 Destroying items: the `sp_DestroyItem` family and `0x3459` | **high** | cap 2/2 |  |
 | · 4.5 Drop attributes (`ItemAttr` vt 0x2c), random options and ca… | medium | read in code | second reading / client check |
 | · 4.6 Upgrade helpers | medium | read in code | second reading / client check |
@@ -2096,7 +2155,7 @@ Knowledge files (`docs/knowledge/`):
 | · 6.4 The weapon title after `so_ply_EquipmentChange` (answers §8… | medium | the captured opcodes are only mentioned here (the title blobs 0x1031 / 0x1049 of the login); the subject of the section (the weapon title after an equipment change) is in no capture (hand; baseline: high) | capture 0x5C03 (weapon with a title) |
 | · 6.5 Collection cards | **high** | cap 3/3; client×1 |  |
 | · 6.6 Sweep additions: weapon titles, group titles, card table lo… | medium | the captured opcodes are only mentioned here (0x1C05, 0x200A, 0x200C); the subject of the section (weapon titles, group titles, card table lookups) is in no capture (hand; baseline: high) | capture 0x5C03, 0x5C0D |
-| 7. Original-server bugs | medium | cap 8/12; R×1; bug table (class X: effects are deductions) | capture 0x1C0B, 0x2442, 0x5C03 |
+| 7. Original-server bugs | medium | cap 9/12; R×1; bug table (class X: effects are deductions) | capture 0x2442, 0x5C03 |
 | 8. Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
 | 9. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 | · 9.1 How the boundary was checked | medium | no function cited | cite and re-read the function |
@@ -2458,7 +2517,7 @@ Knowledge files (`docs/knowledge/`):
 | · 6.8 WeaponAttrib.shn → `WeaponAttrib` (0xd, 4 members / 6 SHN c… | medium | no function cited | cite and re-read the function |
 | 7. What the loaded data is used for | – | container (see its subsections) |  |
 | · 7.1 Special item IDs: 2016 values and consumers | medium | read in code | second reading / client check |
-| · 7.2 Index members: consumers | medium | the captured opcodes are only mentioned here (0x3459 / 0x345A); the subject of the section (the index consumers listed) is in no capture (hand; baseline: high) | second reading |
+| · 7.2 Index members: consumers | medium | of the consumers listed, one is captured: `ItemSortOrder` as the sort key of the auto-arrange run (s53, capture-validation §30.2; the run itself is Z31 §11.5). The captured 0x3459 / 0x345A are the expiry (batch 3) and `sp_RemoveKQItem` (s53), not `sp_ItemInvenDelete` of this section; item-money prices, `itemdroplog` (GameLog 0x0798) and the event-item delete are in no capture (hand; baseline: medium) | capture: a map login with an item of `eDelConditionType` 1; an item-money shop |
 | · 7.3 `HitTimeArray` and the multi-hit swing | medium | no function cited; weak inf1 | cite and re-read the function |
 | 8. Reload behaviour | medium | read in code | second reading / client check |
 | Original-server bugs | medium | no function cited; weak inf1; R×1; bug table (class X: effects are deductions) | cite and re-read the function |
@@ -2636,7 +2695,7 @@ Knowledge files (`docs/knowledge/`):
 | · 11.2 `p+0x5cb9` bit 2 (`sp_MiscFlag.BeSummoned`) | medium | read in code | second reading / client check |
 | · 11.3 Player modes | medium | cap 6/13; client×3; weak p172 | capture 0x202C, 0x203D |
 | · 11.4 0x3048 NC_ITEM_EQUIP_BELONGED_CANCEL_USE_REQ: every code | medium | cap 0/4 | capture 0x3049 |
-| · 11.5 Auto-arrange: start, steps and end | **high** | cap 4/4; client×1 |  |
+| · 11.5 Auto-arrange: start, steps and end | **high** | captured: one run of five steps (merge, two exchanges, two moves, one per DB answer, order by `ItemSortOrder`), 0x30A8 alone when nothing moves, 0x30A9 inside the wait (capture-validation §30.2, §30.3); code only: two items of one `ItemSort` row, a merge over `MaxLot`, three part stacks, the refusals 0x30AA / 0x30AB / 0x30AC, the 192-step budget, a DB failure inside a run, the end of the wait (hand; baseline: high) | capture-scenarios 56 (steps 1–5), test-client cases T30 / T31 |
 | Original-server bugs | medium | cap 7/10; client×2; weak inf4; R×1; bug table (class X: effects are deductions) | capture 0x202C |
 | Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
 | Coverage boundary | – | open points / boundary list, no claim to rate |  |
@@ -2729,9 +2788,9 @@ Knowledge files (`docs/knowledge/`):
 | · 3.2 GetAvatarInfo (the 130-byte AVATAR record) | **low** | cap 1/1; sup×2 (README §5.7); cv corr; D: `p_Char_GetLoginData` differ between the backups; weak inf1 | re-read the rest (§3); read with P02 "Corrections"; D06 §8.5 version |
 | · 3.3 Create | medium | cap 6/6; cv ok; client×1; D: `p_Char_Create`, `p_Quest_Set` differ between the backups; weak dbb2 | D06 §8.5 version |
 | · 3.4 Delete | **high** | cap 3/4; cv ok; client×1; weak dbb2 |  |
-| · 3.5 Rename (char select) and guild data | medium | cap 5/7; cv ok; cv corr; D: `p_Char_Rename` differ between the backups | read with P02 "Corrections"; D06 §8.5 version |
+| · 3.5 Rename (char select) and guild data | medium | cap 5/7; cv ok; sup×1 (README §5.7); cv corr; D: `p_Char_Rename` differ between the backups | re-read the rest (§3); read with P02 "Corrections"; D06 §8.5 version |
 | · 3.6 Item list helper (shared with D03) | medium | no PDB | second reading / client check |
-| 4. Character load: 0x1004 NC_CHAR_CHARDATA_REQ (CParserCharacte… | medium | cap 38/54; cv ok; client×2; sup×7 (README §5.7); cv corr; D: `p_Char_GetStateAllWithSetItemAndRestTime`, `p_Quest_GetAllDoing`, `usp_Character_getSingleOption` differ between the backups | re-read the rest (§3); read with P02 "Corrections"; D06 §8.5 version; capture 0x1010, 0x1011, 0x1C13 |
+| 4. Character load: 0x1004 NC_CHAR_CHARDATA_REQ (CParserCharacte… | medium | cap 39/54; cv ok; client×2; sup×7 (README §5.7); cv corr; D: `p_Char_GetStateAllWithSetItemAndRestTime`, `p_Quest_GetAllDoing`, `usp_Character_getSingleOption` differ between the backups | re-read the rest (§3); read with P02 "Corrections"; D06 §8.5 version; capture 0x1010, 0x1011, 0x1C13 |
 | · 4.1 GetCharBaseData: `p_Char_GetAllData` → `PROTO_NC_CHAR_BASE_… | **low** | cap 1/1; sup×2 (README §5.7); weak dbb1; capture shows the link packets, not the SQL | re-read the rest (§3) |
 | 5. Login, logout, loading report | **low** | cap 5/6; sup×2 (README §5.3, §5.7); cv corr; weak inf1 dbb2; D: `p_Char_Login`, `p_Char_Logout` differ between the backups; capture shows the link packets, not the SQL | re-read the rest (§3); read with P02 "Corrections"; code or capture for the marked statements; D06 §8.5 version |
 | 6. Character saves from the zone (dept 16 CHARSAVE) | medium | cap 13/24; cv ok; sup×2 (README §5.7); cv corr; D: `p_Quest_Set` differ between the backups; weak dbb1 | re-read the rest (§3); read with P02 "Corrections"; D06 §8.5 version |
@@ -2761,7 +2820,7 @@ Knowledge files (`docs/knowledge/`):
 | · 1.5 Holy-promise cen reward | medium | no PDB | second reading / client check |
 | 2. Shop (CParserCharacter, registered @ FUN_0043b040) | **high** | cap 2/2; cv ok |  |
 | · 2.1 NPC purchase | medium | cap 5/8; cv ok; D: `p_Item_BuyLot` differ between the backups; weak dbb1 | D06 §8.5 version |
-| · 2.2 Sell and repurchase | medium | cap 12/14; cv ok; cv corr; D: `p_Item_BuyLot` differ between the backups; weak dbb2 | read with P02 "Corrections"; D06 §8.5 version |
+| · 2.2 Sell and repurchase | medium | cap 12/14; cv ok; sup×1 (README §5.7); cv corr; D: `p_Item_BuyLot` differ between the backups; weak dbb2 | re-read the rest (§3); read with P02 "Corrections"; D06 §8.5 version |
 | · 2.3 Guild-token purchase (into guild storage) | medium | cap 1/8; weak dbb1 | capture (class U) |
 | · 2.4 Soul stones | medium | cap 2/4; cv ok; sup×1 (README §5.7); cv corr | re-read the rest (§3); read with P02 "Corrections" |
 | · 2.5 Capsule purchase | medium | cap 2/4; capture shows the link packets, not the SQL | capture (class U) |
@@ -2769,7 +2828,7 @@ Knowledge files (`docs/knowledge/`):
 | 3. Inventory: equip, move, stack, drop, pick, money | medium | weak dbb1; no PDB | second reading / client check |
 | · 3.1 Equip / unequip | **low** | cap 5/8; weak dbb3; capture shows the link packets, not the SQL | code or capture for the marked statements |
 | · 3.2 Relocation and exchange (inventory ↔ storage ↔ other owner) | medium | cap 5/7; weak dbb2; capture shows the link packets, not the SQL | capture (class U) |
-| · 3.3 Merge and split | medium | cap 8/11; cv ok; cv corr; weak dbb1 | read with P02 "Corrections" |
+| · 3.3 Merge and split | medium | cap 8/11; cv ok; sup×1 (README §5.7); cv corr; weak dbb1 | re-read the rest (§3); read with P02 "Corrections" |
 | · 3.4 Drop and pick-up | **low** | cap 9/18; sup×1 (README §5.7); cv corr; capture shows the link packets, not the SQL | re-read the rest (§3); read with P02 "Corrections" |
 | · 3.5 Money | medium | cap 3/8; weak dbb1 | capture (class U) |
 | 4. Using and changing items | **high** | cap 7/7; cv ok |  |
@@ -2829,10 +2888,10 @@ Knowledge files (`docs/knowledge/`):
 | 7. Prison (dept 31, `NC_DATA_PRISON_*`), requests from the WM | **low** | cap 0/7; client×2; sup×2 (README §5.7); weak dbb5; D: `p_Prison_Add`, `p_Prison_Add2`, `p_Prison_UpdateCharPrisonMin` differ between the backups | re-read the rest (§3); code or capture for the marked statements; D06 §8.5 version |
 | 8. Holy promise (master / apprentice, "Monarch"; dept 37) | **low** | cap 6/22; weak dbb7 | code or capture for the marked statements |
 | 9. Guild academy (dept 38 GUILD_ACADEMY), requests from the WM … | medium | cap 0/6; no PDB | capture 0x982F |
-| · 9.1 Loading and ranking | **low** | cap 4/14; D: `usp_GuildAcademy_getMemberList` differ between the backups; weak dbb2 | D06 §8.5 version |
+| · 9.1 Loading and ranking | medium | captured: 0x9857 -> 0x9858 {0x18B2} only (`usp_GuildAcademy_setRanking` without a row, *(db-backup)*; capture-validation §29.6; 0x9857 size corrected, §13 -> X11) and the empty start-up lists; the member / ranking loads of a real academy are in no capture, and `usp_GuildAcademy_getMemberList` differs between the backups (hand; baseline: medium) | capture-scenarios 19 step 8, 23 |
 | · 9.2 Members | medium | cap 0/24; weak dbb1; no PDB | capture 0x982F |
 | · 9.3 Graduates and rewards | **low** | cap 0/19; sup×1 (README §5.7); D: `usp_GuildAcademy_withdrawMoney` differ between the backups; weak dbb1 | re-read the rest (§3); D06 §8.5 version |
-| 10. Chat block list (dept 42 CHAT_RESTRICT), requests from the … | medium | cap 5/16; weak dbb1 | capture 0x1C07, 0x1C10, 0x1C13, 0x1C14 |
+| 10. Chat block list (dept 42 CHAT_RESTRICT), requests from the … | medium | cap 6/16; weak dbb1 | capture 0x1C10, 0x1C13, 0x1C14 |
 | 11. Procedures and helpers reached by these handlers | **low** | cap 0/1; D: `p_Guild_Member_SetGrade`, `p_Prison_Add`, `p_Prison_Add2` … differ between the backups | D06 §8.5 version |
 | Original-server bugs | medium | cap 4/33; bug table (class X: effects are deductions) | capture (class U) |
 | 12. Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
@@ -3097,13 +3156,13 @@ Knowledge files (`docs/knowledge/`):
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
 | Globals and structures (wm) | **low** | cap 2/4; S: 12 offset lines, no 2016 PDB member named (pre-S01 names are ours); ours×1 | find the struct in the 2016 PDB (`pdb.py … types`), S01-renames.tsv |
-| Facts other items need | medium | cap 6/42 | capture 0x140A, 0x9808, 0x9812, 0x985A |
+| Facts other items need | medium | cap 8/42 | capture 0x140A, 0x9808, 0x9812, 0x985A |
 
 ### 2.57 W04 knowledge: `docs/knowledge/W04.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
-| Globals and structures (wm) | **low** | cap 4/12; S: 18 offset lines, no 2016 PDB member named (pre-S01 names are ours) | find the struct in the 2016 PDB (`pdb.py … types`), S01-renames.tsv; capture 0x0845, 0x086C, 0x086D, 0x5830 … |
+| Globals and structures (wm) | **low** | cap 6/12; S: 18 offset lines, no 2016 PDB member named (pre-S01 names are ours) | find the struct in the 2016 PDB (`pdb.py … types`), S01-renames.tsv; capture 0x086C, 0x086D, 0x5830, 0xA802 |
 | Answers to other items' open questions | – | open points / boundary list, no claim to rate |  |
 | Notes for a rebuild | medium | cap 0/3 | capture 0x10F2, 0x580B |
 
@@ -3143,7 +3202,7 @@ Knowledge files (`docs/knowledge/`):
 |---|---|---|---|
 | 1. Corrections and additions to Z01 | medium | cap 1/4; pdb 0/3; 3 PDB member(s) at another offset (nested or wrong: `X02-rate.py pdbmiss`) | check the offsets with `pdb.py` |
 | 2. Player offsets found here | **low** | cap 1/1; S: 22 offset lines, no 2016 PDB member named (pre-S01 names are ours) | find the struct in the 2016 PDB (`pdb.py … types`), S01-renames.tsv |
-| 3. Shared mechanisms | medium | cap 5/9; pdb 0/1; 1 PDB member(s) at another offset (nested or wrong: `X02-rate.py pdbmiss`) | check the offsets with `pdb.py`; capture 0x0848, 0x1C07, 0x3C03, 0x3C0F |
+| 3. Shared mechanisms | medium | cap 6/9; pdb 0/1; 1 PDB member(s) at another offset (nested or wrong: `X02-rate.py pdbmiss`) | check the offsets with `pdb.py`; capture 0x0848, 0x3C03, 0x3C0F |
 | 4. Open questions for other items | – | open points / boundary list, no claim to rate |  |
 
 ### 2.62 Z03 knowledge: `docs/knowledge/Z03.md`
@@ -3294,7 +3353,7 @@ Knowledge files (`docs/knowledge/`):
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
 | Corrections | medium | cap 7/11; pdb 3/4; weak inf1; R×1 | capture (class U) |
-| Facts other items need | **high** | cap 16/25; pdb 5/6 |  |
+| Facts other items need | **high** | cap 17/25; pdb 5/6 |  |
 
 ### 2.78 Z19 knowledge: `docs/knowledge/Z19.md`
 
@@ -3628,7 +3687,17 @@ Knowledge files (`docs/knowledge/`):
 | Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
 | Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
-### 2.109 X01 knowledge: `docs/knowledge/X01.md`
+### 2.109 P06 knowledge: `docs/knowledge/P06.md`
+
+| § | Rating | Reason | Raise by |
+|---|---|---|---|
+| Changes | medium | cap 24/24; client×4; pdb 0/1; weak inf2 dbb2; 1 PDB member(s) at another offset (nested or wrong: `X02-rate.py pdbmiss`) | check the offsets with `pdb.py` |
+| Sweep: README §2 / §3 against every batch-5 row of capture-vali… | medium | cap 13/13 | capture (class U) |
+| Original-server bugs | medium | no function cited; bug table (class X: effects are deductions) | cite and re-read the function |
+| Not reconstructed / uncertain | – | open points / boundary list, no claim to rate |  |
+| Coverage boundary | – | open points / boundary list, no claim to rate |  |
+
+### 2.110 X01 knowledge: `docs/knowledge/X01.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
@@ -3637,7 +3706,7 @@ Knowledge files (`docs/knowledge/`):
 | Facts X01 established by re-reading code | medium | cap 2/8 | capture 0x9407, 0x940B |
 | Bugs X01 owns | medium | cap 1/5; weak inf1; bug table (class X: effects are deductions) | capture (class U) |
 
-### 2.110 X02 knowledge: `docs/knowledge/X02.md`
+### 2.111 X02 knowledge: `docs/knowledge/X02.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
@@ -3648,14 +3717,14 @@ Knowledge files (`docs/knowledge/`):
 | 4. Follow-up items created by X02 | – | open points / boundary list, no claim to rate |  |
 | 5. Open questions | – | open points / boundary list, no claim to rate |  |
 
-### 2.111 X03 knowledge: `docs/knowledge/X03.md`
+### 2.112 X03 knowledge: `docs/knowledge/X03.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
 | 0. Rows and statements that look wrong (reported, not changed) | medium | no function cited | cite and re-read the function |
 | 1. Where things are in the README after X03 | medium | no function cited | cite and re-read the function |
 
-### 2.112 X04 knowledge: `docs/knowledge/X04.md`
+### 2.113 X04 knowledge: `docs/knowledge/X04.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
@@ -3666,7 +3735,7 @@ Knowledge files (`docs/knowledge/`):
 | 4. Uncertain / not reconstructed | – | open points / boundary list, no claim to rate |  |
 | 5. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
-### 2.113 X05 knowledge: `docs/knowledge/X05.md`
+### 2.114 X05 knowledge: `docs/knowledge/X05.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
@@ -3678,7 +3747,7 @@ Knowledge files (`docs/knowledge/`):
 | 6. Left open on purpose | medium | cap 5/9; weak inf1 | capture 0x106E, 0x203D, 0x242E |
 | 7. Ratings and the generator scripts | medium | no function cited | cite and re-read the function |
 
-### 2.114 X06 knowledge: `docs/knowledge/X06.md`
+### 2.115 X06 knowledge: `docs/knowledge/X06.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
@@ -3689,7 +3758,7 @@ Knowledge files (`docs/knowledge/`):
 | 4. Uncertain / not reconstructed | – | open points / boundary list, no claim to rate |  |
 | 5. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
-### 2.115 X07 knowledge: `docs/knowledge/X07.md`
+### 2.116 X07 knowledge: `docs/knowledge/X07.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
@@ -3700,19 +3769,48 @@ Knowledge files (`docs/knowledge/`):
 | 5. Left open, uncertain | – | open points / boundary list, no claim to rate |  |
 | 6. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
-### 2.116 X09 knowledge: `docs/knowledge/X09.md`
+### 2.117 X08 knowledge: `docs/knowledge/X08.md`
+
+| § | Rating | Reason | Raise by |
+|---|---|---|---|
+| 0. Facts for other items | medium | cap 2/2; weak dbb1 | capture (class U) |
+| 1. Rows per README table | medium | cap 4/5 | capture (class U) |
+| 2. capture-validation §13 batch-5 rows left out of README §5, w… | medium | cap 2/3; weak inf1 | capture (class U) |
+| 3. Original-server bugs | medium | no function cited; bug table (class X: effects are deductions) | cite and re-read the function |
+| 4. Uncertain / not reconstructed | – | open points / boundary list, no claim to rate |  |
+| 5. Coverage boundary | – | open points / boundary list, no claim to rate |  |
+
+### 2.118 X09 knowledge: `docs/knowledge/X09.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|
 | 1. Batch 5: result lines, corrected notes, run kits | medium | cap 11/13 | capture 0x5005 |
 | 2. What batch 5 left open → scenario | medium | cap 10/15; client×1; pdb 1/1; weak inf1 | capture 0x2023, 0x3807, 0x5005 |
-| 3. Ratings after batch 5 | medium | cap 2/6; weak inf1 | capture 0x0845, 0x5005 |
+| 3. Ratings after batch 5 | medium | cap 4/6; weak inf1 | capture 0x5005 |
 | 4. Which broadcasts stop at sight (Z01 §3.2 against `s45`'s sho… | medium | weak inf1 | second reading / client check |
 | 5. Order of work and reach after batch 5 (`capture-scenarios.md… | medium | cap 25/30 | capture 0x2023, 0x3803, 0x3807 |
 | 6. Left open, uncertain | – | open points / boundary list, no claim to rate |  |
 | 7. Coverage boundary | – | open points / boundary list, no claim to rate |  |
 
-### 2.117 K01 knowledge: `docs/knowledge/K01.md`
+### 2.119 X10 knowledge: `docs/knowledge/X10.md`
+
+| § | Rating | Reason | Raise by |
+|---|---|---|---|
+| 1. Changes made | medium | cap 1/1 | capture (class U) |
+| 2. Facts beyond X09 §4 (read by X10) | medium | cap 1/1; weak inf1 | capture (class U) |
+| 3. Original-server bugs | medium | weak inf1; bug table (class X: effects are deductions) | second reading / client check |
+| 4. Uncertain / not reconstructed | – | open points / boundary list, no claim to rate |  |
+| 5. Coverage boundary | – | open points / boundary list, no claim to rate |  |
+
+### 2.120 X12 knowledge: `docs/knowledge/X12.md`
+
+| § | Rating | Reason | Raise by |
+|---|---|---|---|
+| 1. Batch 6: result lines, corrected notes, scenario texts | medium | cap 14/14 | capture (class U) |
+| 2. What batch 6 left open → scenario | medium | cap 19/22; weak inf1 | capture 0x5005 |
+| 3. Ratings after batch 6 | medium | cap 6/9; weak inf1 | capture 0x1829, 0x5005 |
+
+### 2.121 K01 knowledge: `docs/knowledge/K01.md`
 
 | § | Rating | Reason | Raise by |
 |---|---|---|---|

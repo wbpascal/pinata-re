@@ -238,3 +238,78 @@ OVERRIDE.update({
                    'and 0x2020 {6} are in no capture', 'capture-scenarios 54 (key function 0x6F; /stand), test-client '
                    'case T27 (0x2020 {6})'),
 })
+
+# ---- X12 part 3: hand pass after capture batch 6 (s53; capture-validation §29–§31) -----------------------------
+OVERRIDE.update({
+    # raised by the generator on a confirmed row alone; the capture covers half of the section or another caller
+    ('Z02', '6.4'): ('medium', 'captured: the effect of a lone 0x200B on the storage state (the next 0x300B out of the '
+                     'storage gets 0x300C {0x246}; capture-validation §29.3) and 0x200B in every shop close; 0x2073 is '
+                     'in no capture, and which client window sent the lone 0x200B of s53 is not known (18 callers of '
+                     'the client sender FUN_0049e300)', 'capture-scenarios 53 step 7 (which window sends 0x200B); an '
+                     'NPC with a script menu (0x2073)'),
+    ('Z09', '5.7'): ('medium', 'fm_Marking is captured for a player link and for drops only (`&linkto` onto blocked '
+                     'ground: the target moved 12 and 245 units, none within 400 units -> kick 0x685, '
+                     'capture-validation §31.2; drops lie on the dropper\'s position, §31.4); the subject of the '
+                     'section, mob placement with `RegenInterval` as spacing and the collision test, was not checked '
+                     'in any capture, and the section has no opcode', 'compare the appear positions (0x1C08 / 0x1C09) '
+                     'of the mobs of one breeder with `RegenInterval`'),
+    # captured, with a class (baseline low: N, and its one opcode is the client menu packet)
+    ('Z04', '1.5'): ('medium', 'captured: the drop menu cancelled (0x3C02 {1} -> 0x3025 {0x1829}, no DB request, no '
+                     '0x3001; capture-validation §30.4) and confirmed (batch 3, §19.4); the destroy menu is in no '
+                     'capture and `ItemMenu_Open` is our name (README §4.8): a captured section in which a class '
+                     'applies', 'capture a destroy menu confirmed and cancelled; the lock index of a '
+                     'cancelled drop menu is capture-scenarios 56 step 6'),
+    # captured in s53 for one run; what stays code only
+    ('Z31', '11.5'): ('high', 'captured: one run of five steps (merge, two exchanges, two moves, one per DB answer, '
+                      'order by `ItemSortOrder`), 0x30A8 alone when nothing moves, 0x30A9 inside the wait '
+                      '(capture-validation §30.2, §30.3); code only: two items of one `ItemSort` row, a merge over '
+                      '`MaxLot`, three part stacks, the refusals 0x30AA / 0x30AB / 0x30AC, the 192-step budget, a DB '
+                      'failure inside a run, the end of the wait', 'capture-scenarios 56 (steps 1–5), test-client '
+                      'cases T30 / T31'),
+    # a false reference: the row's "§19.4" is capture-validation's own section
+    ('Z09', '19.4'): ('medium', 'read in code (0 of its 3 opcodes captured; one client function cited); the baseline\'s '
+                      '`cv ok` is a false reference: the batch-6 row "Drop beside a second player" of capture-validation '
+                      '§11 names "Z09 §11.3 / §11.4; §19.4" and means its own §19.4 (drop, pick-up)',
+                      'capture `&topview` or a Lua camera / fog call'),
+    # low -> medium by the generator (captured, corrected -> X11): the open branch and its scenario
+    ('W03', '6.4'): ('medium', 'captured: the weekly balance in a world without an academy (0x9857 -> 0x9858 {0x18B2}, '
+                     'every 60 s, 35 pairs; capture-validation §29.6), and the capture corrected the section (the '
+                     'request carries 1 unwritten byte, the repeat never ends: P02-B45 / B46; §13 -> X11); academy '
+                     'points, the level-up rewards and a balance that succeeds (0x9858 {0x18B0}) are in no capture',
+                     'capture-scenarios 19 step 8 (a world with a guild academy), 23'),
+    ('D04', '9.1'): ('medium', 'captured: 0x9857 -> 0x9858 {0x18B2} only (`usp_GuildAcademy_setRanking` without a row, '
+                     '*(db-backup)*; capture-validation §29.6; 0x9857 size corrected, §13 -> X11) and the empty '
+                     'start-up lists; the member / ranking loads of a real academy are in no capture, and '
+                     '`usp_GuildAcademy_getMemberList` differs between the backups', 'capture-scenarios 19 step 8, 23'),
+    # X09's row is out of date: s53 captured the load and the push
+    ('W04', '17.2'): ('high', 'all three packets are captured: the set 0x0846 -> CDB 0x0847 (s45, capture-validation '
+                      '§27.4), the load 0x0844 at the character login and the push 0x0845 after each map login with '
+                      'the values another character of the account stored (s53, §29.6); no row, no packet (six logins '
+                      'of B). W04-B60 (the session copy not updated by a set) is still a deduction: no capture sets '
+                      'the filter and then enters a map in the same session', ''),
+    # X09's row reworded: three of its four open things are captured, 0x24A is not
+    ('Z04', '4.1'): ('medium', 'captured: split-and-merge and the exchange onto a stack at MaxLot (capture-validation '
+                     '§26.2), the storage-closed refusal 0x246, the full-inventory refusal 0x20A and irm_Move out of '
+                     'the storage into the first empty cell (0x3428, GL 0x044C; s53, §29.3, §29.4); batch 5 extended '
+                     'the branch list (b >= MaxLot -> irm_Exchange; §13 -> X08); the 0x24A refusal and irm_Move with '
+                     'several empty cells are in no capture', 'capture-scenarios 53 steps 1 and 3, rerun as written '
+                     '(no NPC window closed before the drag)'),
+    # the subject is captured in part now
+    ('Z16', '2.6'): ('medium', 'captured: `sp_RemoveKQItem` at a map login outside a KQ map (0x3459 with two keys -> '
+                     '0x345A {0xB81} -> two empty cells, the storage stack stays; s53, capture-validation §29.2); '
+                     '`sp_KQItemDrop`, the `KQItem.shn` stats, the pick-up limit (0x34A) and the KQ-map branch '
+                     '(`KQ_Item_Drop`) are in no capture', 'a KQ played in a capture (scenario 31)'),
+    ('Z27', '7.2'): ('medium', 'of the consumers listed, one is captured: `ItemSortOrder` as the sort key of the '
+                     'auto-arrange run (s53, capture-validation §30.2; the run itself is Z31 §11.5). The captured '
+                     '0x3459 / 0x345A are the expiry (batch 3) and `sp_RemoveKQItem` (s53), not `sp_ItemInvenDelete` '
+                     'of this section; item-money prices, `itemdroplog` (GameLog 0x0798) and the event-item delete '
+                     'are in no capture', 'capture: a map login with an item of `eDelConditionType` 1; an item-money '
+                     'shop'),
+    ('Z05', '2.4'): ('medium', 'captured (two purchases in batch 3, capture-validation §20.3; four single purchases in '
+                     's53, §29.5), and the 0x3441 / 0x3442 layouts were corrected by the batch-3 capture (§20.5: '
+                     '`{ref, lock}`); 0x3443 / 0x5005 are in no capture: the 2016 client refused both soul-stone cases '
+                     'itself in batch 5 (§26.5) and never sent two 0x5001 inside one round trip in s53 (four requests '
+                     '108 ms apart at best, each answered first)', 'test-client case T18 (0x5005 {0x741} / {0x742} / '
+                     '{0x743}; capture-scenarios 53 step 6 is the 2016-client attempt); capture-scenarios 47 step 3 '
+                     'with S17 (0x3443, the DB-side refusal)'),
+})
