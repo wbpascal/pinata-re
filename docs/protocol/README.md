@@ -5,7 +5,9 @@ captures of a 2016 client on these servers ([capture-validation.md](capture-vali
 file **observed** means read in the decompiled code, **inferred** means deduced from it, and *(captured)* means seen
 on a real connection (the strongest evidence; where a capture and the code disagreed, the text below follows the
 capture and cites the code that explains it). Open questions are listed in [Unknowns](#unknowns). Statements changed
-after the captures are listed with their old wording in [`docs/knowledge/P04.md`](../knowledge/P04.md).
+after the captures are listed with their old wording in [`docs/knowledge/P04.md`](../knowledge/P04.md) and, for the
+later capture batches, in [`P05.md`](../knowledge/P05.md), [`P06.md`](../knowledge/P06.md) and
+[`P07.md`](../knowledge/P07.md).
 
 | Binary | SHA-256 (prefix) | Role | Client port |
 |---|---|---|---|
@@ -207,7 +209,7 @@ Client                Login                AccountDB  AccountLog   WM           
   |-- 0x581B KQ list (same tick) ---------------------------------------------->|
   |<-- login burst (Z01 §6, one server tick), parameter refresh one tick later -------------------------------|
   |                                                                          |<-- 0x180C link end -----------|
-  |<-- 0x180C burst: 0x1097, 0x1012, 0x9414, 0x5826, 0x10D9, 0x0849, 0x182A --|
+  |<-- 0x180C burst: 0x1097, 0x1012, 0x9414, [0x0845,] 0x5826, 0x10D9, 0x0849, 0x182A --|
 ```
 
 ### 2.1 Login server session states (observed, `FUN_00406680`)
@@ -233,7 +235,7 @@ Anything else closes the session.
 | WM: character login | `C 0x1001` → D `0x1004` → blocks → `0x1005` → `0x1003` + D `0x1036` + GameLog `0xC806`, then `0x7032` / `0x7033` / `0x7034` (`NC_CHAR_OPTION_IMPROVE_GET_SHORTCUTDATA_CMD`, `…_GET_KEYMAP_CMD`, `…_GET_GAMEOPTION_CMD`) | *(captured)* `0x1003` ~615 ms after `0x1001`; the option pushes come from `SendToClient_CharOptionData` FUN_00431680 after `0x1003`, 53 ms later, before the zone has answered `0x1801`. `0x1036 NC_CHAR_LOGIN_DB` goes to the CharDB (not to the zone). A character with `nTutorialState` 0 (`TS_PROGRESS`) **and** `nTutorialStep` 0 first gets the `0x1110 NC_CHAR_TUTORIAL_POPUP_REQ` popup (`C 0x1111 {bIsSkip}` → D `0x1112` → `0x1113`, then the same chain); state 0 with a step ≠ 0 gets no popup: the WM sets its login map to "RouT00", sends `0x111D NC_CHAR_TUTORIAL_DOING_CMD` and goes on with the chain (`fc_NC_CHAR_LOGIN_REQ` @ FUN_00422be0). Refusal: `0x1002` (zone down, P02-B33 tutorial skip and every further `0x1001` of that character in that WM session; §2.7) | capture-validation §4.1, §7.4, §18.7, §22.1, §23.6, §28.2; X01 §3.8; W01 §4.2, §6.2; W04 §8 |
 | Zone: seed | `0x0807` on accept | *(captured)* The client never sends `0x0806` (§1.4) | capture-validation §2.3; Z18 §1.3 |
 | Zone: map login | `C 0x1801` (+ `C 0x080D` to the WM, same tick) → zone → W `0x104B`, W → zone `0x104C`, zone → W `0x101C NC_CHAR_ZONE_CHARDATA_REQ`, W → zone blocks → `0x101D` → 15 client copies of the blocks (`0x1038` BASE … `0x441E` QUEST_RESET_TIME) → `0x1802` | *(captured)* `0x1802` 442–560 ms after `0x1801`; the blob copies come in W01 §6.3 table order, all before `0x1802`. On `0x1802` the client asks the WM for its options in one tick: `0x7004`, `0x700C` (answered from the CharDB, `0x7005`, `0x700D`) and `0x7C06 NC_PRISON_GET_REQ` (`0x7C07`). Refusal: `0x1804 {0x147, index}` + WM `0x0C1A {0, 0, 0x68E}` when an SHN checksum differs (§2.7) | capture-validation §5.1, §4.1, §7.5.2, §28.6; X01 §3.9; Z01 §5.2, §5.3; W01 §7.2 |
-| Zone: login complete | `C 0x1803` and, in the same client tick, `0x2001 NC_ACT_CHAT_REQ "&adminlevel"`, `0x200B NC_ACT_ENDOFTRADE_CMD` ×3, on the first map login also `0x302C` / `0x3020`; to the WM `0x581B NC_KQ_LIST_REFRESH_REQ` | *(captured)* The zone answers with the 17-step login burst of Z01 §6 in one server tick (6–18 ms), then the parameter refresh (`0x1035`, `0x240E`, `0x240F`, `0x245F`) one tick later; the zone's `0x180C` makes the WM send `0x1097`, `0x1012`, `0x9414`, `0x5826`, `0x10D9`, `0x0849`, `0x182A` (W01 §7.3 call order; the once-per-character ones only on the first map login). `0x1803` also arms the zone's 10-min auto-save (StoreType 10, §2.4 "Zone process killed") | capture-validation §5.1, §4.1, §23.5; X01 §3.10; Z01 §6, §8.4; W01 §7.3; W04 §17 |
+| Zone: login complete | `C 0x1803` and, in the same client tick, `0x2001 NC_ACT_CHAT_REQ "&adminlevel"`, `0x200B NC_ACT_ENDOFTRADE_CMD` ×3, on the first map login also `0x302C` / `0x3020`; to the WM `0x581B NC_KQ_LIST_REFRESH_REQ` | *(captured)* The zone answers with the 17-step login burst of Z01 §6 in one server tick (6–18 ms), then the parameter refresh (`0x1035`, `0x240E`, `0x240F`, `0x245F`) one tick later; the zone's `0x180C` makes the WM send `0x1097`, `0x1012`, `0x9414`, `0x5826`, `0x10D9`, `0x0849`, `0x182A` (W01 §7.3 call order; the once-per-character ones only on the first map login). An account with a stored spam-filter row also gets the WM's `0x0845 NC_MISC_GET_CHAT_BLOCK_SPAM_FILTER_CMD {bIsSpamSpread, bIsSpamBlock, nSpamFilterRate}` on every `0x180C`, between `0x9414` and `0x5826` (the call order of the WM's `0x180C` handler, W01 §7.3; captured once each: 81 ms after the `0x1803` of a map login, 8 ms after that of a same-zone link, §2.3) *(captured, capture-validation §29.6)*: the row is per user number (the CharDB hands it to the WM as `0x0844` in the character load, also when another character of the account stored it), and an account without a row gets neither packet (`ChatBlockSpamFilterRefresh` @ FUN_00431cd0, W04 §17.2). In the zone's burst the objects in sight come as batches: mobs and characters (`0x1C09`, `0x1C07`), then the drop items as `0x1C0B NC_BRIEFINFO_ITEMONFIELD_CMD {u8 itemnum, itemnum × 15-byte entry}` *(captured, capture-validation §31.3)*; an entry's pick-up bit (`attr.looting`, value 8) is the one last computed for another player, not for the receiver **(original bug) Z18-B16** (Z18 §2.1), so the client may ask for an item it has no right to (`0x3009` → `0x300A {0x345}`). The burst's `sp_RemoveKQItem` @ FUN_0050f8c0 destroys the unlocked KQ items (`ItemInfoServer.KQItem`) of the inventory and the equipment when the map is not a KQ map (rows with `KQ_Item_Drop` on a KQ map too): one CharDB `0x3459` with all keys per box that has such an item (inventory, then equipment; captured: the inventory's, 12 ms after the `0x1803`) → `0x345A` → one `0x3001` per cell with both cells empty, no text; the account storage is not touched *(captured, capture-validation §29.2; Z16 §2.6)*. `0x1803` also arms the zone's 10-min auto-save (StoreType 10, §2.4 "Zone process killed") | capture-validation §5.1, §4.1, §23.5, §29.2, §29.6, §31.3; X01 §3.10; Z01 §6, §8.4; W01 §7.3; W04 §17; Z16 §2.6; Z18 §2.1 |
 
 The login request, the world list and the world select also run over the server links (Login ↔ AccountDB /
 AccountLogDB / WM, WM ↔ CharDB, zone ↔ WM); their captured order is in capture-validation §7.2, §7.4 and §7.5.2.
@@ -246,8 +248,22 @@ Town portal: `C 0x2401` → `0x2402`, `C 0x200A` → `0x243D`, `0x201C`; the cli
 `0x200B`) → `0x181B NC_MAP_TOWNPORTAL_ACK` → `0x180A` ~90 ms later (Z01 §7.3). Gate: `C 0x2401`, `C 0x200A` →
 `0x3C01` server menu → `C 0x3C02` → `0x180A` (no `0x181B`). The client opens a new zone connection (seed on accept,
 `0x1801`, with `0x080D` to the WM in the same tick) and runs §2.2's zone steps again; after the new `0x1803` the WM
-repeats only `0x5826` and `0x182A`. A destination on the same zone gets `0x1809 NC_MAP_LINKSAME_CMD {mapIndex, x, y}` instead (no
-new connection; *(captured)* with `&linkto`, capture-validation §18.6). The players in sight see a same-zone link as
+repeats only `0x5826` and `0x182A`, with `0x0845` before them for an account with a spam-filter row (§2.2). A destination on the same zone gets `0x1809 NC_MAP_LINKSAME_CMD {mapIndex, x, y}` instead (no
+new connection; *(captured)* with `&linkto`, capture-validation §18.6). Its `x` / `y` are the position the zone
+marked, not the link's own: `so_LinkTo` reads them back after `so_MapMarking` @ FUN_00466470 → `FieldMap::fm_Marking`
+@ FUN_00452fd0, which moves a target that is blocked or has an object within 25 units to a free point of its spiral (32 rings of
+points, Z09 §11.7; 25 units spacing, at most 16 × 25 = 400 units away; the last point tried is taken on the block
+test alone) *(captured: `&linkto RouN 7500 8450` →
+`0x1809 {150, 7512, 8429}`, a free target keeps its coordinates; capture-validation §31.2)*. When the marking fails (captured: no free point, or a candidate point outside the map; in the code any failure of
+`so_MapMarking`, also a map without a field), the zone calls `so_Disconnect(0x685)` instead of sending `0x1809`: the link's
+one save with the old position (StoreType 2), WM `0x0C1A {usrregnum, wldmanhandle, 0x685}` → client `0x0C17 {0x685}`,
+no `0x0C31`, and the players in sight get `0x1805 {handle}` twice **(original bug) P07-B1** *(captured five times,
+capture-validation §31.2; §2.4 "Kicked by the zone"; Z01 §7.1, which still gives the link's own coordinates for
+`x` / `y`; Z09 §11.7)*. An accepted
+same-zone link saves the same way (zone → WM `0x180B`, `0x0410 StoreType 2`) before its `0x1809`, which leaves 2–31 ms
+after the command; the client answers with a new `0x1803` 93–164 ms later, and the zone's burst and the WM's
+`0x180C` pushes (`0x0845`, `0x5826`, `0x182A`) follow as after a link to another zone *(captured 16 times,
+capture-validation §31.2; `0x0845` after A's link at 1987.836, §29.6)*. The players in sight see a same-zone link as
 `0x1805 NC_MAP_LOGOUT_CMD {handle}` (the logout broadcast, Z01 §3.2), not as a sight leave `0x1C0E`, and the handle
 stays *(captured: `&linkto`, capture-validation §18.6; a town revive onto the same zone, where the mover gets `0x104F
 NC_CHAR_REVIVESAME_CMD` instead of `0x1809`, §27.2)*. Detail: capture-validation §6.1, §4.1, §7.5.4; X01 §3.11; Z01 §7.
@@ -267,7 +283,10 @@ handler reads no `LogoutType`: once the 8 s have passed it runs `sp_Schedule_Log
 - **Back to the world list** (`LogoutType 0` after `0x0C33`): before the `0x0C18`, WM `C 0x0C33
   NC_USER_WILL_WORLD_SELECT_REQ` → (Login `0x0C35` / `0x0C36`) → `0x0C34 NC_USER_WILL_WORLD_SELECT_ACK {nError 0x1E58,
   sOTP[32]}`; then `0x0C18 {0}` closes the WM session as a quit does (below), and the client logs in again with the
-  token (§2.2). From the character list the client sends only `0x0C33` → `0x0C34` and closes the WM connection
+  token (§2.2). The zone side is the quit's too, in either order *(captured, capture-validation §31.7)*: the zone that
+  read the client's `0x0C18` first saved once (StoreType 9 + `0x0C31`, 6 ms later); the one that read the WM's
+  `0x0C19` first saved with StoreType 4, 7, 4, once more with 4 on the `0x0C16` of the token login that followed
+  (§2.5), then 9 + `0x0C31` 12.95 s after the `0x1071` (P02-B35). From the character list the client sends only `0x0C33` → `0x0C34` and closes the WM connection
   without `0x0C18`; the WM's `CWMClientSession::Close` @ FUN_00437030 *(pdb2016)* then sends AccountDB `0x0C11 {playmin 0, 0x780}` and `0x0C19` to every
   zone (capture-validation §23.2).
 - **Back to character select** (`LogoutType 1`) *(captured, capture-validation §22.5, §23.1, §23.2)*: the zone saves once
@@ -323,7 +342,19 @@ handle, or one whose user number differs (`GetSession` @ FUN_00437860 looks up s
 no `0x0C17`. The GM's notice reads
 " is banned" without the name **(original bug) P02-B41**. A kick of a player on another zone never arrives: the ring
 search sends the kick layout under the search opcode and no zone finds the name **(original bug) Z11-B6**
-(capture-validation §28.5). Detail: W01 §5.2; Z01 §8.3; Z11 §4.5.
+(capture-validation §28.5). A same-zone link whose marking fails (§2.3) is kicked with reason
+`0x685` *(captured, capture-validation §31.2)*: `so_Disconnect` @ FUN_0054f340 sends `0x0C1A {usrregnum,
+wldmanhandle, 0x685}` 1 ms after the link's own save (StoreType 2, old position) and runs `so_banning(p, 0)`
+@ FUN_00558b70 in the same call. Unlike the `&kickout` path this leaves nothing more on the wire: `so_LinkTo` has
+already unmarked the player and set its mode to 0, so the `so_Unmark(0, 1, 4)` of `so_banning` saves nothing
+(`ws_save2DB` @ FUN_00455a10 skips a player in mode 0) and the object is freed at once: no StoreType 4 save, no
+Kickout timer, no StoreType 3 and no `0x0C31`, and the WM's two `0x0C19` find nobody. The players in sight get
+`0x1805 NC_MAP_LOGOUT_CMD {handle}` twice in one segment, 14–18 ms after the `0x0C1A` *(captured at all five kicks;
+an accepted link gives one)*, one for the link's unmark and one for the unmark of `so_banning` *(inferred)*
+**(original bug) P07-B1**. `0x0C17 {0x685}` comes 1–15 ms after the `0x0C1A`, the client's
+`0x0C18 {0}` 21 ms after that (first kick), then the WM's quit path (`0x0C19` to the zones twice, `0x1037`); the next
+login starts at the saved, old position. `0x685` has no client text (not in `client-error-codes.json`).
+Detail: W01 §5.2; Z01 §7.1, §8.3; Z11 §4.5.
 
 **Zone process killed** *(captured, capture-validation §23.5, §23.6)*. The zone dies without a save. What was committed
 through a CharDB transaction survives: `&getmoney` (`so_ply_PickupMoney`) has its `0x3438` → `0x3439` back in 15–22 ms,
@@ -477,10 +508,11 @@ until the client presents the same 32 values in `0x0C0F`.
 | `0x1003` | S→C | `char zone_ip[16]; u16 zone_port` | `NC_CHAR_LOGIN_ACK`, zone handoff, sent after CharDB `0x1005 NC_CHAR_CHARDATA_ACK`. In the same ms the WM sends `0x1036 NC_CHAR_LOGIN_DB` to the **CharDB** and `0xC806` to the GameLog, then `0x7032`–`0x7034` to the client *(captured, §2.2)* |
 | `0x080D` | C→S | – | `NC_MISC_GAMETIME_REQ`: after `0x0C14` and in the tick of every zone `0x1801` *(captured)* → `0x080E NC_MISC_GAMETIME_ACK {u8 hour, u8 minute, u8 second}` (W01 §5.3) |
 | `0x7032` / `0x7033` / `0x7034` | S→C | option blobs | `NC_CHAR_OPTION_IMPROVE_GET_SHORTCUTDATA_CMD` / `…_GET_KEYMAP_CMD` / `…_GET_GAMEOPTION_CMD`, pushed after `0x1003` (`SendToClient_CharOptionData` FUN_00431680, W04 §8) |
+| `0x0845` | S→C | `u8 bIsSpamSpread; u8 bIsSpamBlock; u8 nSpamFilterRate` (3 bytes) | `NC_MISC_GET_CHAT_BLOCK_SPAM_FILTER_CMD`: pushed after every map login and same-zone link (zone `0x180C`; on the wire between `0x9414` and `0x5826`), only to an account with a stored spam-filter row; the row is per user number and reaches the WM as CharDB `0x0844 NC_MISC_GET_CHAT_BLOCK_SPAM_FILTER_DB_CMD {u16 wmHandle; u32 nUserNo; u32 nCharNo; the 3 bytes}` in the character load *(captured, §2.2; capture-validation §29.6)*. The client sets its three chat spam options from it (`On_NC_MISC_GET_CHAT_BLOCK_SPAM_FILTER_CMD` *(pdb2017 name)* FUN_004a5820). A change (`C 0x0846`) goes to the DB only, so the next map login pushes the old values back **(original bug) W04-B60** (W04 §17.2) |
 | `0x0C33` → `0x0C34` | C→S, S→C | – → `u16 nError; char sOTP[32]` | `NC_USER_WILL_WORLD_SELECT_REQ` / `_ACK`: back to the world list; the WM gets a one-time token from Login (`0x0C35` / `0x0C36`), `0x1E58` = OK (§2.4, W01 §5.1) |
 | `0x0C18` | C→S | `u8 LogoutType` | `NC_USER_NORMALLOGOUT_CMD`; sent to the WM and the zone together. 0 = quit or back to the world list, 1 = back to character select, both *(captured)* (W01 §5.1); the zone reads no `LogoutType` (§2.4) |
 | `0x0C1F` | C→S | – (the client sends 1 unset byte) | `NC_USER_AVATAR_LIST_REQ` *(pdb2016, empty struct)*: after `0x0C18 {1}`, reload the character list; `fc_NC_USER_AVATAR_LIST_REQ` @ FUN_00412ee0 ignores the payload and sends CharDB `0x0C12` → `0x0C14` (§2.4) *(captured, capture-validation §22.5, §22.6)* |
-| `0x0C17` | S→C | `u16 reason` | `NC_USER_CONNECTCUT_CMD`, then the WM closes the session; `0x683` = duplicate login (§2.5), zone kick reasons are passed on from zone `0x0C1A NC_USER_CONNECTCUT2WORLDMANAGER_CMD {…, u32 usrregnum @+6, u16 wldmanhandle @+0xa, u16 reason @+0xc}` when the user number matches the session of that handle (W01 §5.2): `0x68B` = `&kickout` *(captured, §2.4 "Kicked by the zone")*; a `0x0C1A` with user number 0 (`0x68E` SHN refusal, `0x689` name mismatch) sends nothing *(captured, §2.6, §2.7)*. The client acts only on `0x683` (C01); after a `0x68B` kick it shows "Disconnected from the server." and sends `0x0C18 {0}` because the zone socket closed (§2.4 "Zone connection lost", *inferred*) |
+| `0x0C17` | S→C | `u16 reason` | `NC_USER_CONNECTCUT_CMD`, then the WM closes the session; `0x683` = duplicate login (§2.5), zone kick reasons are passed on from zone `0x0C1A NC_USER_CONNECTCUT2WORLDMANAGER_CMD {…, u32 usrregnum @+6, u16 wldmanhandle @+0xa, u16 reason @+0xc}` when the user number matches the session of that handle (W01 §5.2): `0x68B` = `&kickout` *(captured, §2.4 "Kicked by the zone")*, `0x685` = a link or map placement failed (senders: Z01 §8.3), *(captured)* for a same-zone link whose marking found no free point (§2.3); a `0x0C1A` with user number 0 (`0x68E` SHN refusal, `0x689` name mismatch) sends nothing *(captured, §2.6, §2.7)*. The client acts only on `0x683` (C01); after a `0x68B` kick it shows "Disconnected from the server." and sends `0x0C18 {0}` because the zone socket closed (§2.4 "Zone connection lost", *inferred*); a `0x685` kick is followed by `0x0C18 {0}` in the same way *(captured)* |
 | `0x1401` | C→S | `u8 slotnum; char name[20]; u8 char_shape[4]` (25 bytes; shape byte 0 = `race:2, chrclass:5, gender:1`, then hairtype, haircolor, faceshape) | `NC_AVATAR_CREATE_REQ` *(pdb2016)*: checked by the WM (slot, name, class level rule), then CharDB `0x1402` → `0x1405` (§2.6; W01 §4.1, D02 §3.3) *(captured: `{2, "X37Del", 0x85}` = Fighter)* |
 | `0x1406` / `0x1404` | S→C | `u8 numofavatar; AVATAR` (131 bytes) / `u16 err` | `NC_AVATAR_CREATESUCC_ACK` / `NC_AVATAR_CREATEFAIL_ACK`. Every refusal the WM finds itself answers `0x84` "name already taken" (W01-B2); CharDB failures pass on its code (`0x1403`; `0x181` "The name is already in use." *(captured)*, §2.6) |
 | `0x1407` | C→S | `u8 slot` | `NC_AVATAR_ERASE_REQ` *(pdb2016)*: the WM asks the CharDB for the guild first (`0x1413` → `0x1414`), then `0x1408` (§2.6; W01 §4.1, W03 §4.5) *(captured)* |
@@ -501,7 +533,9 @@ The other 160 WM handlers (party, friends, guild, raid, chat channels, …) are 
 | `0x1804` | S→C | `u16 error; u8 index` | `NC_MAP_LOGINFAIL_ACK`, map login failed. `0x0147` = SHN checksum mismatch, `index` = the first differing entry of the `CShnDataFileCheckSum` table (32 = MapViewInfo *(captured)*); the zone then sends WM `0x0C1A {0, 0, 0x68E}` and closes. Client: at the first map login after `0x1003` (handler @ FUN_004778c0) "The client has been illegally manipulated. Please reinstall the client." and back to the login screen *(captured, §2.7)*; at a map login after a link (§2.3; handler @ FUN_00626140) "Failed to move to another map.", mark SHN #index bad and leave the scene (C01) (Z01 §5.2). Also sent on `0x101E NC_CHAR_ZONE_CHARDATAFAIL_ACK` |
 | `0x1802` | S→C | `u16 charhandle; CHAR_PARAMETER_DATA param` (0xE8); `SHINE_XY_TYPE logincoord` (242 bytes) | `NC_MAP_LOGIN_ACK` (struct `PROTO_NC_CHAR_MAPLOGIN_ACK` *(pdb2016)*), sent in `wms_NC_CHAR_ZONE_CHARDATA_ACK` (FUN_005a3590 → FUN_005a3140) once WM delivers the character, after the 15 client blob copies `0x1038` … `0x441E` *(captured, §2.2)*. Field layout: packets-zone.md (Z07 §1.5) |
 | `0x1803` | C→S | – | `NC_MAP_LOGINCOMPLETE_CMD`. Zone then pushes the login burst in one server tick (`sp_NC_MAP_LOGINCOMPLETE_CMD` FUN_00443390, Z01 §6; captured order in capture-validation §5.1) and tells the WM `0x180C` |
+| `0x1C0B` | S→C | `u8 itemnum; { u16 handle; u16 itemid; u32 x; u32 y; u16 dropmobhandle; u8 attr }[itemnum]` (1 + 15 × n bytes) | `NC_BRIEFINFO_ITEMONFIELD_CMD` (entry = `PROTO_NC_BRIEFINFO_DROPEDITEM_CMD` *(pdb2016)*): the drop items in sight at a map entry, in the `0x1803` burst after the mob and character batches *(captured, §2.2; capture-validation §31.3)*; a later drop comes alone as `0x1C0A`. `attr` = `{rareness:3, looting:1}` *(pdb2016)*; `looting` (value 8) = the receiver may pick it up, but the bit sent here is the one last computed for another player **(original bug) Z18-B16** (Z18 §2.1). Client: `On_NC_BRIEFINFO_ITEMONFIELD_CMD` *(pdb2017 name)* FUN_004998c0 adds each entry to its drop-item list |
 | `0x180A` | S→C | `u16 mapIndex; u32 x; u32 y; char zoneIp[16]; u16 zonePort; u16 wmHandle` | `NC_MAP_LINKOTHER_CMD`, last packet of a zone stream on a map change to another zone; the client connects to `zoneIp:zonePort` (§2.3, Z01 §7.1) |
+| `0x1809` | S→C | `u16 mapIndex; u32 x; u32 y` (10 bytes) | `NC_MAP_LINKSAME_CMD`, map change on the same zone, no new connection; `x` / `y` = the position after the zone's marking, up to 400 units from the link's target when that is blocked or has an object within 25 units *(captured)*; when the marking fails the zone sends no `0x1809` and kicks with `0x685` (§2.3, Z01 §7.1). Client `GameFrameWork` FUN_0049feb0 copies the 10 bytes and reloads the map |
 | `0x1071`, `0x0C18` | C→S | –, `u8 LogoutType` | `NC_CHAR_LOGOUTREADY_CMD` starts the logout countdown; `0x0C18` 10 s later (accepted after 8 s, any `LogoutType`) ends the session: the zone saves once (StoreType 9), sends the WM `0x0C31`, frees the player and sends the client nothing; a WM kick handled first adds saves (P02-B35, §2.4, Z01 §8.1, Z07 §3.3) |
 
 Zone → WM `0x104B NC_CHAR_REGISTNUMBER_REQ` (internal): `u16 zone_handle, u32 0xFFFFFFFF, u16 wm_handle,
