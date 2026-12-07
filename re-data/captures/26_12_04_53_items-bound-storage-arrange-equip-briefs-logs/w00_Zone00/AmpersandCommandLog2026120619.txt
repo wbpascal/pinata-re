@@ -1,0 +1,57 @@
+19:00:42 : [X53A] &cleariv
+19:00:49 : [X53A] &makeitem LowHpPotion -l10
+19:02:34 : [X53A] &getmoney 100000
+19:04:17 : [X53A] &clearinv
+19:04:20 : [X53A] &cleariv
+19:04:23 : [X53A] &makeitem BestLowHpPotion -l7
+19:04:30 : [X53A] &makeitem TwoHandAxe
+19:04:33 : [X53A] &makeitem LeatherBoots
+19:04:36 : [X53A] &makeitem WoodenShield
+19:04:40 : [X53A] &makeitem BestLowHpPotion -l12
+19:04:43 : [X53A] &makeitem ShortSword
+19:04:47 : [X53A] &makeitem LeatherBoots
+19:09:55 : [X53B] &adminlevel
+19:10:21 : [X53B] &linkto RouN 9000 7450
+19:11:04 : [X53B] &adminlevel
+19:11:07 : [X53B] &linkto RouN 9000 7450
+19:11:33 : [X53B] &adminlevel
+19:12:35 : [X53B] &linkto RouN 9000 7450
+19:13:00 : [X53B] &adminlevel
+19:13:04 : [X53B] &linkto RouN 8000 7450
+19:13:04 : [X53B] &adminlevel
+19:13:24 : [X53B] &linkto RouN 8000 7050
+19:13:24 : [X53B] &adminlevel
+19:13:30 : [X53B] &linkto RouN 9000 7050
+19:13:57 : [X53B] &adminlevel
+19:14:10 : [X53B] &linkto RouN 8000 7050
+19:14:10 : [X53B] &adminlevel
+19:14:15 : [X53B] &linkto RouN 8000 6550
+19:14:15 : [X53B] &adminlevel
+19:14:23 : [X53B] &linkto RouN 8000 6050
+19:14:23 : [X53B] &adminlevel
+19:14:30 : [X53B] &linkto RouN 8000 7450
+19:14:30 : [X53B] &adminlevel
+19:14:35 : [X53B] &linkto RouN 7000 7450
+19:14:35 : [X53B] &adminlevel
+19:15:20 : [X53B] &linkto RouN 7500 7450
+19:15:20 : [X53B] &adminlevel
+19:15:49 : [X53B] &linkto RouN 7500 8450
+19:15:49 : [X53B] &adminlevel
+19:15:59 : [X53B] &linkto RouN 7000 8450
+19:15:59 : [X53B] &adminlevel
+19:16:04 : [X53B] &linkto RouN 7000 8950
+19:16:05 : [X53B] &adminlevel
+19:16:27 : [X53B] &linkto RouN 9000 8950
+19:17:46 : [X53B] &adminlevel
+19:17:47 : [X53B] &linkto RouN 5000 8950
+19:17:47 : [X53B] &adminlevel
+19:18:05 : [X53B] &linkto RouN 7000 8950
+19:18:05 : [X53B] &adminlevel
+19:23:12 : [X53B] &dimension 1
+19:23:27 : [X53B] &dimension 0
+19:26:37 : [X53A] &linkto RouN 7000 7450
+19:26:38 : [X53A] &adminlevel
+19:26:55 : [X53B] &linkto RouN 7000 7450
+19:26:55 : [X53B] &adminlevel
+19:27:23 : [X53B] &linkto RouN 7000 7450
+19:27:23 : [X53B] &adminlevel

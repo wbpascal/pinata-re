@@ -1,5 +1,5 @@
 {
- "_about": "P02 capture validation. 'packets': layouts corrected or first annotated from captures (they override earlier annotation files that sort before P02.json). 'evidence': opcodes whose existing annotation a capture confirmed field by field, without changing it; an entry may carry a captured variant 'layout' that pcap_decode.py tries when the hand annotation does not fit (W04 0x7C07 short form, 0x7037 tail) (`packets.py` renders each entry as a **Captured** line in packets-<server>.md; capture-validation.md has the full reasoning). Capture names are re-data/captures/26_11_15_<name>.pcapng. Batch-2 aliases: 'shop' = 26_11_15_buy item, equip item, use storage, unequip, sell item, travel portal, attack, use soulstones; 'combat' = 26_11_15_travel portal, attack mob, pick-up item, die, revive, linkto. Batch-3 aliases: 's14', 's21', 's21b', 's21c', 's21d', 's37' = 26_11_15_14_second-client-in-sight, 26_11_15_21_items-drop-split-storage-use-shop, 26_11_15_21b_purchase-attr-write-fail, 26_11_15_21c_expired-item, 26_11_15_21d_stack-over-maxlot, 26_11_15_37_login-heartbeat-refusals-delete. Batch-4 aliases (prefix 26_11_16_): 's37b', 's38', 's24' = 26_11_16_37b_char-select-rename-refusals, 26_11_16_38_session-loss-kicks-char-select, 26_11_16_24_skills-abstates-stat-points. Batch-5 aliases: 's46' = 26_11_16_46_items-merge-buyback-refusals, 's45' = 26_11_21_45_walk-sit-emote-stop-shout-whisper-cast-abort, 's52' = 26_11_21_52_stale-tutorial-rename-kickout-shn.",
+ "_about": "P02 capture validation. 'packets': layouts corrected or first annotated from captures (they override earlier annotation files that sort before P02.json). 'evidence': opcodes whose existing annotation a capture confirmed field by field, without changing it; an entry may carry a captured variant 'layout' that pcap_decode.py tries when the hand annotation does not fit (W04 0x7C07 short form, 0x7037 tail) (`packets.py` renders each entry as a **Captured** line in packets-<server>.md; capture-validation.md has the full reasoning). Capture names are re-data/captures/26_11_15_<name>.pcapng. Batch-2 aliases: 'shop' = 26_11_15_buy item, equip item, use storage, unequip, sell item, travel portal, attack, use soulstones; 'combat' = 26_11_15_travel portal, attack mob, pick-up item, die, revive, linkto. Batch-3 aliases: 's14', 's21', 's21b', 's21c', 's21d', 's37' = 26_11_15_14_second-client-in-sight, 26_11_15_21_items-drop-split-storage-use-shop, 26_11_15_21b_purchase-attr-write-fail, 26_11_15_21c_expired-item, 26_11_15_21d_stack-over-maxlot, 26_11_15_37_login-heartbeat-refusals-delete. Batch-4 aliases (prefix 26_11_16_): 's37b', 's38', 's24' = 26_11_16_37b_char-select-rename-refusals, 26_11_16_38_session-loss-kicks-char-select, 26_11_16_24_skills-abstates-stat-points. Batch-5 aliases: 's46' = 26_11_16_46_items-merge-buyback-refusals, 's45' = 26_11_21_45_walk-sit-emote-stop-shout-whisper-cast-abort, 's52' = 26_11_21_52_stale-tutorial-rename-kickout-shn. Batch-6 alias: 's53' = 26_12_04_53_items-bound-storage-arrange-equip-briefs.",
  "packets": {
   "login": {
    "0x0c37": {
@@ -4357,6 +4357,20 @@
      ]
     ],
     "notes": "P02 batch 5 (s46, capture-validation §26.3): 77 bytes; the pdb2016 struct ends at Vendor (64)"
+   },
+   "0x9857": {
+    "dir": "WM→CharDB",
+    "name": "NC_GUILD_ACADEMY_DB_RANK_BALANCE_REQ",
+    "basis": "wm CGuildManager::ProcessGuildAcademy FUN_00441200 (W03 §6.4): CSendPacket::ID(0x9857, 1, NULL); the PROTO struct has no member (pdb2016 and pdb2017 size 0x1 = sizeof of an empty struct, which is the declared length); character FUN_0041db80 (D04 §9.1) reads no payload",
+    "fields": [
+     [
+      0,
+      "u8",
+      "(unset)",
+      "never written (payload size 1, no source); evidence: capture:s53: 0xD3 in all 35 requests"
+     ]
+    ],
+    "notes": "P02 batch 6 (s53, capture-validation §29.6): sent every 60 s once the weekly deadline has passed; answered 0x9858 {0x18B2} each time in a world without a guild academy (P02-B45)"
    }
   }
  },
@@ -4783,10 +4797,12 @@
     "dir": "S→C",
     "captures": [
      "login-errors",
-     "s52"
+     "s52",
+     "s53"
     ],
     "fields": {
-     "reason": "0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4)"
+     "reason": "0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4)",
+     "s53": "§31.2: 0x685 ×5, 1–15 ms after the zone's 0x0C1A {104, WM handle, 0x685} (so_Disconnect after a failed &linkto marking)"
     }
    },
    "0x0c0d": {
@@ -6078,13 +6094,15 @@
    "0x0c1a": {
     "dir": "Zone→WM",
     "captures": [
-     "s37b"
+     "s37b",
+     "s53"
     ],
     "fields": {
      "netpacketzoneheader": "all 0xFF",
      "usrregnum": "0 (not set: so_SetRegistNumber failed)",
      "wldmanhandle": "0",
-     "reason": "0x689"
+     "reason": "0x689",
+     "s53": "§31.2: {ref all 0xFF, usrregnum 104, wldmanhandle 25000 … 35000, reason 0x685} ×5 from so_Disconnect"
     }
    },
    "0x0c31": {
@@ -6198,6 +6216,41 @@
      "receiver": "the request's receiver echoed ('X45Nobody')"
     },
     "note": "22 bytes payload, 10 ms after 0x200C; nothing else sent (capture-validation §27.5)"
+   },
+   "0x0844": {
+    "dir": "CharDB→WM",
+    "fields": {
+     "wmHandle": "25001",
+     "nUserNo": "103",
+     "nCharNo": "17 (the session's character; the row is per user number: stored by charNo 15 in s45)",
+     "bIsSpamSpread / bIsSpamBlock / nSpamFilterRate": "0 / 1 / 55"
+    },
+    "note": "13 bytes, in the character stream after 0x1001; none for user 104 (no row) (capture-validation §29.6)",
+    "captures": [
+     "s53"
+    ]
+   },
+   "0x0845": {
+    "dir": "S→C",
+    "fields": {
+     "bIsSpamSpread": "0",
+     "bIsSpamBlock": "1",
+     "nSpamFilterRate": "55 (3 bytes; 81 and 8 ms after each of the two 0x1803)"
+    },
+    "note": "capture-validation §29.6",
+    "captures": [
+     "s53"
+    ]
+   },
+   "0x9858": {
+    "dir": "CharDB→WM",
+    "fields": {
+     "Error": "0x18B2 (6322, failure: usp_GuildAcademy_setRanking nRet −1593) in all 35; 3–23 ms after 0x9857"
+    },
+    "note": "capture-validation §29.6",
+    "captures": [
+     "s53"
+    ]
    }
   },
   "zone": {
@@ -6407,20 +6460,24 @@
     "dir": "S→C",
     "captures": [
      "idle_in_world",
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
-     "_": "29 per login, own handle"
+     "_": "29 per login, own handle",
+     "s53": "§31.6: {8007, 10} for the shield's unequip and for the two-hander swap (before the 0x1C05), {8007, 12} for the axe's unequip; to the other player only"
     }
    },
    "0x1c05": {
     "dir": "S→C",
     "captures": [
      "idle_in_world",
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
-     "_": "nSlotNum stale 0x74 (Z18-B10)"
+     "_": "nSlotNum stale 0x74 (Z18-B10)",
+     "s53": "§31.6: {8007, 250, 0, nSlotNum 0xFF, 0xFFFF, 0xFF} ×2, {8007, 352, 0, nSlotNum 0, …}: to the other player only; nSlotNum unwritten (Z18-B10)"
     }
    },
    "0x583a": {
@@ -6730,23 +6787,27 @@
    "0x3C01": {
     "dir": "S→C",
     "captures": [
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
      "title": "'Do you want to move to Forest of Tides field?'",
      "npcHandle": "gate 17311",
      "limitRange": "1000",
-     "menunum": "2 (Yes 0, No 1)"
+     "menunum": "2 (Yes 0, No 1)",
+     "s53": "drop menu: title 'Do you want to discard the item?', npcHandle 0xFFFF, npcPosition = the player's own, limitRange 1000, OK 0 / Cancel 1 (§30.4)"
     },
     "note": "capture-validation §6"
    },
    "0x3C02": {
     "dir": "C→S",
     "captures": [
-     "walk-run-portals"
+     "walk-run-portals",
+     "s53"
     ],
     "fields": {
-     "reply": "0 = Yes → smfm_Link"
+     "reply": "0 = Yes → smfm_Link",
+     "s53": "reply 1 = Cancel on the drop menu → 0x3025 {0x1829}"
     },
     "note": "capture-validation §6"
    },
@@ -7102,10 +7163,12 @@
     "dir": "C→S",
     "captures": [
      "shop",
-     "combat"
+     "combat",
+     "s53"
     ],
     "fields": {
-     "itemhandle": "drop handles 10500–10502 from 0x1C0A"
+     "itemhandle": "drop handles 10500–10502 from 0x1C0A",
+     "s53": "§31: handles 10501–10506; sent from 70 units after the client walked back (0x344 not reached)"
     }
    },
    "0x300a": {
@@ -7114,7 +7177,8 @@
      "shop",
      "combat",
      "s21",
-     "s21d"
+     "s21d",
+     "s53"
     ],
     "fields": {
      "itemid": "picked item (3001, 3005, 3004)",
@@ -7122,37 +7186,42 @@
      "error": "0x341 success",
      "itemhandle": "0xFFFF always (Z05 §3.2)",
      "s21": "&getmoney {0, 0, 0x341} (Z11-B32, nothing picked before); 0x346 inventory full; 0x34A KQ pick-up limit",
-     "s21d": "{3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49"
+     "s21d": "{3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49",
+     "s53": "§31: {0xFFFF, 0, 0x345, 0xFFFF} ×3 (no right, after the stale 0x1C0B bit), {0xFFFF, 0, 0x343, 0xFFFF} (picker in &dimension 1), {0, 1, 0x341, 0xFFFF} ×5"
     }
    },
    "0x300b": {
     "dir": "C→S",
     "captures": [
      "shop",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "from": "0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803",
-     "to": "0x1800 / 0x1801 / 0x1802 (account storage page 0)"
+     "from": "0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803; s53: account storage 0x1803 (three times)",
+     "to": "0x1800 / 0x1801 / 0x1802 (account storage page 0); s53: 0x2400 (answer 0x246), 0x2401 (0x20A, then irm_Move into cell 5)"
     }
    },
    "0x300c": {
     "dir": "S→C",
     "captures": [
      "shop",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "code": "0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C"
+     "code": "0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C; s53: 0x246 (storage closed on the zone by a lone 0x200B), 0x20A (no empty cell for irm_Move), 0x241 after 0x3429 (§29.3, §29.4)"
     }
    },
    "0x300f": {
     "dir": "C→S",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
-     "slot": "6, 4 (inventory slot of 751)"
+     "slot": "6, 4 (inventory slot of 751)",
+     "s53": "§31.6: cells 1, 3, 1, 2, 2, 1 (sword, shield, shield, axe, sword, shield)"
     }
    },
    "0x3011": {
@@ -7167,11 +7236,13 @@
    "0x3012": {
     "dir": "C→S",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
      "slotequip": "12 (right hand)",
-     "slotinven": "4"
+     "slotinven": "4",
+     "s53": "§31.6: {10, 1} shield, {12, 3} axe; answered with 0x3011 {0x281}"
     }
    },
    "0x3015": {
@@ -7222,13 +7293,15 @@
     "dir": "S→C",
     "captures": [
      "shop",
-     "combat"
+     "combat",
+     "s53"
     ],
     "fields": {
      "handle": "10500–10502",
      "itemid": "3001 / 3005 / 3004 (mob drops)",
      "dropmobhandle": "killer mob handle",
-     "attr": "8 = looting bit 3 set for the killer (Z09 §11.3)"
+     "attr": "8 = looting bit 3 set for the killer (Z09 §11.3)",
+     "s53": "§31: attr 0 to the other player in sight and 8 to the dropper; 8 to all in sight 19.92–19.99 s later (5 of 5), also to a player in another dimension; 0x1805 60.04 s after an unpicked drop"
     }
    },
    "0x305c": {
@@ -7247,13 +7320,15 @@
    "0x3413": {
     "dir": "Z→DB",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
      "key": "751's key",
      "inven": "0x2404",
      "lock": "5",
-     "equip": "0x200C"
+     "equip": "0x200C",
+     "s53": "§31.6: {shield key, 0x2401, lock 79, 0x200A}, {axe key, 0x2403, lock 82, 0x200C}"
     }
    },
    "0x3444": {
@@ -7376,14 +7451,16 @@
    "0x3410": {
     "dir": "Zone→CharDB",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
      "relocA": "751 → 0x200C",
      "relocB.key": "key of 750 (in the slot) or −1 (empty slot)",
      "relocB.newlocation": "0x2406 / 0x2404",
      "lockindex": "1, 6",
-     "unequipnum": "0"
+     "unequipnum": "0",
+     "s53": "§31.6: locks 77, 78, 80, 81, 83, 84; relocB.key −1 for an empty slot; the two-hander: 44 bytes, relocB = sword → 0x2402, unequipnum 1 {shield key, cell 1}"
     }
    },
    "0x3422": {
@@ -7440,11 +7517,12 @@
    "0x044c": {
     "dir": "Character→GameLog",
     "captures": [
-     "shop"
+     "shop",
+     "s53"
     ],
     "fields": {
-     "iteminvenfrom": "inventory",
-     "iteminvento": "account storage 0x1800–0x1802",
+     "iteminvenfrom": "inventory; s53: account storage 0x1803",
+     "iteminvento": "account storage 0x1800–0x1802; s53: inventory 0x2405 (same opcode for storage → inventory)",
      "guildregnum": "0"
     }
    },
@@ -8256,11 +8334,13 @@
    "0x1809": {
     "dir": "S→C",
     "captures": [
-     "s14"
+     "s14",
+     "s53"
     ],
     "fields": {
      "mapIndex": "150 = MapInfo RouN",
-     "x / y": "4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments)"
+     "x / y": "4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments)",
+     "s53": "§31.2: 16 links; x / y = the position after fm_Marking: typed 7500 / 8450 → 7512 / 8429, 5000 / 8950 → 5258 / 8931, else as typed"
     }
    },
    "0x044f": {
@@ -8280,21 +8360,25 @@
    "0x3007": {
     "dir": "C→S",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
      "slot": "inventory cells 0x2400…0x2417",
      "lot": "9 of a 10-stack (refused 0x303, Z04-B4) and whole stacks / single items",
-     "loc": "client position"
+     "loc": "client position",
+     "s53": "cell 0x2404 (Leather Boots, item ID 0), lot 1; cancelled in the menu (§30.4)"
     }
    },
    "0x3008": {
     "dir": "S→C",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
-     "code": "0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack"
+     "code": "0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack",
+     "s53": "0x301 once with the menu; none after the Cancel"
     }
    },
    "0x300d": {
@@ -8329,12 +8413,14 @@
    "0x3014": {
     "dir": "S→C",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
      "pickerID": "'Test2' / 'X14B' to the other player in sight, sent with the 0x3001 of the pick",
      "itemID": "3500, 0, 57001",
-     "nItemLot": "3 for the stack, 1"
+     "nItemLot": "3 for the stack, 1",
+     "s53": "§31: 'X53A' / 'X53B', itemID 0, lot 1; also to a player whose client does not show the picker (after &dimension 0)"
     }
    },
    "0x301a": {
@@ -8349,12 +8435,14 @@
    "0x3416": {
     "dir": "Zone→CharDB",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
      "itemid": "3500, 0, 57001",
      "vanishitemregnum": "= item.key",
-     "item.attr": "101-byte union copy: lot, then unwritten heap bytes (P02-B30)"
+     "item.attr": "101-byte union copy: lot, then unwritten heap bytes (P02-B30)",
+     "s53": "§31: six drops of LeatherBoots (itemid 0); the row is gone from the DB from here on, a vanish 60 s later sends nothing"
     }
    },
    "0x3417": {
@@ -8369,19 +8457,23 @@
    "0x342e": {
     "dir": "Zone→CharDB",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
-     "(all)": "0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before"
+     "(all)": "0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before",
+     "s53": "issued by the auto-arrange run: lotmain = the target cell's key (cell 0, lot 7), lotsub = cell 4 (lot 12), lock 68 (§30.2)"
     }
    },
    "0x342f": {
     "dir": "CharDB→Zone",
     "captures": [
-     "s21"
+     "s21",
+     "s53"
     ],
     "fields": {
-     "MergeResultLot": "10 = the target cell's lot after the apply"
+     "MergeResultLot": "10 = the target cell's lot after the apply",
+     "s53": "MergeResultLot 19"
     }
    },
    "0x3434": {
@@ -8430,12 +8522,13 @@
     "dir": "Zone→CharDB",
     "captures": [
      "s21",
-     "s21c"
+     "s21c",
+     "s53"
     ],
     "fields": {
-     "flags": "3, 48, 2 = key count (bit 7 clear)",
+     "flags": "3, 48, 2 = key count (bit 7 clear); s53: 2 = the two KQ potions destroyed by sp_RemoveKQItem 12 ms after 0x1803 (lock 0); 48 (&cleariv)",
      "itemID/key/attrOffset/inven": "unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30)",
-     "keys": "every unlocked inventory item (&cleariv)",
+     "keys": "every unlocked inventory item (&cleariv); s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2)",
      "s21c": "expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)"
     }
    },
@@ -8443,10 +8536,11 @@
     "dir": "CharDB→Zone",
     "captures": [
      "s21",
-     "s21c"
+     "s21c",
+     "s53"
     ],
     "fields": {
-     "err": "0xB81 (apply)",
+     "err": "0xB81 (apply); s53: 0xB81, +3 ms; 0x3001 0xFFFF for both cells",
      "s21c": "err 0xB81, +25 ms; then 0x3001 itemid 0xFFFF to the client"
     }
    },
@@ -8494,13 +8588,15 @@
     "dir": "Character→GameLog",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
      "mappos": "'Need', 0, 0 (D03-B11); s46: 'Need' again",
      "itemlot": "sub lot (4, 9); s46 split-and-merge: MoveLot 10",
      "itemlotadd": "result 10; s46: target result 50",
-     "itemlotsub": "0; s46: source result 20"
+     "itemlotsub": "0; s46: source result 20",
+     "s53": "merge of the arrange run: 'Need' 0 0 again (D03-B11), itemlot 12, itemlotadd 19, itemlotsub 0"
     }
    },
    "0x0457": {
@@ -8652,10 +8748,11 @@
     "dir": "S→C",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "nError": "0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell)"
+     "nError": "0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell); s53: 0x3668 twice (0x34B9 for the x9 entry, 0x34BB for the x1 entry)"
     }
    },
    "0x305d": {
@@ -8707,15 +8804,16 @@
     "dir": "S→C",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "hp.recover": "443; s46: 279",
-     "hp.maxnum": "100; s46: 51",
-     "hp.price": "55; s46: 27",
-     "sp.recover": "590; s46: 253",
-     "sp.maxnum": "114; s46: 29",
-     "sp.price": "37; s46: 13"
+     "hp.recover": "443; s46: 279; s53: 784",
+     "hp.maxnum": "100; s46: 51; s53: 170",
+     "hp.price": "55; s46: 27; s53: 80",
+     "sp.recover": "590; s46: 253; s53: 439",
+     "sp.maxnum": "114; s46: 29; s53: 84",
+     "sp.price": "37; s46: 13; s53: 42"
     },
     "note": "capture-validation §20.3 (level 33 Cleric); s46 §26.5: level 20 Trickster"
    },
@@ -8723,10 +8821,11 @@
     "dir": "C→S",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "number": "3; s46: 36 = maxnum 51 − 15 held (the client caps it)"
+     "number": "3; s46: 36 = maxnum 51 − 15 held (the client caps it); s53: 1 ×4 (no number dialog), 108 ms apart at best"
     }
    },
    "0x5002": {
@@ -8742,10 +8841,11 @@
     "dir": "S→C",
     "captures": [
      "s21",
-     "s46"
+     "s46",
+     "s53"
     ],
     "fields": {
-     "totalnumber": "15 = 12 held + 3; s46: 51 = 15 + 36"
+     "totalnumber": "15 = 12 held + 3; s46: 51 = 15 + 36; s53: 16, 17, 18, 19"
     }
    },
    "0x5004": {
@@ -9050,19 +9150,23 @@
    "0x304a": {
     "dir": "C→S",
     "captures": [
-     "s24"
+     "s24",
+     "s53"
     ],
     "fields": {
-     "(empty)": "one press"
+     "(empty)": "one press",
+     "s53": "four presses (736.103, 892.334, 904.113, 904.509), empty payload (§30)"
     }
    },
    "0x304b": {
     "dir": "S→C",
     "captures": [
-     "s24"
+     "s24",
+     "s53"
     ],
     "fields": {
-     "err": "0x30A8 before the DB exchange (\"Inventory has been organized…\")"
+     "err": "0x30A8 before the DB exchange (\"Inventory has been organized…\")",
+     "s53": "0x30A8 ×3 (6–24 ms; sent before the first DB request in the code, FUN_0051c360, the run's first 0x342E is captured 0.26 ms before it on the DB socket; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)"
     }
    },
    "0x349e": {
@@ -9286,6 +9390,87 @@
     "fields": {
      "code": "0x147 (SHN checksum mismatch; client: 'The client has been illegally manipulated. Please reinstall the client.')",
      "index": "32 = MapViewInfo.shn in the CShnDataFileCheckSum table (FUN_00631450), §28.6"
+    }
+   },
+   "0x3025": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "err": "0x1829 14 ms after 0x3C02 {1} on the drop menu (smfm_ItemDropCancel @ FUN_0048db00); no DB request; no 2016 client handler (§30.4)"
+    }
+   },
+   "0x342b": {
+    "dir": "Zone→CharDB",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "two auto-arrange steps (locks 69, 70): relocA = the item moved up with its new cell, relocB = the displaced item; IDs 250 / 352 and 352 / 0, lots 1 / 1 (§30.2)"
+    }
+   },
+   "0x342c": {
+    "dir": "CharDB→Zone",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "ref + lock 69 / 70; the next arrange step leaves 3 ms / 12 ms later"
+    }
+   },
+   "0x3428": {
+    "dir": "Zone→CharDB",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "two auto-arrange moves into empty cells (locks 71, 72): ownerA = ownerB = 17, inven_from 0x2405 / 0x2406, nFromItemID 0 (Leather Boots), lot 1 (§30.2)"
+    }
+   },
+   "0x3429": {
+    "dir": "CharDB→Zone",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "ref + lock 71 / 72"
+    }
+   },
+   "0x1c0b": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "first capture (1475.228): {itemnum 1, {10501, 0, 7238 / 8952, dropmobhandle 8007, attr 8}} in B's map-entry burst after the 0x1C09 / 0x1C07 batches; attr = the bit last computed for the dropper, B had no right (Z18-B16; §31.3)"
+    }
+   },
+   "0x1c03": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "§31.6: {8007, 200 Wooden Shield, upgrade 0, nSlotNum 10} ×3 to the other player in sight, none to the wearer"
+    }
+   },
+   "0x341c": {
+    "dir": "Zone→CharDB",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "§31: five picks; map / x / y = the picker's position, createitemregnum = the dropped item's old key, createitemid 0, attr 44"
+    }
+   },
+   "0x1c07": {
+    "dir": "S→C",
+    "captures": [
+     "s53"
+    ],
+    "fields": {
+     "s53": "§31.6: X53A's PROTO_EQUIPMENT: Equ_RightHand (+4) / Equ_LeftHand (+8) 0xFFFF with empty hands, 250 / 200 with sword and shield"
     }
    }
   },

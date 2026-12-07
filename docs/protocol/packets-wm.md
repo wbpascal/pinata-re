@@ -2692,6 +2692,8 @@ Sent in reply to `0x0839` NC_MISC_EVENT_DONE_MUNSANG_ACC2WM on CParserAccountDB 
 | 1 | u8 | bIsSpamBlock |  |
 | 2 | u8 | nSpamFilterRate |  |
 
+**Captured** (P02, `capture-validation.md`; s53): `bIsSpamSpread`: 0; `bIsSpamBlock`: 1; `nSpamFilterRate`: 55 (3 bytes; 81 and 8 ms after each of the two 0x1803)
+
 Sent from `FUN_00431cd0` (`FUN_00431cd0`) · payload 3 bytes
 
 | Off | Type | Value / source |
@@ -2870,7 +2872,7 @@ Sent in reply to `0x0c0f` NC_USER_LOGINWORLD_REQ on CParserClient (`FUN_00419860
 
 W01 name was 'kick reason (ours)'
 
-**Captured** (P02, `capture-validation.md`; login-errors, s52): `reason`: 0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4)
+**Captured** (P02, `capture-validation.md`; login-errors, s52, s53): `reason`: 0x683 (Login-initiated duplicate-login kick); s52: 0x68B after a zone 0x0C1A with the real user number (&kickout, §28.4); `s53`: §31.2: 0x685 ×5, 1–15 ms after the zone's 0x0C1A {104, WM handle, 0x685} (so_Disconnect after a failed &linkto marking)
 
 Sent from `FUN_004305a0` (`FUN_004305a0`) · payload 2 bytes · raw header
 
@@ -8519,6 +8521,8 @@ client sender needs adminlevel 100 and no prison
 
 stored in session +0x1ECE0..+0x1ECE2, +0x1ECE3 = 1
 
+**Captured** (P02, `capture-validation.md`; s53): `wmHandle`: 25001; `nUserNo`: 103; `nCharNo`: 17 (the session's character; the row is per user number: stored by charNo 15 in s45); `bIsSpamSpread / bIsSpamBlock / nSpamFilterRate`: 0 / 1 / 55
+
 ### `0x0864` NC_MISC_SPAMMER_SET_DB_CHAT_BAN_ACK (CharDB→WM)
 
 **Verified layout** (basis: wm FUN_0040d980)
@@ -13075,7 +13079,7 @@ size 0x12, not checked
 
 ### `0x0c1a` NC_USER_CONNECTCUT2WORLDMANAGER_CMD (Zone→WM)
 
-**Captured** (P02, `capture-validation.md`; s37b): `netpacketzoneheader`: all 0xFF; `usrregnum`: 0 (not set: so_SetRegistNumber failed); `wldmanhandle`: 0; `reason`: 0x689
+**Captured** (P02, `capture-validation.md`; s37b, s53): `netpacketzoneheader`: all 0xFF; `usrregnum`: 0 (not set: so_SetRegistNumber failed); `wldmanhandle`: 0; `reason`: 0x689; `s53`: §31.2: {ref all 0xFF, usrregnum 104, wldmanhandle 25000 … 35000, reason 0x685} ×5 from so_Disconnect
 
 ### `0x0c31` NC_USER_POSSIBLE_NEW_CONNECT_CMD (Zone→WM)
 
@@ -13348,6 +13352,10 @@ size 0x12, not checked
 ### `0x9804` NC_GUILD_ACADEMY_START_DB_GET_RANKING_LIST_ACK (CharDB→WM)
 
 **Captured** (P02, `capture-validation.md`; s37): `Error`: 0x18B8; `PartMask`: 3; `RankData.dAggregationDate`: 0 → m_bAcademyRankInit = 1, link state 1, no 0x9805; `RankData.NumOfEachRankingData`: 0
+
+### `0x9858` NC_GUILD_ACADEMY_DB_RANK_BALANCE_ACK (CharDB→WM)
+
+**Captured** (P02, `capture-validation.md`; s53): `Error`: 0x18B2 (6322, failure: usp_GuildAcademy_setRanking nRet −1593) in all 35; 3–23 ms after 0x9857
 
 ### `0x987a` NC_GUILD_ACADEMY_ZONE_GUILD_BUFF_CMD (WM→Zone)
 

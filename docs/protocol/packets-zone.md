@@ -878,7 +878,7 @@ Handler `FUN_00539020`
 | 2 | u32 | lot | must cover the whole stack |
 | 6 | SHINE_XY_TYPE | loc |  |
 
-**Captured** (P02, `capture-validation.md`; s21): `slot`: inventory cells 0x2400…0x2417; `lot`: 9 of a 10-stack (refused 0x303, Z04-B4) and whole stacks / single items; `loc`: client position
+**Captured** (P02, `capture-validation.md`; s21, s53): `slot`: inventory cells 0x2400…0x2417; `lot`: 9 of a 10-stack (refused 0x303, Z04-B4) and whole stacks / single items; `loc`: client position; `s53`: cell 0x2404 (Leather Boots, item ID 0), lot 1; cancelled in the menu (§30.4)
 
 Handler `FUN_00529f50`
 
@@ -894,7 +894,7 @@ Handler `FUN_00529f50`
 |---|---|---|---|
 | 0 | u16 | itemhandle |  |
 
-**Captured** (P02, `capture-validation.md`; shop, combat): `itemhandle`: drop handles 10500–10502 from 0x1C0A
+**Captured** (P02, `capture-validation.md`; shop, combat, s53): `itemhandle`: drop handles 10500–10502 from 0x1C0A; `s53`: §31: handles 10501–10506; sent from 70 units after the client walked back (0x344 not reached)
 
 Handler `FUN_00530a50`
 
@@ -911,7 +911,7 @@ Handler `FUN_00530a50`
 | 0 | ITEM_INVEN | from |  |
 | 2 | ITEM_INVEN | to |  |
 
-**Captured** (P02, `capture-validation.md`; shop, s46): `from`: 0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803; `to`: 0x1800 / 0x1801 / 0x1802 (account storage page 0)
+**Captured** (P02, `capture-validation.md`; shop, s46, s53): `from`: 0x2406 / 0x2405 / 0x2404 (inventory); s46: cell 1 onto cell 0 (split-and-merge, exchange), cell 0 to account storage 0x1803; s53: account storage 0x1803 (three times); `to`: 0x1800 / 0x1801 / 0x1802 (account storage page 0); s53: 0x2400 (answer 0x246), 0x2401 (0x20A, then irm_Move into cell 5)
 
 Handler `FUN_00537170`
 
@@ -946,7 +946,7 @@ Handler `FUN_00539a40`
 |---|---|---|---|
 | 0 | u8 | slot | inventory slot |
 
-**Captured** (P02, `capture-validation.md`; shop): `slot`: 6, 4 (inventory slot of 751)
+**Captured** (P02, `capture-validation.md`; shop, s53): `slot`: 6, 4 (inventory slot of 751); `s53`: §31.6: cells 1, 3, 1, 2, 2, 1 (sword, shield, shield, axe, sword, shield)
 
 Handler `FUN_0052b8d0`
 
@@ -979,7 +979,7 @@ Handler `FUN_0052c5b0`
 | 0 | u8 | slotequip |  |
 | 1 | u8 | slotinven | must be empty |
 
-**Captured** (P02, `capture-validation.md`; shop): `slotequip`: 12 (right hand); `slotinven`: 4
+**Captured** (P02, `capture-validation.md`; shop, s53): `slotequip`: 12 (right hand); `slotinven`: 4; `s53`: §31.6: {10, 1} shield, {12, 3} axe; answered with 0x3011 {0x281}
 
 Handler `FUN_0053a990`
 
@@ -1480,7 +1480,7 @@ Handler `FUN_0053ec40`
 |---|---|---|---|
 | 0 | u8 | reply | menu item index (< 10) |
 
-**Captured** (P02, `capture-validation.md`; walk-run-portals): `reply`: 0 = Yes → smfm_Link
+**Captured** (P02, `capture-validation.md`; walk-run-portals, s53): `reply`: 0 = Yes → smfm_Link; `s53`: reply 1 = Cancel on the drop menu → 0x3025 {0x1829}
 
 Handler `FUN_0050fe60`
 
@@ -1710,7 +1710,7 @@ Handler `FUN_005936b0`
 |---|---|---|---|
 | 0 | u16 | number |  |
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `number`: 3; s46: 36 = maxnum 51 − 15 held (the client caps it)
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `number`: 3; s46: 36 = maxnum 51 − 15 held (the client caps it); s53: 1 ×4 (no number dialog), 108 ms apart at best
 
 Handler `FUN_00588d20`
 
@@ -5748,7 +5748,7 @@ Fill: +6: FUN_006406f0 (no direct writes found)
 | 6 | u16 | error | 0x341 ok |
 | 8 | u16 | itemhandle |  |
 
-**Captured** (P02, `capture-validation.md`; shop, combat, s21, s21d): `itemid`: picked item (3001, 3005, 3004); `lot`: 1; `error`: 0x341 success; `itemhandle`: 0xFFFF always (Z05 §3.2); `s21`: &getmoney {0, 0, 0x341} (Z11-B32, nothing picked before); 0x346 inventory full; 0x34A KQ pick-up limit; `s21d`: {3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49
+**Captured** (P02, `capture-validation.md`; shop, combat, s21, s21d, s53): `itemid`: picked item (3001, 3005, 3004); `lot`: 1; `error`: 0x341 success; `itemhandle`: 0xFFFF always (Z05 §3.2); `s21`: &getmoney {0, 0, 0x341} (Z11-B32, nothing picked before); 0x346 inventory full; 0x34A KQ pick-up limit; `s21d`: {3500, 10, 0x341, 0xFFFF}: picked into a new cell (0x341C) beside the 50-stack over MaxLot 49; `s53`: §31: {0xFFFF, 0, 0x345, 0xFFFF} ×3 (no right, after the stale 0x1C0B bit), {0xFFFF, 0, 0x343, 0xFFFF} (picker in &dimension 1), {0, 1, 0x341, 0xFFFF} ×5
 
 Sent from `ShineObjectClass::ShinePlayer::so_ply_itempickresult` (`FUN_005308d0`) · payload 10 bytes
 
@@ -5769,7 +5769,7 @@ Sent from `ShineObjectClass::ShinePlayer::so_ply_itempickresult` (`FUN_005308d0`
 | 20 | u16 | itemID |  |
 | 22 | u32 | nItemLot |  |
 
-**Captured** (P02, `capture-validation.md`; s21): `pickerID`: 'Test2' / 'X14B' to the other player in sight, sent with the 0x3001 of the pick; `itemID`: 3500, 0, 57001; `nItemLot`: 3 for the stack, 1
+**Captured** (P02, `capture-validation.md`; s21, s53): `pickerID`: 'Test2' / 'X14B' to the other player in sight, sent with the 0x3001 of the pick; `itemID`: 3500, 0, 57001; `nItemLot`: 3 for the stack, 1; `s53`: §31: 'X53A' / 'X53B', itemID 0, lot 1; also to a player whose client does not show the picker (after &dimension 0)
 
 Sent from `FUN_0052f0e0` (`FUN_0052f0e0`) · payload 26 bytes
 
@@ -6269,7 +6269,7 @@ Sent in reply to `0x3048` NC_ITEM_EQUIP_BELONGED_CANCEL_USE_REQ on ShineObjectCl
 |---|---|---|---|
 | 0 | u16 | err | 0x30a8 ok (sent before the work) |
 
-**Captured** (P02, `capture-validation.md`; s24): `err`: 0x30A8 before the DB exchange ("Inventory has been organized…")
+**Captured** (P02, `capture-validation.md`; s24, s53): `err`: 0x30A8 before the DB exchange ("Inventory has been organized…"); `s53`: 0x30A8 ×3 (6–24 ms; sent before the first DB request in the code, FUN_0051c360, the run's first 0x342E is captured 0.26 ms before it on the DB socket; twice with nothing to move), 0x30A9 at 0.396 s after an accepted press: no client text, 'unidentified error code 12457' (Z31-B29, §30.3)
 
 Sent in reply to `0x304a` NC_ITEM_AUTO_ARRANGE_INVEN_REQ on ShineObjectClass::ShinePlayer (`FUN_0051c360`, ShineObjectClass::ShinePlayer::sp_NC_ITEM_AUTO_ARRANGE_INVEN_REQ) · payload 2 bytes
 
@@ -6707,7 +6707,7 @@ Sent from `ShineObjectClass::ShinePlayer::sp_partylogout` (`FUN_0056dd80`) · pa
 | 16 | u32 | sp.maxnum | row × p+0x2a5a4 / 1000 |
 | 20 | u32 | sp.price |  |
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `hp.recover`: 443; s46: 279; `hp.maxnum`: 100; s46: 51; `hp.price`: 55; s46: 27; `sp.recover`: 590; s46: 253; `sp.maxnum`: 114; s46: 29; `sp.price`: 37; s46: 13
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `hp.recover`: 443; s46: 279; s53: 784; `hp.maxnum`: 100; s46: 51; s53: 170; `hp.price`: 55; s46: 27; s53: 80; `sp.recover`: 590; s46: 253; s53: 439; `sp.maxnum`: 114; s46: 29; s53: 84; `sp.price`: 37; s46: 13; s53: 42
 
 Sent from `NPCRole_Merchant::nrm_PortionStone` (`FUN_004c2d60`) · payload 24 bytes
 
@@ -10715,6 +10715,8 @@ P02 part 11: 8 bytes on the wire = ref + PROTO struct (pdb2016 gives only the 2-
 
 P02 part 11: 8 bytes on the wire = ref + PROTO struct (pdb2016 gives only the 2-byte struct)
 
+**Captured** (P02, `capture-validation.md`; s53): `s53`: ref + lock 71 / 72
+
 ### `0x0806` NC_MISC_SEED_REQ (C→S)
 
 **Verified layout**
@@ -10855,7 +10857,7 @@ Empty payload.
 
 Empty payload.
 
-**Captured** (P02, `capture-validation.md`; s24): `(empty)`: one press
+**Captured** (P02, `capture-validation.md`; s24, s53): `(empty)`: one press; `s53`: four presses (736.103, 892.334, 904.113, 904.509), empty payload (§30)
 
 ### `0x304c` NC_ITEM_ACCOUNT_STORAGE_OPEN_CMD (C→S)
 
@@ -11521,7 +11523,7 @@ P02 batch 4 (s24): 2 bytes; the decoder had no layout
 
 Z01 name was 'link inside the same zone (ours)'
 
-**Captured** (P02, `capture-validation.md`; s14): `mapIndex`: 150 = MapInfo RouN; `x / y`: 4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments)
+**Captured** (P02, `capture-validation.md`; s14, s53): `mapIndex`: 150 = MapInfo RouN; `x / y`: 4975, 5825 (BlockingDistribute free spot for `&linkto` without arguments); `s53`: §31.2: 16 links; x / y = the position after fm_Marking: typed 7500 / 8450 → 7512 / 8429, 5000 / 8950 → 5258 / 8931, else as typed
 
 ### `0x1812` NC_MAP_FREEPKZONE_ON_CMD (S→C)
 
@@ -11622,7 +11624,7 @@ map-wide from the Lua setter, per player from so_ply_SendCanUseReviveItem (Z09 �
 
 one shared buffer per drop: the pickable bit is rewritten for each receiver just before the send; re-broadcast to the sight when the owner-only time ends and when a dice winner fails to pick
 
-**Captured** (P02, `capture-validation.md`; shop, combat): `handle`: 10500–10502; `itemid`: 3001 / 3005 / 3004 (mob drops); `dropmobhandle`: killer mob handle; `attr`: 8 = looting bit 3 set for the killer (Z09 §11.3)
+**Captured** (P02, `capture-validation.md`; shop, combat, s53): `handle`: 10500–10502; `itemid`: 3001 / 3005 / 3004 (mob drops); `dropmobhandle`: killer mob handle; `attr`: 8 = looting bit 3 set for the killer (Z09 §11.3); `s53`: §31: attr 0 to the other player in sight and 8 to the dropper; 8 to all in sight 19.92–19.99 s later (5 of 5), also to a player in another dimension; 0x1805 60.04 s after an unpicked drop
 
 ### `0x1C0C` NC_BRIEFINFO_MAGICFIELDSPREAD_CMD (hand-named) (S→C)
 
@@ -11738,6 +11740,8 @@ Decoration / CostumWeapon / CostumShield items; broadcast to sight by the view-s
 
 Armor / Boot / Shield; client: CharShape::Equip(item, upgrade) + Char::Equip
 
+**Captured** (P02, `capture-validation.md`; s53): `s53`: §31.6: {8007, 200 Wooden Shield, upgrade 0, nSlotNum 10} ×3 to the other player in sight, none to the wearer
+
 ### `0x1c04` NC_BRIEFINFO_UNEQUIP_CMD (S→C)
 
 **Verified layout** (basis: zone FUN_0063f7e0 (ItemAttributeClass::iac_equipbriefinfo, base class and item 0xFFFF); client FUN_004a08f0)
@@ -11749,7 +11753,7 @@ Armor / Boot / Shield; client: CharShape::Equip(item, upgrade) + Char::Equip
 
 also sent for items of the 29 classes without own builder; client: Char::UnEquip(slot), weapon-title reset on slot 12
 
-**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals): `_`: 29 per login, own handle
+**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals, s53): `_`: 29 per login, own handle; `s53`: §31.6: {8007, 10} for the shield's unequip and for the two-hander swap (before the 0x1C05), {8007, 12} for the axe's unequip; to the other player only
 
 ### `0x1c05` NC_BRIEFINFO_CHANGEWEAPON_CMD (S→C)
 
@@ -11766,7 +11770,7 @@ also sent for items of the 29 classes without own builder; client: Char::UnEquip
 
 client: Char::Equip(item, upgrade); title type 10 shown and item class 5 → weapon title by (mob, level) or off for 0xFFFF
 
-**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals): `_`: nSlotNum stale 0x74 (Z18-B10)
+**Captured** (P02, `capture-validation.md`; idle_in_world, walk-run-portals, s53): `_`: nSlotNum stale 0x74 (Z18-B10); `s53`: §31.6: {8007, 250, 0, nSlotNum 0xFF, 0xFFFF, 0xFF} ×2, {8007, 352, 0, nSlotNum 0, …}: to the other player only; nSlotNum unwritten (Z18-B10)
 
 ### `0x1c0b` NC_BRIEFINFO_ITEMONFIELD_CMD (S→C)
 
@@ -11778,6 +11782,8 @@ client: Char::Equip(item, upgrade); title type 10 shown and item class 5 → wea
 | 1 | PROTO_NC_BRIEFINFO_DROPEDITEM_CMD[] | entries | 15 bytes each (2016 PDB struct PROTO_NC_BRIEFINFO_DROPEDITEM_CMD) |
 
 full brief-info exchange batch to one player (login complete, regen, teleport, layer move, hide-except-me off); objects of kind 1 drop item (attr.looting bit stale: Z18-B16); length 1 + n × 15 (Z18 §2.1)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: first capture (1475.228): {itemnum 1, {10501, 0, 7238 / 8952, dropmobhandle 8007, attr 8}} in B's map-entry burst after the 0x1C09 / 0x1C07 batches; attr = the bit last computed for the dropper, B had no right (Z18-B16; §31.3)
 
 ### `0x1c14` NC_BRIEFINFO_MINIHOUSE_CMD (S→C)
 
@@ -12184,7 +12190,7 @@ player tick, on change; also sent to every object targeting the player (so_ply_S
 |---|---|---|---|
 | 0 | u16 | code | 0x301 = confirmation menu opened |
 
-**Captured** (P02, `capture-validation.md`; s21): `code`: 0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack
+**Captured** (P02, `capture-validation.md`; s21, s53): `code`: 0x301 twice per drop (menu opened, then after 0x3417); 0x301 once for a destroy (menu); 0x303 for a part stack; `s53`: 0x301 once with the menu; none after the Cancel
 
 ### `0x300c` NC_ITEM_RELOC_ACK (S→C)
 
@@ -12194,7 +12200,7 @@ player tick, on change; also sent to every object targeting the player (so_ply_S
 |---|---|---|---|
 | 0 | u16 | code | 0x241 ok, 0x24a bound item |
 
-**Captured** (P02, `capture-validation.md`; shop, s46): `code`: 0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C
+**Captured** (P02, `capture-validation.md`; shop, s46, s53): `code`: 0x241 success ×3; s46: 0x241 after 0x3432 and 0x342C; s53: 0x246 (storage closed on the zone by a lone 0x200B), 0x20A (no empty cell for irm_Move), 0x241 after 0x3429 (§29.3, §29.4)
 
 ### `0x300e` NC_ITEM_SPLIT_ACK (S→C)
 
@@ -12264,6 +12270,8 @@ P02 batch 3 (§19.5): empty, after the 0x3001 of the destroyed cell; no 2016 cli
 | Off | Type | Field | Notes |
 |---|---|---|---|
 | 0 | u16 | err | 0x1829 = confirmation cancelled |
+
+**Captured** (P02, `capture-validation.md`; s53): `err`: 0x1829 14 ms after 0x3C02 {1} on the drop menu (smfm_ItemDropCancel @ FUN_0048db00); no DB request; no 2016 client handler (§30.4)
 
 ### `0x302b` NC_ITEM_DISMANTLE_ACK (S→C)
 
@@ -12357,7 +12365,7 @@ P02 batch 4 (s24, §24.2): 373 bytes; the decoder had no layout
 
 payload size 0x8e + 0x21·menunum
 
-**Captured** (P02, `capture-validation.md`; walk-run-portals): `title`: 'Do you want to move to Forest of Tides field?'; `npcHandle`: gate 17311; `limitRange`: 1000; `menunum`: 2 (Yes 0, No 1)
+**Captured** (P02, `capture-validation.md`; walk-run-portals, s53): `title`: 'Do you want to move to Forest of Tides field?'; `npcHandle`: gate 17311; `limitRange`: 1000; `menunum`: 2 (Yes 0, No 1); `s53`: drop menu: title 'Do you want to discard the item?', npcHandle 0xFFFF, npcPosition = the player's own, limitRange 1000, OK 0 / Cancel 1 (§30.4)
 
 ### `0x3c07` NC_MENU_OPENSTORAGE_FAIL_CMD (S→C)
 
@@ -13748,6 +13756,8 @@ Z16 §6.4
 | 42 | u16 | attr | byte offset of the attribute in this payload (= 44), not a length |
 | 44 | bytes | attribute | class-specific, 1 byte (lot) for stackables |
 
+**Captured** (P02, `capture-validation.md`; s53): `s53`: §31: five picks; map / x / y = the picker's position, createitemregnum = the dropped item's old key, createitemid 0, attr 44
+
 ### `0x3428` NC_ITEMDB_RELOC_REQ (Zone→CharDB)
 
 **Verified layout** (basis: zone irm_Move FUN_00531860 (Z04 §4.1); pdb2016 PROTO_NC_ITEMDB_RELOC_REQ + ref prefix)
@@ -13766,6 +13776,8 @@ Z16 §6.4
 | 30 | u32 | nFromItemLot | 1 also for a non-stackable item |
 
 P02 part 11: 34 bytes on the wire; the pdb2016 struct (28) lacks the ref prefix
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: two auto-arrange moves into empty cells (locks 71, 72): ownerA = ownerB = 17, inven_from 0x2405 / 0x2406, nFromItemID 0 (Leather Boots), lot 1 (§30.2)
 
 ### `0x3449` NC_ITEMDB_ITEMCHANGE_REQ (Zone→GameDB)
 
@@ -14269,7 +14281,7 @@ answer 0x111B (Z07 §2); the zone locks sp_bCharFreeStatLock meanwhile
 | 16 | u16 | lock |  |
 | 18 | u16 | equip | 0x2000|slot |
 
-**Captured** (P02, `capture-validation.md`; shop): `key`: 751's key; `inven`: 0x2404; `lock`: 5; `equip`: 0x200C
+**Captured** (P02, `capture-validation.md`; shop, s53): `key`: 751's key; `inven`: 0x2404; `lock`: 5; `equip`: 0x200C; `s53`: §31.6: {shield key, 0x2401, lock 79, 0x200A}, {axe key, 0x2403, lock 82, 0x200C}
 
 ### `0x343b` NC_ITEMDB_ITEMTRADE_REQ (Z→DB)
 
@@ -15951,7 +15963,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x044c` NC_LOG_GAME_ITEM_INVEN_MOVE (Character→GameLog)
 
-**Captured** (P02, `capture-validation.md`; shop): `iteminvenfrom`: inventory; `iteminvento`: account storage 0x1800–0x1802; `guildregnum`: 0
+**Captured** (P02, `capture-validation.md`; shop, s53): `iteminvenfrom`: inventory; s53: account storage 0x1803; `iteminvento`: account storage 0x1800–0x1802; s53: inventory 0x2405 (same opcode for storage → inventory); `guildregnum`: 0
 
 ### `0x044f` NC_LOG_GAME_ITEM_CREATE (Zone/WM/Character→GameLog)
 
@@ -15959,7 +15971,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x0456` NC_LOG_GAME_ITEM_MERGE (Character→GameLog)
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `mappos`: 'Need', 0, 0 (D03-B11); s46: 'Need' again; `itemlot`: sub lot (4, 9); s46 split-and-merge: MoveLot 10; `itemlotadd`: result 10; s46: target result 50; `itemlotsub`: 0; s46: source result 20
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `mappos`: 'Need', 0, 0 (D03-B11); s46: 'Need' again; `itemlot`: sub lot (4, 9); s46 split-and-merge: MoveLot 10; `itemlotadd`: result 10; s46: target result 50; `itemlotsub`: 0; s46: source result 20; `s53`: merge of the arrange run: 'Need' 0 0 again (D03-B11), itemlot 12, itemlotadd 19, itemlotsub 0
 
 ### `0x0457` NC_LOG_GAME_ITEM_SPLIT (Character→GameLog)
 
@@ -16033,6 +16045,10 @@ Z01 name was 'map login done (ours)'
 
 **Captured** (P02, `capture-validation.md`; s14): `handle`: 8000 / 8001; `charid`: Test1235 / X14B; `coord`: server position; `mode`: 1 normal, 2 combat stance; `chrclass`: 11 archer / 16 mage (= shape bits 2–6); `chartitle`: Type 9, ElementNo 3 = 0x1049 CurrentTitle / Element; `Level`: 120 / 1; `nKQTeamType`: 2 = 0x583A; `size`: 235 bytes (0xEB) in all 544
 
+### `0x1c07` NC_BRIEFINFO_CHARACTER_CMD (S→C)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: §31.6: X53A's PROTO_EQUIPMENT: Equ_RightHand (+4) / Equ_LeftHand (+8) 0xFFFF with empty hands, 250 / 200 with sword and shield
+
 ### `0x1c08` NC_BRIEFINFO_REGENMOB_CMD (S→C)
 
 **Captured** (P02, `capture-validation.md`; walk-run-portals): `mobid`: MobInfo ids (0, 1, 32, 178, 191, 2000, 10004 …); `mode`: 2; `nKQTeamType`: 2; `bRegenAni`: 0 for objects entering sight
@@ -16043,7 +16059,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x305a` NC_ITEM_REPURCHASE_ACK (S→C)
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `nError`: 0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell)
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `nError`: 0x3668 success; 0x3671 = current NPC is no Item / Weapon merchant (so_ply_CanItemRepurchase), silent in the client; s46: 0x3668 after REPURCHASE_ALL; 0x366D 'Inventory is full.' (ii_RepurchaseAll, no empty cell); s53: 0x3668 twice (0x34B9 for the x9 entry, 0x34BB for the x1 entry)
 
 ### `0x340a` NC_ITEMDB_BUYALL_REQ (Zone→CharDB)
 
@@ -16059,11 +16075,11 @@ Z01 name was 'map login done (ours)'
 
 ### `0x3410` NC_ITEMDB_EQUIP_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; shop): `relocA`: 751 → 0x200C; `relocB.key`: key of 750 (in the slot) or −1 (empty slot); `relocB.newlocation`: 0x2406 / 0x2404; `lockindex`: 1, 6; `unequipnum`: 0
+**Captured** (P02, `capture-validation.md`; shop, s53): `relocA`: 751 → 0x200C; `relocB.key`: key of 750 (in the slot) or −1 (empty slot); `relocB.newlocation`: 0x2406 / 0x2404; `lockindex`: 1, 6; `unequipnum`: 0; `s53`: §31.6: locks 77, 78, 80, 81, 83, 84; relocB.key −1 for an empty slot; the two-hander: 44 bytes, relocB = sword → 0x2402, unequipnum 1 {shield key, cell 1}
 
 ### `0x3416` NC_ITEMDB_DROPALL_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; s21): `itemid`: 3500, 0, 57001; `vanishitemregnum`: = item.key; `item.attr`: 101-byte union copy: lot, then unwritten heap bytes (P02-B30)
+**Captured** (P02, `capture-validation.md`; s21, s53): `itemid`: 3500, 0, 57001; `vanishitemregnum`: = item.key; `item.attr`: 101-byte union copy: lot, then unwritten heap bytes (P02-B30); `s53`: §31: six drops of LeatherBoots (itemid 0); the row is gone from the DB from here on, a vanish 60 s later sends nothing
 
 ### `0x3417` NC_ITEMDB_DROPALLSUC_ACK (CharDB→Zone)
 
@@ -16073,13 +16089,21 @@ Z01 name was 'map login done (ours)'
 
 **Captured** (P02, `capture-validation.md`; shop, s21): `price`: 3 / 4 (SellPrice × lot); s21: 6 / 18; `nLot`: 1; s21: 1 / 3; `nDeleteChestItem`: 0
 
+### `0x342b` NC_ITEMDB_EXCHANGE_REQ (Zone→CharDB)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: two auto-arrange steps (locks 69, 70): relocA = the item moved up with its new cell, relocB = the displaced item; IDs 250 / 352 and 352 / 0, lots 1 / 1 (§30.2)
+
+### `0x342c` NC_ITEMDB_EXCHANGESUC_ACK (CharDB→Zone)
+
+**Captured** (P02, `capture-validation.md`; s53): `s53`: ref + lock 69 / 70; the next arrange step leaves 3 ms / 12 ms later
+
 ### `0x342e` NC_ITEMDB_MERGE_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; s21): `(all)`: 0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before
+**Captured** (P02, `capture-validation.md`; s21, s53): `(all)`: 0x300B onto a stack of the same item: lotmain = target key, lotsub = source key, nMainLot / nSubLot before; `s53`: issued by the auto-arrange run: lotmain = the target cell's key (cell 0, lot 7), lotsub = cell 4 (lot 12), lock 68 (§30.2)
 
 ### `0x342f` NC_ITEMDB_MERGESUC_ACK (CharDB→Zone)
 
-**Captured** (P02, `capture-validation.md`; s21): `MergeResultLot`: 10 = the target cell's lot after the apply
+**Captured** (P02, `capture-validation.md`; s21, s53): `MergeResultLot`: 10 = the target cell's lot after the apply; `s53`: MergeResultLot 19
 
 ### `0x3432` NC_ITEMDB_SPLIT_N_MERGESUC_ACK (CharDB→Zone)
 
@@ -16111,11 +16135,11 @@ Z01 name was 'map login done (ours)'
 
 ### `0x3459` NC_ITEMDB_DESTROY_REQ (Zone→CharDB)
 
-**Captured** (P02, `capture-validation.md`; s21, s21c): `flags`: 3, 48, 2 = key count (bit 7 clear); `itemID/key/attrOffset/inven`: unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30); `keys`: every unlocked inventory item (&cleariv); `s21c`: expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)
+**Captured** (P02, `capture-validation.md`; s21, s21c, s53): `flags`: 3, 48, 2 = key count (bit 7 clear); s53: 2 = the two KQ potions destroyed by sp_RemoveKQItem 12 ms after 0x1803 (lock 0); 48 (&cleariv); `itemID/key/attrOffset/inven`: unwritten for bit 7 = 0: stale gpp bytes incl. text ('nus', 'res', 'n b') (P02-B30); `keys`: every unlocked inventory item (&cleariv); s53: the x50 / x40 Q_HpPotion10 stacks of cells 0 / 1 (§29.2); `s21c`: expiry: flags 1 (one key, sp_ItemDelete → sp_DestroyItem @ FUN_00527870), 20 ms after the minute 0x0821; bytes 9–22 stale again (P02-B30)
 
 ### `0x345a` NC_ITEMDB_DESTROY_ACK (CharDB→Zone)
 
-**Captured** (P02, `capture-validation.md`; s21, s21c): `err`: 0xB81 (apply); `s21c`: err 0xB81, +25 ms; then 0x3001 itemid 0xFFFF to the client
+**Captured** (P02, `capture-validation.md`; s21, s21c, s53): `err`: 0xB81 (apply); s53: 0xB81, +3 ms; 0x3001 0xFFFF for both cells; `s21c`: err 0xB81, +25 ms; then 0x3001 itemid 0xFFFF to the client
 
 ### `0x345f` NC_ITEMDB_DEPOSIT_REQ (Zone→CharDB)
 
@@ -16183,7 +16207,7 @@ Z01 name was 'map login done (ours)'
 
 ### `0x5003` NC_SOULSTONE_HP_BUY_ACK (S→C)
 
-**Captured** (P02, `capture-validation.md`; s21, s46): `totalnumber`: 15 = 12 held + 3; s46: 51 = 15 + 36
+**Captured** (P02, `capture-validation.md`; s21, s46, s53): `totalnumber`: 15 = 12 held + 3; s46: 51 = 15 + 36; s53: 16, 17, 18, 19
 
 ### `0x5004` NC_SOULSTONE_SP_BUY_ACK (S→C)
 

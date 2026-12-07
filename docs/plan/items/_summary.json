@@ -534,5 +534,29 @@
   "X09, X08",
   "\u2013",
   "\u2013"
+ ],
+ [
+  "P07",
+  2,
+  "Protocol README: the flows of capture batch 6 (added by P02)",
+  "P06, P02 (batch 6)",
+  "\u2013",
+  "\u2013"
+ ],
+ [
+  "X11",
+  3,
+  "Integration update: P02's capture batch 6 (corrections, bugs P02-B45 / B46, captured evidence) into the README register, the superseded-statements list and the sequence index (added by P02)",
+  "X08, X10, P02 (batch 6)",
+  "\u2013",
+  "\u2013"
+ ],
+ [
+  "X12",
+  3,
+  "Capture scenarios and ratings after capture batch 6: X02's recurring re-run (added by P02)",
+  "P02 (batch 6), X09",
+  "\u2013",
+  "\u2013"
  ]
 ]

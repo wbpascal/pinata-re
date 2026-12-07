@@ -1,0 +1,13 @@
+# Scenarios 53 / 55 setup, typed into the client of account "admin" (character X53A, GM 100 after 53-server.ps1 prep)
+# BEFORE the capture and before S22:
+#   .\gmtype.ps1 -File .\53\53-setupA.txt          (from tools\capture, same rights as the client: elevated if it is)
+# If gmtype cannot reach the window, type the lines by hand (5 lines). Then log out to the login screen and run
+# .\53-server.ps1 s22, which moves the x20 into the account storage.
+# Inventory cells after this file (first free cell each time):
+#   0 Warrior's HP Potion (10~19) x50   1 the same x40   2 the same x20   (item 3203, character-bound: scenario 53)
+#   3 HP Potion (Tier 2) x10            (item 3501, sells for 120 each: scenario 53 step 5)
+&cleariv
+&makeitem Q_HpPotion10 -l50
+&makeitem Q_HpPotion10 -l40
+&makeitem Q_HpPotion10 -l20
+&makeitem LowHpPotion -l10

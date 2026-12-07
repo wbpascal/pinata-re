@@ -1,0 +1,38 @@
+19:00:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:00:00 :    Title : Arena - Prelude [60-70][B][KDArena100]
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR KDArena - MapName: KDArena100
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR Arena - Prelude [60-70][B]
+19:00:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:00:00 :    Title : Arena - Battle Cry [71-80][B][KDArena200]
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR KDArena - MapName: KDArena200
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR Arena - Battle Cry [71-80][B]
+19:00:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:00:00 :    Title : Arena - Heroes [81-90][B][KDArena300]
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR KDArena - MapName: KDArena300
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR Arena - Heroes [81-90][B]
+19:00:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:00:00 :    Title : Arena- Resurrection[91-100][B][KDArena400]
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR KDArena - MapName: KDArena400
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR Arena- Resurrection[91-100][B]
+19:00:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:00:00 :    Title : Arena- Reincarnation[101-110][B][KDArena500]
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR KDArena - MapName: KDArena500
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR Arena- Reincarnation[101-110][B]
+19:00:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:00:00 :    Title : Arena - Rulers [111-120][B][KDArena600]
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR KDArena - MapName: KDArena600
+19:00:00 :    ERR_KINGDOMQUEST_MAKE_NOERR Arena - Rulers [111-120][B]
+19:06:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:06:00 :    Title : King Kong Phino's Mess[A][KDKingkong00]
+19:08:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:08:00 :    Title : King Kong Phino's Mess[B][KDKingkong01]
+19:25:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:25:00 :    Title : Warrior's Code- Amateur Fighter[KDHBat1100]
+19:25:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:25:00 :    Title : Warrior's Code- Brave Warrior[KDHBat1200]
+19:25:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:25:00 :    Title : Warrior's Code- Valiant Warrior[KDHBat1300]
+19:25:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:25:00 :    Title : Warrior's Code- Invincible Hero[KDHBat1400]
+19:25:00 : WorldManagerSession::wms_NC_KQ_W2Z_MAKE_REQ
+19:25:00 :    Title : Warrior's Code- Superhero Trial[KDHBat1500]

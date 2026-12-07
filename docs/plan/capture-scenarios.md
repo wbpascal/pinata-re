@@ -1,4 +1,4 @@
-# Capture scenarios 14–54 (X02; 45–50 added by X05, 51–52 by X07, 53–54 by X09)
+# Capture scenarios 14–55 (X02; 45–50 added by X05, 51–52 by X07, 53–54 by X09, 55 for pinata milestone 3)
 
 Continues the 13 scenarios of `docs/plan/capture-guide.md`. Those gave seven captures (login, idle, walk and
 portals, shop and storage, combat with `&levelup` / `&linkto`); everything else in the reconstruction is read
@@ -1694,6 +1694,48 @@ login plus one crafted packet is enough). One connection per case: several end i
   §4.4): the only way to reach the guild tournament (W03 §8, Z16 §6) on a test server without waiting for its
   schedule.
 - **Disproved by:** a kick that reaches the WM client but no zone; an event withdrawn by the delete.
+
+### 55. Items VII: auto-arrange, drop cancel, the newcomer's pick-up bit, far and cross-dimension pick-up, equipment briefs to a second client (added for pinata's milestone 3 capture checkpoint)
+
+- **Why:** the design decisions of pinata's milestone 3 (`wbpascal/pinata` issues 161 to 163, 168) rest on the
+  pseudocode for these points; none is in a capture. The inventory-full code of `0x300A` is not here: it is
+  captured (`0x346`, capture-validation §19.4).
+- **Claims:** Z04 §12.5 and §14, Z27 §7.2 (auto-arrange `0x304A`, `ItemSort`: the run is **not reconstructed**, so
+  step 1 has no prediction and records only); Z04 §3.1, Z05 §3.1 (drop menu `0x3C01`, cancel `0x3025 {0x1829}`);
+  Z04 §3.3 (pick-up checks in order: handle `0x34b`, other dimension `0x343`, farther than 125 units `0x344`, no
+  right `0x345`); Z09 §11.4 (`0x1C0A` `attr` bit 3 per viewer; capture-validation §19.4: LeatherBoots `looting`
+  20 000, `Vanish` 60 000); Z05 (equip `0x300F`, unequip `0x3012`, briefs `0x1C02`–`0x1C05` to the others in sight).
+- **Setup:** recorded in the capture of scenario 53 with its kit `tools/capture/53` (A = `X53A` Warrior 40 GM on
+  `admin`, B = `X53B` on `testaccountB`), after scenario 53 steps 1–3, 5, 6 and before its step 4 (the quit). A types
+  `53-setup55.txt`; B is logged out until step 3. Snapshots before and after step 1.
+- **Steps:**
+  (1) **Auto-arrange.** Note every inventory cell (and `snapshot -Label "before arrange"`), press the arrange button
+  of the inventory once, wait until nothing moves, note every cell (`snapshot -Label "after arrange"`); press it
+  again and a third time within 5 s of the second press; note texts. Recorded: C `0x304A`, every DB request and
+  answer, the `0x3001` per cell and their order, whether the two part stacks (x7, x12) merge, the answer opcode and
+  code, what the press inside 5 s gets.
+  (2) **Drop cancel.** Drag a Leather Boots out of the inventory, answer the menu with Cancel: `0x3C01` +
+  `0x3008 {0x301}`, then C `0x3C02` → **`0x3025 {0x1829}`**, no DB request, the cell unchanged.
+  (3) **Newcomer's pick-up bit.** B logs in (400 from A, in sight) and `&linkto RouN 9000 7450` (out of sight). A
+  drops a Leather Boots (OK); B at once `&linkto RouN 5700 7450` (inside the 20 s): B's map-entry burst holds
+  **`0x1C0A` with `attr 0`** for the boots; at +20 s both get `0x1C0A` `attr 8`. A picks the boots up, drops them
+  again, waits 25 s; B leaves and comes back the same way: B's burst holds **`attr 8`**. A picks them up.
+  (4) **Pick-up from far.** A drops the boots, runs about 500 units away and clicks them: either the client walks
+  there and sends `0x3009` inside 125 units (then `0x344` stays a test-client case: note it), or `0x3009` at once →
+  **`0x300A {0xFFFF, 0, 0x344, 0xFFFF}`**, no DB request.
+  (5) **Pick-up across dimensions.** A drops the boots and types `&dimension 1`: note whether the boots stay on
+  A's screen (no `0x1805` for the item predicted; B gets `0x1805` for A, capture-validation §18.6). If they stay,
+  click them: **`0x300A {…0x343…}`**. `&dimension 0`, pick them up.
+  (6) **Equipment briefs.** B stands in sight and watches. A, each action 5 s apart: equips the Short Sword, the
+  Wooden Shield; unequips the shield (drag to the inventory), equips it again; equips the Two Handed Axe (sword and
+  shield go to the inventory); unequips the axe. Then B leaves sight and comes back (the look in A's `0x1C06` brief
+  for B: empty hands), A equips sword and shield, B leaves and comes back again (sword and shield in the brief).
+  Recorded per action: A's `0x3001` / `0x3010`-family answers and DB requests, and which of `0x1C02`–`0x1C05` B gets
+  (and whether A gets any). Predicted by Z05: one brief to the others per changed equipment slot, none to A; the
+  two-hander sends the weapon's brief and an unequip brief for the shield.
+- **Disproved by:** (2) a DB request or another code; (3) `attr 8` for B inside the 20 s, or `attr 0` after them;
+  (4) another code than `0x344` for a `0x3009` sent from beyond 125 units; (5) a pick-up that succeeds across
+  dimensions, or another code; (6) a brief to A itself, no brief to B, or one brief for the two-hander swap.
 
 ## 4. Boundary values (run inside the scenario named)
 

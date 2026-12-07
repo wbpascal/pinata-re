@@ -1,0 +1,8 @@
+19:10:21 : Char so_Disconnect X53B 1669
+19:11:07 : Char so_Disconnect X53B 1669
+19:12:35 : Char so_Disconnect X53B 1669
+19:13:30 : Char so_Disconnect X53B 1669
+19:16:27 : Char so_Disconnect X53B 1669
+19:27:49 : Char From world 
+19:27:49 : Char From world 
+19:27:51 : Char From world 
