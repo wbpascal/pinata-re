@@ -4785,6 +4785,10 @@ millisecond; A's answer is **`0x3011 {0x281}` for an unequip too** (`0x3012` at 
   `0x1C07` for A has `Equ_RightHand` (+4) and `Equ_LeftHand` (+8) `0xFFFF` at 2 005.784 (after the unequips) and
   **250 / 200** at 2 033.048 (after 2 022.9 / 2 023.8); the other 18 words stay `0xFFFF`, the upgrade bytes 0. A's
   `0x1C06` to B at 1 987.833 (A's own link) has empty hands too.
+- **The equips reset A's brief: (original bug) Z05-B13, first capture.** B's `0x1C07` for A at 2 005.784 and at 2 033.048
+  differ in four fields only: the two item ids, the direction (4 → 90) and the emote frame (`0xFFFF` → 0). A sent no move
+  between them, only the equips at 2 022.9 / 2 023.8. 90 is the direction A's own `0x1038` carries. A played no emote, so
+  the loss of a running emote is read in the code, not captured.
 - Lock indexes 77–84, one per equip / unequip; the two-hander swap takes one.
 - "Away" was not out of sight: 7000 / 7450 is 1 442–1 520 units from where the other stood, and each link exchanged
   `0x1C06` / `0x1C07` at once. The briefs after B's two links are still fresh map-entry briefs (`0x1C07` in B's burst).
@@ -5097,6 +5101,7 @@ Other items' bugs the captures show on the wire (no new ID; owner's register ent
 | Z18-B16 | `s53` 1 475.228: the newcomer's `0x1C0B` entry has `attr 8` (computed for the dropper); the client sends `0x3009` three times and gets `0x300A {0x345}` (first capture) | §31.3 |
 | P02-B27 | `s53` 1 781.7–1 797.5: 274 `0x1C08` + 274 `0x1C0E` + 274 `0x2018` to the GM in dimension 1 (mobs stepping near it), none to the other player; the 20-s `0x1C0A` re-broadcast crosses the dimension by the same `LayerRegistInfo` selection | §31.5 |
 | Z05-B2 | `s53` 1 879.321, 1 907.832: both `0x3012` unequips answered `0x3011 {0x281}`, no `0x3013` | §31.6 |
+| Z05-B13 | `s53` 2 033.048: after A's equips at 2 022.9 / 2 023.8, B's `0x1C07` shows A with direction 90 and emote frame 0; 4 and `0xFFFF` at 2 005.784, no move of A between (first capture; the equip only, not the title change) | §31.6 |
 | C01-B12 | `s53` 941.403: first `0x3025` on the wire, and from a sender the register row does not name: the cancelled drop menu (`smfm_ItemDropCancel` @ FUN_0048db00, `{0x1829}`); the client has no handler and shows nothing | §30.4 |
 | Z18-B10 | `s53`: `0x1C05.nSlotNum` 0xFF (Short Sword, twice) and 0 (Two Handed Axe): unwritten; `0x1C03.nSlotNum` is written | §31.6 |
 | D04-B13 | `s53` 2 049.731: `0x7050 {0x2118}` with a stale `nCharNo` at B's `0x1071` | §31.7 |

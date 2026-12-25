@@ -1214,6 +1214,9 @@ Client `0x104A`: `{u16 n, n × 14-byte records @2}`, FUN_006d2540 per record (C0
 so_StoreCharData(p, handle, tag)                                               @ FUN_0055ab60
     # called by 0x101D (Z07 §1.4) with handle = its ref.clienthandle (the player's zone handle) and tag = the
     # handler's name string, before the map marking and so_allparametercalculate
+    # two more callers (every vt 0x4b4 call read): the equip InvenCellReleaser_EquipLocation::icr_Apply @ FUN_0048ca20
+    # (Z05 §1.4) and the title change sp_NC_CT_SET_CURRENT_REQ @ FUN_005cb100 (Z08 §7.2). Both save x / y and restore
+    # them afterwards, not the direction and not the emote (original bug) Z05-B13. An unequip does not call it
     if p.so_Field and p.so_Field.fm_FieldOption and fm_FieldOption.NameHide (FieldAttr +0x6a): return    # see below
     title = so_GetCharacterTitle() (vt 0x420) +0x488 (CHARTITLE_BRIEFINFO { u8 Type, u8 ElementNo, u16 MobID })
     BriefInformationCharacter::bic_InitBriefInfo(&p.sp_CharBriefInfo, handle, smo_GetMode(), &p.sp_CharData, &title, tag)
@@ -1237,8 +1240,9 @@ so_StoreCharData(p, handle, tag)                                               @
         #   so the live brief keeps its previous upgrade nibbles in modes 4 / 5
         #   while the 20 item ids overwrite the live brief's shapedata union, which in modes 4 / 5 holds the
         #   CHARBRIEFINFO_CAMP / _BOOTH data (minihouse handle, signboard) (original bug) Z12-B15
-        # sp_BriefEquipmentSetting's only caller is so_StoreCharData, where the mode is still 0 (login), so the
-        # Backup / Riding branches are dead in practice (other callers of vt 0x5c8 not traced here)
+        # sp_BriefEquipmentSetting's only caller is so_StoreCharData: mode 0 at the login, 1 / 2 / 6 at an equip (mode mask
+        # 0x46), 1 / 2 at a title change (mask 6). So the Riding branch runs (an equip while riding; bic_InitBriefInfo
+        # does nothing in mode 6), and the Backup branch is dead in practice: modes 4 / 5 refuse both requests
     sp_MiscFlag.DataRecieve = 1
 ```
 
@@ -1430,7 +1434,7 @@ Defender / Guardian / Guard Captain, values 480 … 5760) and the empty type 10 
 | Z12-B12 | `so_StoreInventoryFromServer` @ FUN_0044ddf0 | when `nPartMark` has none of the bits 4/8/0x10/0x20, nothing is stored but the box number used for the client copy is the low byte of the body pointer | a malformed last chunk sends a random box (or nothing when the byte is ≥ 17) | return without a client copy |
 | Z12-B13 | `so_CharChargedBuffData` @ FUN_0044e1e0 | a buff id missing from `chargedbuffdatabox` is skipped, but its 14-byte slot in the client copy is still counted (`NumOfChargedBuff` unchanged, the output pointer advances) | the client gets a record of stale `gpp` bytes and shows a bogus charged buff | compact the list and send the stored count |
 | Z12-B14 | `sp_SetRollBackPosEvent` @ FUN_00570b30 / pool reuse | `sp_punMarkEvent` (the roll-back position of 0x10B8 / observer entry) is cleared only by the `ShinePlayer` constructor (once per pool slot), `sp_RunRollBackPosEvent` and `so_LinkTo`; logout and `som_FreeObject` leave it | the event leaks with the slot; the next character in that slot is linked to the stale position on its first `so_LinkTo` and saves it as its location *(inferred effect)* | delete the event at logout / object free |
-| Z12-B15 | `so_BriefEquipSetBackup` @ FUN_0054e590 | writes the five upgrade nibbles into the house backup brief (`mhs_Backup.bib_BriefInfo`) but the 20 equipment ids into the live brief, whose `shapedata` union holds the camp / booth data in modes 4 / 5 | camp handle / booth signboard bytes overwritten by item ids; unreachable in 2016 (the only caller, `sp_BriefEquipmentSetting` from `so_StoreCharData`, runs in mode 0) | write the ids into the backup brief too |
+| Z12-B15 | `so_BriefEquipSetBackup` @ FUN_0054e590 | writes the five upgrade nibbles into the house backup brief (`mhs_Backup.bib_BriefInfo`) but the 20 equipment ids into the live brief, whose `shapedata` union holds the camp / booth data in modes 4 / 5 | camp handle / booth signboard bytes overwritten by item ids; unreachable in 2016 (the only caller, `sp_BriefEquipmentSetting` from `so_StoreCharData`, runs at the login, an equip and a title change, §6.9; modes 4 / 5 refuse the last two) | write the ids into the backup brief too |
 | Z12-B16 | `RollBackPosCallBackEvent` ctors @ FUN_00444970 / FUN_00444a40 | the 0x61-byte `m_RollBackPos` of a heap-allocated event is not cleared; only `linktoserver` / `linktoclient` (strncpy 12 into `char[33]`) and `coordx` / `coordy` are written | `so_LinkTo` copies the whole record over the caller's link: `index`, `direct`, `Party` and the name tails are heap garbage; a 12-character map name is unterminated and its lookups (`fieldserial`, `mdb_2mapid`) read into the garbage (map names that long are rare; effect beyond `so_LinkTo` *(inferred)*) | zero the record (or copy with a terminator) before filling it |
 
 ## N. Not reconstructed / uncertain
